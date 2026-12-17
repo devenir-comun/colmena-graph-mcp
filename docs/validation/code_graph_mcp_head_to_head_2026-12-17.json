@@ -1,0 +1,1676 @@
+{
+  "schema": "colmena.benchmark.code_graph_mcp.v1",
+  "generated_at": "2026-12-17T20:22:41-0300",
+  "environment": {
+    "python": "3.14.4",
+    "platform": "win32",
+    "competitor_version": "code-graph-mcp 0.205.0",
+    "tokenizers": [
+      "cl100k_base",
+      "o200k_base"
+    ],
+    "colmena_version": "0.4.0"
+  },
+  "methodology": {
+    "snapshots": "copy_code_tree excludes .git/.colmena/data/node_modules; snapshots get a fresh git init anchor so competitor indexes them.",
+    "colmena_build": "median of 2 fresh in-process build_ontology calls; CLI snapshot create also measured (includes Python startup + gzip snapshot write).",
+    "competitor_index": "median of 3 cold incremental-index --json calls after deleting .code-graph.",
+    "impact_sample": "top unique non-test functions by Colmena incoming call edges; 5 MCP calls each; medians; direct-caller sets exclude test files.",
+    "test_selection": "real commits touching source + tests (latest qualifying, max 10 changed source files); parent snapshot; static selection only.",
+    "caveats": "Small samples, heuristic call graphs in both tools, different language parity; not a statistical benchmark."
+  },
+  "repos": {
+    "click": {
+      "head": "656c391",
+      "indexing": {
+        "colmena": {
+          "source_files": 91,
+          "graph_stats": {
+            "files": 91,
+            "source_files": 32,
+            "test_files": 59,
+            "nodes": 2152,
+            "edges": 6168,
+            "loc": 30712,
+            "source_loc": 13660,
+            "test_loc": 17052
+          },
+          "inprocess_build_ms_runs": [
+            1438.52,
+            1502.34
+          ],
+          "inprocess_build_ms_median": 1470.43,
+          "cli_snapshot_ms_runs": [
+            2000.25,
+            1936.7
+          ],
+          "cli_snapshot_ms_median": 1968.48,
+          "snapshot_bytes": 157267,
+          "snapshot_kb": 153.6,
+          "snapshot_stats": {
+            "nodes": 2152,
+            "edges": 6168,
+            "files": 91,
+            "functions": 1883,
+            "classes": 174,
+            "modules": 4
+          }
+        },
+        "code_graph_mcp": {
+          "wall_ms_runs": [
+            885.58,
+            849.6,
+            850.89
+          ],
+          "wall_ms_median": 850.89,
+          "reported_elapsed_ms": 834,
+          "files_indexed": 131,
+          "nodes_created": 2595,
+          "edges_created": 4979,
+          "parse_errors": 0,
+          "db_bytes": 7614464,
+          "db_mb": 7.262
+        }
+      },
+      "mcp_tool_schemas": {
+        "colmena_curated": {
+          "tool_count": 14,
+          "json_bytes": 21100,
+          "tokens": {
+            "cl100k_base": 4710,
+            "o200k_base": 4824
+          },
+          "tools": [
+            {
+              "name": "search_code",
+              "bytes": 1735,
+              "tokens_cl100k": 398
+            },
+            {
+              "name": "explain_symbol",
+              "bytes": 1242,
+              "tokens_cl100k": 275
+            },
+            {
+              "name": "trace_route",
+              "bytes": 1609,
+              "tokens_cl100k": 360
+            },
+            {
+              "name": "impact_analysis",
+              "bytes": 1466,
+              "tokens_cl100k": 334
+            },
+            {
+              "name": "impact_analysis_batch",
+              "bytes": 1354,
+              "tokens_cl100k": 301
+            },
+            {
+              "name": "select_tests",
+              "bytes": 2192,
+              "tokens_cl100k": 480
+            },
+            {
+              "name": "verify_claim",
+              "bytes": 1658,
+              "tokens_cl100k": 375
+            },
+            {
+              "name": "find_coverage_blindspots",
+              "bytes": 1445,
+              "tokens_cl100k": 322
+            },
+            {
+              "name": "find_hidden_coupling",
+              "bytes": 1354,
+              "tokens_cl100k": 309
+            },
+            {
+              "name": "pack_context",
+              "bytes": 1819,
+              "tokens_cl100k": 410
+            },
+            {
+              "name": "pr_risk_report",
+              "bytes": 1801,
+              "tokens_cl100k": 409
+            },
+            {
+              "name": "get_code_stats",
+              "bytes": 1124,
+              "tokens_cl100k": 250
+            },
+            {
+              "name": "get_system_health",
+              "bytes": 1112,
+              "tokens_cl100k": 240
+            },
+            {
+              "name": "read_file",
+              "bytes": 1202,
+              "tokens_cl100k": 273
+            }
+          ]
+        },
+        "colmena_full": {
+          "tool_count": 19,
+          "json_bytes": 27690,
+          "tokens": {
+            "cl100k_base": 6183,
+            "o200k_base": 6328
+          },
+          "tools": [
+            {
+              "name": "search_code",
+              "bytes": 1735,
+              "tokens_cl100k": 398
+            },
+            {
+              "name": "explain_symbol",
+              "bytes": 1242,
+              "tokens_cl100k": 275
+            },
+            {
+              "name": "trace_route",
+              "bytes": 1609,
+              "tokens_cl100k": 360
+            },
+            {
+              "name": "impact_analysis",
+              "bytes": 1466,
+              "tokens_cl100k": 334
+            },
+            {
+              "name": "impact_analysis_batch",
+              "bytes": 1354,
+              "tokens_cl100k": 301
+            },
+            {
+              "name": "select_tests",
+              "bytes": 2192,
+              "tokens_cl100k": 480
+            },
+            {
+              "name": "verify_claim",
+              "bytes": 1658,
+              "tokens_cl100k": 375
+            },
+            {
+              "name": "find_coverage_blindspots",
+              "bytes": 1445,
+              "tokens_cl100k": 322
+            },
+            {
+              "name": "find_hidden_coupling",
+              "bytes": 1354,
+              "tokens_cl100k": 309
+            },
+            {
+              "name": "pack_context",
+              "bytes": 1819,
+              "tokens_cl100k": 410
+            },
+            {
+              "name": "pr_risk_report",
+              "bytes": 1801,
+              "tokens_cl100k": 409
+            },
+            {
+              "name": "get_code_stats",
+              "bytes": 1124,
+              "tokens_cl100k": 250
+            },
+            {
+              "name": "find_circular_dependencies",
+              "bytes": 1182,
+              "tokens_cl100k": 264
+            },
+            {
+              "name": "query_code_graph",
+              "bytes": 1456,
+              "tokens_cl100k": 332
+            },
+            {
+              "name": "find_hot_functions",
+              "bytes": 1279,
+              "tokens_cl100k": 285
+            },
+            {
+              "name": "find_high_coupling_modules",
+              "bytes": 1212,
+              "tokens_cl100k": 272
+            },
+            {
+              "name": "get_dependency_chain",
+              "bytes": 1466,
+              "tokens_cl100k": 330
+            },
+            {
+              "name": "get_system_health",
+              "bytes": 1112,
+              "tokens_cl100k": 240
+            },
+            {
+              "name": "read_file",
+              "bytes": 1202,
+              "tokens_cl100k": 273
+            }
+          ]
+        },
+        "code_graph_mcp": {
+          "tool_count": 7,
+          "json_bytes": 9665,
+          "tokens": {
+            "cl100k_base": 2131,
+            "o200k_base": 2230
+          },
+          "tools": [
+            {
+              "name": "semantic_code_search",
+              "bytes": 844,
+              "tokens_cl100k": 194
+            },
+            {
+              "name": "get_call_graph",
+              "bytes": 1866,
+              "tokens_cl100k": 419
+            },
+            {
+              "name": "get_ast_node",
+              "bytes": 2144,
+              "tokens_cl100k": 468
+            },
+            {
+              "name": "project_map",
+              "bytes": 892,
+              "tokens_cl100k": 199
+            },
+            {
+              "name": "module_overview",
+              "bytes": 1487,
+              "tokens_cl100k": 334
+            },
+            {
+              "name": "ast_search",
+              "bytes": 780,
+              "tokens_cl100k": 178
+            },
+            {
+              "name": "find_references",
+              "bytes": 1658,
+              "tokens_cl100k": 357
+            }
+          ]
+        }
+      },
+      "impact_query_sample": {
+        "repeats": 5,
+        "symbols": [
+          {
+            "symbol": "option",
+            "file": "src/click/decorators.py",
+            "colmena_incoming_edges": 395,
+            "colmena_median_ms": 1.59,
+            "competitor_median_ms": 3.47,
+            "colmena_output_bytes": 4706,
+            "competitor_output_bytes": 2077,
+            "colmena_output_tokens": 1330,
+            "competitor_output_tokens": 555,
+            "colmena_direct_callers_reported": 395,
+            "competitor_direct_callers_reported": 13,
+            "colmena_direct_returned": 15,
+            "competitor_direct_returned": 13,
+            "competitor_callers_rollup": false,
+            "competitor_rollup_sample_truncated": false,
+            "direct_caller_overlap_count": 0,
+            "direct_caller_jaccard_sampled": 0.0,
+            "overlap_comparable": true
+          },
+          {
+            "symbol": "argument",
+            "file": "src/click/decorators.py",
+            "colmena_incoming_edges": 200,
+            "colmena_median_ms": 1.41,
+            "competitor_median_ms": 2.56,
+            "colmena_output_bytes": 4582,
+            "competitor_output_bytes": 973,
+            "colmena_output_tokens": 1311,
+            "competitor_output_tokens": 270,
+            "colmena_direct_callers_reported": 200,
+            "competitor_direct_callers_reported": 7,
+            "colmena_direct_returned": 15,
+            "competitor_direct_returned": 7,
+            "competitor_callers_rollup": false,
+            "competitor_rollup_sample_truncated": false,
+            "direct_caller_overlap_count": 0,
+            "direct_caller_jaccard_sampled": 0.0,
+            "overlap_comparable": true
+          },
+          {
+            "symbol": "get_current_context",
+            "file": "src/click/globals.py",
+            "colmena_incoming_edges": 29,
+            "colmena_median_ms": 1.11,
+            "competitor_median_ms": 2.23,
+            "colmena_output_bytes": 4422,
+            "competitor_output_bytes": 1581,
+            "colmena_output_tokens": 1271,
+            "competitor_output_tokens": 436,
+            "colmena_direct_callers_reported": 29,
+            "competitor_direct_callers_reported": 2,
+            "colmena_direct_returned": 7,
+            "competitor_direct_returned": 2,
+            "competitor_callers_rollup": false,
+            "competitor_rollup_sample_truncated": false,
+            "direct_caller_overlap_count": 2,
+            "direct_caller_jaccard_sampled": 0.2857,
+            "overlap_comparable": true
+          }
+        ],
+        "aggregate": {
+          "evaluated_pairs": 3,
+          "comparable_overlap_pairs": 3,
+          "comparable_mean_jaccard": 0.0952,
+          "mean_colmena_ms": 1.37,
+          "mean_competitor_ms": 2.75
+        },
+        "note": "Direct-caller sets filtered to non-test files; competitor rollups sample names per file and truncated rollups are excluded from comparable overlap. Sample is top unique functions by Colmena incoming edges, not ground truth."
+      },
+      "test_selection": {
+        "commits": [
+          {
+            "sha": "b55b5e23b195",
+            "changed_source": 4,
+            "changed_tests": 2,
+            "total_test_files": 59,
+            "colmena_selected": 55,
+            "competitor_selected": 56,
+            "colmena_changed_test_recall": 1.0,
+            "competitor_changed_test_recall": 1.0,
+            "colmena_hit": true,
+            "competitor_hit": true,
+            "colmena_reduction_pct": 6.8,
+            "competitor_reduction_pct_vs_colmena_total": 5.1
+          },
+          {
+            "sha": "4b302e62fd7b",
+            "changed_source": 3,
+            "changed_tests": 1,
+            "total_test_files": 59,
+            "colmena_selected": 55,
+            "competitor_selected": 56,
+            "colmena_changed_test_recall": 1.0,
+            "competitor_changed_test_recall": 1.0,
+            "colmena_hit": true,
+            "competitor_hit": true,
+            "colmena_reduction_pct": 6.8,
+            "competitor_reduction_pct_vs_colmena_total": 5.1
+          },
+          {
+            "sha": "7a81527cb44f",
+            "changed_source": 4,
+            "changed_tests": 6,
+            "total_test_files": 59,
+            "colmena_selected": 54,
+            "competitor_selected": 56,
+            "colmena_changed_test_recall": 1.0,
+            "competitor_changed_test_recall": 1.0,
+            "colmena_hit": true,
+            "competitor_hit": true,
+            "colmena_reduction_pct": 8.5,
+            "competitor_reduction_pct_vs_colmena_total": 5.1
+          }
+        ],
+        "aggregate": {
+          "evaluated_commits": 3,
+          "colmena_changed_test_recall_mean": 1.0,
+          "competitor_changed_test_recall_mean": 1.0,
+          "colmena_any_hit_rate": 1.0,
+          "competitor_any_hit_rate": 1.0,
+          "colmena_mean_selected": 54.67,
+          "competitor_mean_selected": 56
+        }
+      }
+    },
+    "zod": {
+      "head": "e3309646",
+      "indexing": {
+        "colmena": {
+          "source_files": 523,
+          "graph_stats": {
+            "files": 523,
+            "source_files": 523,
+            "test_files": 0,
+            "nodes": 3864,
+            "edges": 7220,
+            "loc": 105757,
+            "source_loc": 105757,
+            "test_loc": 0
+          },
+          "inprocess_build_ms_runs": [
+            6263.76,
+            6053.02
+          ],
+          "inprocess_build_ms_median": 6158.39,
+          "cli_snapshot_ms_runs": [
+            7186.42,
+            6537.9
+          ],
+          "cli_snapshot_ms_median": 6862.16,
+          "snapshot_bytes": 185810,
+          "snapshot_kb": 181.5,
+          "snapshot_stats": {
+            "nodes": 3864,
+            "edges": 7220,
+            "files": 523,
+            "functions": 1696,
+            "classes": 1633,
+            "modules": 12
+          }
+        },
+        "code_graph_mcp": {
+          "wall_ms_runs": [
+            1952.84,
+            1721.83,
+            1735.34
+          ],
+          "wall_ms_median": 1735.34,
+          "reported_elapsed_ms": 1713,
+          "files_indexed": 608,
+          "nodes_created": 6341,
+          "edges_created": 27884,
+          "parse_errors": 9,
+          "db_bytes": 14446592,
+          "db_mb": 13.777
+        }
+      },
+      "mcp_tool_schemas": {
+        "colmena_curated": {
+          "tool_count": 14,
+          "json_bytes": 21100,
+          "tokens": {
+            "cl100k_base": 4710,
+            "o200k_base": 4824
+          },
+          "tools": [
+            {
+              "name": "search_code",
+              "bytes": 1735,
+              "tokens_cl100k": 398
+            },
+            {
+              "name": "explain_symbol",
+              "bytes": 1242,
+              "tokens_cl100k": 275
+            },
+            {
+              "name": "trace_route",
+              "bytes": 1609,
+              "tokens_cl100k": 360
+            },
+            {
+              "name": "impact_analysis",
+              "bytes": 1466,
+              "tokens_cl100k": 334
+            },
+            {
+              "name": "impact_analysis_batch",
+              "bytes": 1354,
+              "tokens_cl100k": 301
+            },
+            {
+              "name": "select_tests",
+              "bytes": 2192,
+              "tokens_cl100k": 480
+            },
+            {
+              "name": "verify_claim",
+              "bytes": 1658,
+              "tokens_cl100k": 375
+            },
+            {
+              "name": "find_coverage_blindspots",
+              "bytes": 1445,
+              "tokens_cl100k": 322
+            },
+            {
+              "name": "find_hidden_coupling",
+              "bytes": 1354,
+              "tokens_cl100k": 309
+            },
+            {
+              "name": "pack_context",
+              "bytes": 1819,
+              "tokens_cl100k": 410
+            },
+            {
+              "name": "pr_risk_report",
+              "bytes": 1801,
+              "tokens_cl100k": 409
+            },
+            {
+              "name": "get_code_stats",
+              "bytes": 1124,
+              "tokens_cl100k": 250
+            },
+            {
+              "name": "get_system_health",
+              "bytes": 1112,
+              "tokens_cl100k": 240
+            },
+            {
+              "name": "read_file",
+              "bytes": 1202,
+              "tokens_cl100k": 273
+            }
+          ]
+        },
+        "colmena_full": {
+          "tool_count": 19,
+          "json_bytes": 27690,
+          "tokens": {
+            "cl100k_base": 6183,
+            "o200k_base": 6328
+          },
+          "tools": [
+            {
+              "name": "search_code",
+              "bytes": 1735,
+              "tokens_cl100k": 398
+            },
+            {
+              "name": "explain_symbol",
+              "bytes": 1242,
+              "tokens_cl100k": 275
+            },
+            {
+              "name": "trace_route",
+              "bytes": 1609,
+              "tokens_cl100k": 360
+            },
+            {
+              "name": "impact_analysis",
+              "bytes": 1466,
+              "tokens_cl100k": 334
+            },
+            {
+              "name": "impact_analysis_batch",
+              "bytes": 1354,
+              "tokens_cl100k": 301
+            },
+            {
+              "name": "select_tests",
+              "bytes": 2192,
+              "tokens_cl100k": 480
+            },
+            {
+              "name": "verify_claim",
+              "bytes": 1658,
+              "tokens_cl100k": 375
+            },
+            {
+              "name": "find_coverage_blindspots",
+              "bytes": 1445,
+              "tokens_cl100k": 322
+            },
+            {
+              "name": "find_hidden_coupling",
+              "bytes": 1354,
+              "tokens_cl100k": 309
+            },
+            {
+              "name": "pack_context",
+              "bytes": 1819,
+              "tokens_cl100k": 410
+            },
+            {
+              "name": "pr_risk_report",
+              "bytes": 1801,
+              "tokens_cl100k": 409
+            },
+            {
+              "name": "get_code_stats",
+              "bytes": 1124,
+              "tokens_cl100k": 250
+            },
+            {
+              "name": "find_circular_dependencies",
+              "bytes": 1182,
+              "tokens_cl100k": 264
+            },
+            {
+              "name": "query_code_graph",
+              "bytes": 1456,
+              "tokens_cl100k": 332
+            },
+            {
+              "name": "find_hot_functions",
+              "bytes": 1279,
+              "tokens_cl100k": 285
+            },
+            {
+              "name": "find_high_coupling_modules",
+              "bytes": 1212,
+              "tokens_cl100k": 272
+            },
+            {
+              "name": "get_dependency_chain",
+              "bytes": 1466,
+              "tokens_cl100k": 330
+            },
+            {
+              "name": "get_system_health",
+              "bytes": 1112,
+              "tokens_cl100k": 240
+            },
+            {
+              "name": "read_file",
+              "bytes": 1202,
+              "tokens_cl100k": 273
+            }
+          ]
+        },
+        "code_graph_mcp": {
+          "tool_count": 7,
+          "json_bytes": 9665,
+          "tokens": {
+            "cl100k_base": 2131,
+            "o200k_base": 2230
+          },
+          "tools": [
+            {
+              "name": "semantic_code_search",
+              "bytes": 844,
+              "tokens_cl100k": 194
+            },
+            {
+              "name": "get_call_graph",
+              "bytes": 1866,
+              "tokens_cl100k": 419
+            },
+            {
+              "name": "get_ast_node",
+              "bytes": 2144,
+              "tokens_cl100k": 468
+            },
+            {
+              "name": "project_map",
+              "bytes": 892,
+              "tokens_cl100k": 199
+            },
+            {
+              "name": "module_overview",
+              "bytes": 1487,
+              "tokens_cl100k": 334
+            },
+            {
+              "name": "ast_search",
+              "bytes": 780,
+              "tokens_cl100k": 178
+            },
+            {
+              "name": "find_references",
+              "bytes": 1658,
+              "tokens_cl100k": 357
+            }
+          ]
+        }
+      },
+      "impact_query_sample": {
+        "repeats": 5,
+        "symbols": [
+          {
+            "symbol": "normalizeParams",
+            "file": "packages/zod/src/v4/core/util.ts",
+            "colmena_incoming_edges": 121,
+            "colmena_median_ms": 3.65,
+            "competitor_median_ms": 6.47,
+            "colmena_output_bytes": 6859,
+            "competitor_output_bytes": 2210,
+            "colmena_output_tokens": 2088,
+            "competitor_output_tokens": 672,
+            "colmena_direct_callers_reported": 121,
+            "competitor_direct_callers_reported": 30,
+            "colmena_direct_returned": 15,
+            "competitor_direct_returned": 30,
+            "competitor_callers_rollup": true,
+            "competitor_rollup_sample_truncated": true,
+            "direct_caller_overlap_count": 7,
+            "direct_caller_jaccard_sampled": 0.1842,
+            "overlap_comparable": false
+          },
+          {
+            "symbol": "stringifyPrimitive",
+            "file": "packages/zod/src/v4/core/util.ts",
+            "colmena_incoming_edges": 62,
+            "colmena_median_ms": 3.23,
+            "competitor_median_ms": 10.16,
+            "colmena_output_bytes": 4651,
+            "competitor_output_bytes": 10610,
+            "colmena_output_tokens": 1485,
+            "competitor_output_tokens": 3309,
+            "colmena_direct_callers_reported": 62,
+            "competitor_direct_callers_reported": 123,
+            "colmena_direct_returned": 15,
+            "competitor_direct_returned": 123,
+            "competitor_callers_rollup": true,
+            "competitor_rollup_sample_truncated": false,
+            "direct_caller_overlap_count": 15,
+            "direct_caller_jaccard_sampled": 0.122,
+            "overlap_comparable": true
+          },
+          {
+            "symbol": "parsedType",
+            "file": "packages/zod/src/v4/core/util.ts",
+            "colmena_incoming_edges": 61,
+            "colmena_median_ms": 3.71,
+            "competitor_median_ms": 10.2,
+            "colmena_output_bytes": 4509,
+            "competitor_output_bytes": 10472,
+            "colmena_output_tokens": 1448,
+            "competitor_output_tokens": 3272,
+            "colmena_direct_callers_reported": 61,
+            "competitor_direct_callers_reported": 122,
+            "colmena_direct_returned": 15,
+            "competitor_direct_returned": 122,
+            "competitor_callers_rollup": true,
+            "competitor_rollup_sample_truncated": false,
+            "direct_caller_overlap_count": 15,
+            "direct_caller_jaccard_sampled": 0.123,
+            "overlap_comparable": true
+          }
+        ],
+        "aggregate": {
+          "evaluated_pairs": 3,
+          "comparable_overlap_pairs": 2,
+          "comparable_mean_jaccard": 0.1225,
+          "mean_colmena_ms": 3.53,
+          "mean_competitor_ms": 8.94
+        },
+        "note": "Direct-caller sets filtered to non-test files; competitor rollups sample names per file and truncated rollups are excluded from comparable overlap. Sample is top unique functions by Colmena incoming edges, not ground truth."
+      },
+      "test_selection": {
+        "commits": [
+          {
+            "sha": "410dd2641e46",
+            "changed_source": 1,
+            "changed_tests": 3,
+            "total_test_files": 206,
+            "colmena_selected": 23,
+            "competitor_selected": 200,
+            "colmena_changed_test_recall": 0.3333,
+            "competitor_changed_test_recall": 1.0,
+            "colmena_hit": true,
+            "competitor_hit": true,
+            "colmena_reduction_pct": 88.8,
+            "competitor_reduction_pct_vs_colmena_total": 2.9
+          },
+          {
+            "sha": "4c2fdb5d3ece",
+            "changed_source": 2,
+            "changed_tests": 2,
+            "total_test_files": 206,
+            "colmena_selected": 25,
+            "competitor_selected": 200,
+            "colmena_changed_test_recall": 1.0,
+            "competitor_changed_test_recall": 1.0,
+            "colmena_hit": true,
+            "competitor_hit": true,
+            "colmena_reduction_pct": 87.9,
+            "competitor_reduction_pct_vs_colmena_total": 2.9
+          },
+          {
+            "sha": "3202cedf255f",
+            "changed_source": 2,
+            "changed_tests": 3,
+            "total_test_files": 206,
+            "colmena_selected": 25,
+            "competitor_selected": 200,
+            "colmena_changed_test_recall": 0.3333,
+            "competitor_changed_test_recall": 1.0,
+            "colmena_hit": true,
+            "competitor_hit": true,
+            "colmena_reduction_pct": 87.9,
+            "competitor_reduction_pct_vs_colmena_total": 2.9
+          }
+        ],
+        "aggregate": {
+          "evaluated_commits": 3,
+          "colmena_changed_test_recall_mean": 0.5555,
+          "competitor_changed_test_recall_mean": 1.0,
+          "colmena_any_hit_rate": 1.0,
+          "competitor_any_hit_rate": 1.0,
+          "colmena_mean_selected": 24.33,
+          "competitor_mean_selected": 200
+        }
+      }
+    },
+    "gin": {
+      "head": "c46982b",
+      "indexing": {
+        "colmena": {
+          "source_files": 99,
+          "graph_stats": {
+            "files": 99,
+            "source_files": 99,
+            "test_files": 0,
+            "nodes": 1614,
+            "edges": 5188,
+            "loc": 25896,
+            "source_loc": 25896,
+            "test_loc": 0
+          },
+          "inprocess_build_ms_runs": [
+            882.38,
+            893.76
+          ],
+          "inprocess_build_ms_median": 888.07,
+          "cli_snapshot_ms_runs": [
+            1355.15,
+            1340.39
+          ],
+          "cli_snapshot_ms_median": 1347.77,
+          "snapshot_bytes": 105356,
+          "snapshot_kb": 102.9,
+          "snapshot_stats": {
+            "nodes": 1614,
+            "edges": 5188,
+            "files": 99,
+            "functions": 1342,
+            "classes": 172,
+            "modules": 1
+          }
+        },
+        "code_graph_mcp": {
+          "wall_ms_runs": [
+            561.79,
+            534.04,
+            511.73
+          ],
+          "wall_ms_median": 534.04,
+          "reported_elapsed_ms": 493,
+          "files_indexed": 107,
+          "nodes_created": 1942,
+          "edges_created": 6195,
+          "parse_errors": 1,
+          "db_bytes": 4972544,
+          "db_mb": 4.742
+        }
+      },
+      "mcp_tool_schemas": {
+        "colmena_curated": {
+          "tool_count": 14,
+          "json_bytes": 21100,
+          "tokens": {
+            "cl100k_base": 4710,
+            "o200k_base": 4824
+          },
+          "tools": [
+            {
+              "name": "search_code",
+              "bytes": 1735,
+              "tokens_cl100k": 398
+            },
+            {
+              "name": "explain_symbol",
+              "bytes": 1242,
+              "tokens_cl100k": 275
+            },
+            {
+              "name": "trace_route",
+              "bytes": 1609,
+              "tokens_cl100k": 360
+            },
+            {
+              "name": "impact_analysis",
+              "bytes": 1466,
+              "tokens_cl100k": 334
+            },
+            {
+              "name": "impact_analysis_batch",
+              "bytes": 1354,
+              "tokens_cl100k": 301
+            },
+            {
+              "name": "select_tests",
+              "bytes": 2192,
+              "tokens_cl100k": 480
+            },
+            {
+              "name": "verify_claim",
+              "bytes": 1658,
+              "tokens_cl100k": 375
+            },
+            {
+              "name": "find_coverage_blindspots",
+              "bytes": 1445,
+              "tokens_cl100k": 322
+            },
+            {
+              "name": "find_hidden_coupling",
+              "bytes": 1354,
+              "tokens_cl100k": 309
+            },
+            {
+              "name": "pack_context",
+              "bytes": 1819,
+              "tokens_cl100k": 410
+            },
+            {
+              "name": "pr_risk_report",
+              "bytes": 1801,
+              "tokens_cl100k": 409
+            },
+            {
+              "name": "get_code_stats",
+              "bytes": 1124,
+              "tokens_cl100k": 250
+            },
+            {
+              "name": "get_system_health",
+              "bytes": 1112,
+              "tokens_cl100k": 240
+            },
+            {
+              "name": "read_file",
+              "bytes": 1202,
+              "tokens_cl100k": 273
+            }
+          ]
+        },
+        "colmena_full": {
+          "tool_count": 19,
+          "json_bytes": 27690,
+          "tokens": {
+            "cl100k_base": 6183,
+            "o200k_base": 6328
+          },
+          "tools": [
+            {
+              "name": "search_code",
+              "bytes": 1735,
+              "tokens_cl100k": 398
+            },
+            {
+              "name": "explain_symbol",
+              "bytes": 1242,
+              "tokens_cl100k": 275
+            },
+            {
+              "name": "trace_route",
+              "bytes": 1609,
+              "tokens_cl100k": 360
+            },
+            {
+              "name": "impact_analysis",
+              "bytes": 1466,
+              "tokens_cl100k": 334
+            },
+            {
+              "name": "impact_analysis_batch",
+              "bytes": 1354,
+              "tokens_cl100k": 301
+            },
+            {
+              "name": "select_tests",
+              "bytes": 2192,
+              "tokens_cl100k": 480
+            },
+            {
+              "name": "verify_claim",
+              "bytes": 1658,
+              "tokens_cl100k": 375
+            },
+            {
+              "name": "find_coverage_blindspots",
+              "bytes": 1445,
+              "tokens_cl100k": 322
+            },
+            {
+              "name": "find_hidden_coupling",
+              "bytes": 1354,
+              "tokens_cl100k": 309
+            },
+            {
+              "name": "pack_context",
+              "bytes": 1819,
+              "tokens_cl100k": 410
+            },
+            {
+              "name": "pr_risk_report",
+              "bytes": 1801,
+              "tokens_cl100k": 409
+            },
+            {
+              "name": "get_code_stats",
+              "bytes": 1124,
+              "tokens_cl100k": 250
+            },
+            {
+              "name": "find_circular_dependencies",
+              "bytes": 1182,
+              "tokens_cl100k": 264
+            },
+            {
+              "name": "query_code_graph",
+              "bytes": 1456,
+              "tokens_cl100k": 332
+            },
+            {
+              "name": "find_hot_functions",
+              "bytes": 1279,
+              "tokens_cl100k": 285
+            },
+            {
+              "name": "find_high_coupling_modules",
+              "bytes": 1212,
+              "tokens_cl100k": 272
+            },
+            {
+              "name": "get_dependency_chain",
+              "bytes": 1466,
+              "tokens_cl100k": 330
+            },
+            {
+              "name": "get_system_health",
+              "bytes": 1112,
+              "tokens_cl100k": 240
+            },
+            {
+              "name": "read_file",
+              "bytes": 1202,
+              "tokens_cl100k": 273
+            }
+          ]
+        },
+        "code_graph_mcp": {
+          "tool_count": 7,
+          "json_bytes": 9665,
+          "tokens": {
+            "cl100k_base": 2131,
+            "o200k_base": 2230
+          },
+          "tools": [
+            {
+              "name": "semantic_code_search",
+              "bytes": 844,
+              "tokens_cl100k": 194
+            },
+            {
+              "name": "get_call_graph",
+              "bytes": 1866,
+              "tokens_cl100k": 419
+            },
+            {
+              "name": "get_ast_node",
+              "bytes": 2144,
+              "tokens_cl100k": 468
+            },
+            {
+              "name": "project_map",
+              "bytes": 892,
+              "tokens_cl100k": 199
+            },
+            {
+              "name": "module_overview",
+              "bytes": 1487,
+              "tokens_cl100k": 334
+            },
+            {
+              "name": "ast_search",
+              "bytes": 780,
+              "tokens_cl100k": 178
+            },
+            {
+              "name": "find_references",
+              "bytes": 1658,
+              "tokens_cl100k": 357
+            }
+          ]
+        }
+      },
+      "impact_query_sample": {
+        "repeats": 5,
+        "symbols": [
+          {
+            "symbol": "mappingByPtr",
+            "file": "binding/form_mapping.go",
+            "colmena_incoming_edges": 57,
+            "colmena_median_ms": 0.99,
+            "competitor_median_ms": 1.6,
+            "colmena_output_bytes": 3512,
+            "competitor_output_bytes": 931,
+            "colmena_output_tokens": 977,
+            "competitor_output_tokens": 243,
+            "colmena_direct_callers_reported": 57,
+            "competitor_direct_callers_reported": 3,
+            "colmena_direct_returned": 2,
+            "competitor_direct_returned": 3,
+            "competitor_callers_rollup": false,
+            "competitor_rollup_sample_truncated": false,
+            "direct_caller_overlap_count": 2,
+            "direct_caller_jaccard_sampled": 0.6667,
+            "overlap_comparable": true
+          },
+          {
+            "symbol": "SetMode",
+            "file": "mode.go",
+            "colmena_incoming_edges": 30,
+            "colmena_median_ms": 0.94,
+            "competitor_median_ms": 1.14,
+            "colmena_output_bytes": 4169,
+            "competitor_output_bytes": 199,
+            "colmena_output_tokens": 1243,
+            "competitor_output_tokens": 56,
+            "colmena_direct_callers_reported": 30,
+            "competitor_direct_callers_reported": 1,
+            "colmena_direct_returned": 0,
+            "competitor_direct_returned": 1,
+            "competitor_callers_rollup": false,
+            "competitor_rollup_sample_truncated": false,
+            "direct_caller_overlap_count": 0,
+            "direct_caller_jaccard_sampled": 0.0,
+            "overlap_comparable": true
+          },
+          {
+            "symbol": "writeContentType",
+            "file": "render/render.go",
+            "colmena_incoming_edges": 20,
+            "colmena_median_ms": 3.59,
+            "competitor_median_ms": 2.96,
+            "colmena_output_bytes": 5486,
+            "competitor_output_bytes": 4869,
+            "colmena_output_tokens": 1563,
+            "competitor_output_tokens": 1263,
+            "colmena_direct_callers_reported": 48,
+            "competitor_direct_callers_reported": 15,
+            "colmena_direct_returned": 11,
+            "competitor_direct_returned": 15,
+            "competitor_callers_rollup": false,
+            "competitor_rollup_sample_truncated": false,
+            "direct_caller_overlap_count": 3,
+            "direct_caller_jaccard_sampled": 0.1304,
+            "overlap_comparable": true
+          }
+        ],
+        "aggregate": {
+          "evaluated_pairs": 3,
+          "comparable_overlap_pairs": 3,
+          "comparable_mean_jaccard": 0.2657,
+          "mean_colmena_ms": 1.84,
+          "mean_competitor_ms": 1.9
+        },
+        "note": "Direct-caller sets filtered to non-test files; competitor rollups sample names per file and truncated rollups are excluded from comparable overlap. Sample is top unique functions by Colmena incoming edges, not ground truth."
+      },
+      "test_selection": {
+        "commits": [
+          {
+            "sha": "ea9fab99e01d",
+            "changed_source": 1,
+            "changed_tests": 1,
+            "total_test_files": 40,
+            "colmena_selected": 19,
+            "competitor_selected": 40,
+            "colmena_changed_test_recall": 1.0,
+            "competitor_changed_test_recall": 1.0,
+            "colmena_hit": true,
+            "competitor_hit": true,
+            "colmena_reduction_pct": 52.5,
+            "competitor_reduction_pct_vs_colmena_total": 0.0
+          },
+          {
+            "sha": "e8f24969d596",
+            "changed_source": 1,
+            "changed_tests": 2,
+            "total_test_files": 40,
+            "colmena_selected": 18,
+            "competitor_selected": 40,
+            "colmena_changed_test_recall": 1.0,
+            "competitor_changed_test_recall": 1.0,
+            "colmena_hit": true,
+            "competitor_hit": true,
+            "colmena_reduction_pct": 55.0,
+            "competitor_reduction_pct_vs_colmena_total": 0.0
+          },
+          {
+            "sha": "1bd0ecf2d3e0",
+            "changed_source": 1,
+            "changed_tests": 1,
+            "total_test_files": 40,
+            "colmena_selected": 28,
+            "competitor_selected": 40,
+            "colmena_changed_test_recall": 1.0,
+            "competitor_changed_test_recall": 1.0,
+            "colmena_hit": true,
+            "competitor_hit": true,
+            "colmena_reduction_pct": 30.0,
+            "competitor_reduction_pct_vs_colmena_total": 0.0
+          }
+        ],
+        "aggregate": {
+          "evaluated_commits": 3,
+          "colmena_changed_test_recall_mean": 1.0,
+          "competitor_changed_test_recall_mean": 1.0,
+          "colmena_any_hit_rate": 1.0,
+          "competitor_any_hit_rate": 1.0,
+          "colmena_mean_selected": 21.67,
+          "competitor_mean_selected": 40
+        }
+      }
+    },
+    "axum": {
+      "head": "8fefe6ea",
+      "indexing": {
+        "colmena": {
+          "source_files": 315,
+          "graph_stats": {
+            "files": 315,
+            "source_files": 315,
+            "test_files": 0,
+            "nodes": 3269,
+            "edges": 9623,
+            "loc": 49934,
+            "source_loc": 49934,
+            "test_loc": 0
+          },
+          "inprocess_build_ms_runs": [
+            2254.58,
+            2211.45
+          ],
+          "inprocess_build_ms_median": 2233.01,
+          "cli_snapshot_ms_runs": [
+            2809.23,
+            2724.66
+          ],
+          "cli_snapshot_ms_median": 2766.95,
+          "snapshot_bytes": 188958,
+          "snapshot_kb": 184.5,
+          "snapshot_stats": {
+            "nodes": 3269,
+            "edges": 9623,
+            "files": 315,
+            "functions": 2293,
+            "classes": 600,
+            "modules": 61
+          }
+        },
+        "code_graph_mcp": {
+          "wall_ms_runs": [
+            1680.51,
+            1267.66,
+            1203.41
+          ],
+          "wall_ms_median": 1267.66,
+          "reported_elapsed_ms": 1184,
+          "files_indexed": 362,
+          "nodes_created": 4123,
+          "edges_created": 11704,
+          "parse_errors": 0,
+          "db_bytes": 10051584,
+          "db_mb": 9.586
+        }
+      },
+      "mcp_tool_schemas": {
+        "colmena_curated": {
+          "tool_count": 14,
+          "json_bytes": 21100,
+          "tokens": {
+            "cl100k_base": 4710,
+            "o200k_base": 4824
+          },
+          "tools": [
+            {
+              "name": "search_code",
+              "bytes": 1735,
+              "tokens_cl100k": 398
+            },
+            {
+              "name": "explain_symbol",
+              "bytes": 1242,
+              "tokens_cl100k": 275
+            },
+            {
+              "name": "trace_route",
+              "bytes": 1609,
+              "tokens_cl100k": 360
+            },
+            {
+              "name": "impact_analysis",
+              "bytes": 1466,
+              "tokens_cl100k": 334
+            },
+            {
+              "name": "impact_analysis_batch",
+              "bytes": 1354,
+              "tokens_cl100k": 301
+            },
+            {
+              "name": "select_tests",
+              "bytes": 2192,
+              "tokens_cl100k": 480
+            },
+            {
+              "name": "verify_claim",
+              "bytes": 1658,
+              "tokens_cl100k": 375
+            },
+            {
+              "name": "find_coverage_blindspots",
+              "bytes": 1445,
+              "tokens_cl100k": 322
+            },
+            {
+              "name": "find_hidden_coupling",
+              "bytes": 1354,
+              "tokens_cl100k": 309
+            },
+            {
+              "name": "pack_context",
+              "bytes": 1819,
+              "tokens_cl100k": 410
+            },
+            {
+              "name": "pr_risk_report",
+              "bytes": 1801,
+              "tokens_cl100k": 409
+            },
+            {
+              "name": "get_code_stats",
+              "bytes": 1124,
+              "tokens_cl100k": 250
+            },
+            {
+              "name": "get_system_health",
+              "bytes": 1112,
+              "tokens_cl100k": 240
+            },
+            {
+              "name": "read_file",
+              "bytes": 1202,
+              "tokens_cl100k": 273
+            }
+          ]
+        },
+        "colmena_full": {
+          "tool_count": 19,
+          "json_bytes": 27690,
+          "tokens": {
+            "cl100k_base": 6183,
+            "o200k_base": 6328
+          },
+          "tools": [
+            {
+              "name": "search_code",
+              "bytes": 1735,
+              "tokens_cl100k": 398
+            },
+            {
+              "name": "explain_symbol",
+              "bytes": 1242,
+              "tokens_cl100k": 275
+            },
+            {
+              "name": "trace_route",
+              "bytes": 1609,
+              "tokens_cl100k": 360
+            },
+            {
+              "name": "impact_analysis",
+              "bytes": 1466,
+              "tokens_cl100k": 334
+            },
+            {
+              "name": "impact_analysis_batch",
+              "bytes": 1354,
+              "tokens_cl100k": 301
+            },
+            {
+              "name": "select_tests",
+              "bytes": 2192,
+              "tokens_cl100k": 480
+            },
+            {
+              "name": "verify_claim",
+              "bytes": 1658,
+              "tokens_cl100k": 375
+            },
+            {
+              "name": "find_coverage_blindspots",
+              "bytes": 1445,
+              "tokens_cl100k": 322
+            },
+            {
+              "name": "find_hidden_coupling",
+              "bytes": 1354,
+              "tokens_cl100k": 309
+            },
+            {
+              "name": "pack_context",
+              "bytes": 1819,
+              "tokens_cl100k": 410
+            },
+            {
+              "name": "pr_risk_report",
+              "bytes": 1801,
+              "tokens_cl100k": 409
+            },
+            {
+              "name": "get_code_stats",
+              "bytes": 1124,
+              "tokens_cl100k": 250
+            },
+            {
+              "name": "find_circular_dependencies",
+              "bytes": 1182,
+              "tokens_cl100k": 264
+            },
+            {
+              "name": "query_code_graph",
+              "bytes": 1456,
+              "tokens_cl100k": 332
+            },
+            {
+              "name": "find_hot_functions",
+              "bytes": 1279,
+              "tokens_cl100k": 285
+            },
+            {
+              "name": "find_high_coupling_modules",
+              "bytes": 1212,
+              "tokens_cl100k": 272
+            },
+            {
+              "name": "get_dependency_chain",
+              "bytes": 1466,
+              "tokens_cl100k": 330
+            },
+            {
+              "name": "get_system_health",
+              "bytes": 1112,
+              "tokens_cl100k": 240
+            },
+            {
+              "name": "read_file",
+              "bytes": 1202,
+              "tokens_cl100k": 273
+            }
+          ]
+        },
+        "code_graph_mcp": {
+          "tool_count": 7,
+          "json_bytes": 9665,
+          "tokens": {
+            "cl100k_base": 2131,
+            "o200k_base": 2230
+          },
+          "tools": [
+            {
+              "name": "semantic_code_search",
+              "bytes": 844,
+              "tokens_cl100k": 194
+            },
+            {
+              "name": "get_call_graph",
+              "bytes": 1866,
+              "tokens_cl100k": 419
+            },
+            {
+              "name": "get_ast_node",
+              "bytes": 2144,
+              "tokens_cl100k": 468
+            },
+            {
+              "name": "project_map",
+              "bytes": 892,
+              "tokens_cl100k": 199
+            },
+            {
+              "name": "module_overview",
+              "bytes": 1487,
+              "tokens_cl100k": 334
+            },
+            {
+              "name": "ast_search",
+              "bytes": 780,
+              "tokens_cl100k": 178
+            },
+            {
+              "name": "find_references",
+              "bytes": 1658,
+              "tokens_cl100k": 357
+            }
+          ]
+        }
+      },
+      "impact_query_sample": {
+        "repeats": 5,
+        "symbols": [
+          {
+            "symbol": "is_none",
+            "file": "axum/src/routing/method_routing.rs",
+            "colmena_incoming_edges": 40,
+            "colmena_median_ms": 2.36,
+            "competitor_median_ms": 2.95,
+            "colmena_output_bytes": 5679,
+            "competitor_output_bytes": 2481,
+            "colmena_output_tokens": 1622,
+            "competitor_output_tokens": 662,
+            "colmena_direct_callers_reported": 40,
+            "competitor_direct_callers_reported": 10,
+            "colmena_direct_returned": 15,
+            "competitor_direct_returned": 10,
+            "competitor_callers_rollup": false,
+            "competitor_rollup_sample_truncated": false,
+            "direct_caller_overlap_count": 4,
+            "direct_caller_jaccard_sampled": 0.1905,
+            "overlap_comparable": true
+          },
+          {
+            "symbol": "from_static",
+            "file": "axum/src/extract/ws.rs",
+            "colmena_incoming_edges": 28,
+            "colmena_median_ms": 2.33,
+            "competitor_median_ms": 1.09,
+            "colmena_output_bytes": 5449,
+            "competitor_output_bytes": 602,
+            "colmena_output_tokens": 1502,
+            "competitor_output_tokens": 153,
+            "colmena_direct_callers_reported": 28,
+            "competitor_direct_callers_reported": 2,
+            "colmena_direct_returned": 13,
+            "competitor_direct_returned": 2,
+            "competitor_callers_rollup": false,
+            "competitor_rollup_sample_truncated": false,
+            "direct_caller_overlap_count": 0,
+            "direct_caller_jaccard_sampled": 0.0,
+            "overlap_comparable": true
+          },
+          {
+            "symbol": "headers_mut",
+            "file": "axum-core/src/response/into_response_parts.rs",
+            "colmena_incoming_edges": 28,
+            "colmena_median_ms": 2.16,
+            "competitor_median_ms": 4.77,
+            "colmena_output_bytes": 4777,
+            "competitor_output_bytes": 4238,
+            "colmena_output_tokens": 1345,
+            "competitor_output_tokens": 1063,
+            "colmena_direct_callers_reported": 28,
+            "competitor_direct_callers_reported": 15,
+            "colmena_direct_returned": 10,
+            "competitor_direct_returned": 15,
+            "competitor_callers_rollup": false,
+            "competitor_rollup_sample_truncated": false,
+            "direct_caller_overlap_count": 10,
+            "direct_caller_jaccard_sampled": 0.6667,
+            "overlap_comparable": true
+          }
+        ],
+        "aggregate": {
+          "evaluated_pairs": 3,
+          "comparable_overlap_pairs": 3,
+          "comparable_mean_jaccard": 0.2857,
+          "mean_colmena_ms": 2.28,
+          "mean_competitor_ms": 2.94
+        },
+        "note": "Direct-caller sets filtered to non-test files; competitor rollups sample names per file and truncated rollups are excluded from comparable overlap. Sample is top unique functions by Colmena incoming edges, not ground truth."
+      },
+      "test_selection": {
+        "commits": [
+          {
+            "sha": "8fefe6eabf99",
+            "changed_source": 1,
+            "changed_tests": 1,
+            "total_test_files": 132,
+            "colmena_selected": 6,
+            "competitor_selected": 130,
+            "colmena_changed_test_recall": 1.0,
+            "competitor_changed_test_recall": 1.0,
+            "colmena_hit": true,
+            "competitor_hit": true,
+            "colmena_reduction_pct": 95.5,
+            "competitor_reduction_pct_vs_colmena_total": 1.5
+          },
+          {
+            "sha": "42236ec2c233",
+            "changed_source": 5,
+            "changed_tests": 3,
+            "total_test_files": 131,
+            "colmena_selected": 45,
+            "competitor_selected": 129,
+            "colmena_changed_test_recall": 0.6667,
+            "competitor_changed_test_recall": 0.6667,
+            "colmena_hit": true,
+            "competitor_hit": true,
+            "colmena_reduction_pct": 65.6,
+            "competitor_reduction_pct_vs_colmena_total": 1.5
+          },
+          {
+            "sha": "0936b2424d6a",
+            "changed_source": 5,
+            "changed_tests": 3,
+            "total_test_files": 131,
+            "colmena_selected": 61,
+            "competitor_selected": 129,
+            "colmena_changed_test_recall": 1.0,
+            "competitor_changed_test_recall": 1.0,
+            "colmena_hit": true,
+            "competitor_hit": true,
+            "colmena_reduction_pct": 53.4,
+            "competitor_reduction_pct_vs_colmena_total": 1.5
+          }
+        ],
+        "aggregate": {
+          "evaluated_commits": 3,
+          "colmena_changed_test_recall_mean": 0.8889,
+          "competitor_changed_test_recall_mean": 0.8889,
+          "colmena_any_hit_rate": 1.0,
+          "competitor_any_hit_rate": 1.0,
+          "colmena_mean_selected": 37.33,
+          "competitor_mean_selected": 129.33
+        }
+      }
+    }
+  }
+}

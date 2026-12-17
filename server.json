@@ -7,12 +7,12 @@
     "url": "https://github.com/devenir-comun/colmena-graph-mcp",
     "source": "github"
   },
-  "version": "0.3.0",
+  "version": "0.4.0",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "colmena-graph-mcp",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "transport": {
         "type": "stdio"
       },
@@ -24,10 +24,16 @@
           "name": "COLMENA_TARGET_REPO"
         },
         {
-          "description": "Set to 1 to expose the full 18-tool profile (requires the storage extra).",
+          "description": "Set to 1 to expose the full 19-tool profile (requires the storage extra for 5 tools).",
           "isRequired": false,
           "format": "string",
           "name": "COLMENA_MCP_FULL"
+        },
+        {
+          "description": "Optional path to a prebuilt graph snapshot (loaded when fresh; otherwise rebuilt).",
+          "isRequired": false,
+          "format": "string",
+          "name": "COLMENA_GRAPH_SNAPSHOT"
         }
       ]
     }

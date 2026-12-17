@@ -1,6 +1,37 @@
 # Changelog
 
-## 0.3.0 — 2026-12-17
+## 0.4.0 — 2026-12-17
+
+- **`trace_route` MCP tool:** new curated tool (14 curated / 19 full) that maps
+  FastAPI/OpenAPI routes to handler, file/frontend callers and downstream call
+  chain, extracting boundary profiles on demand when `colmena profile` was not
+  run; returns ranked endpoint suggestions when the route is not found.
+- **Uniform output controls:** every JSON-returning MCP tool accepts
+  `compact=true` (no whitespace) and `max_tokens` (ceil(chars/4) estimate,
+  clamped 50-50000). Budgets drop low-ranked list items from the end of the
+  largest lists first, then shorten long strings, and add a top-level
+  `truncated` flag without cutting JSON mid-document.
+- **Optional local semantic search (`[semantic]` extra):** `search_code`
+  now supports `mode="lexical"|"semantic"|"hybrid"`; `semantic`/`hybrid` use
+  `fastembed` ONNX embeddings with cosine ranking and RRF fusion, cached as
+  gzip JSON under `<data-dir>/semantic/`. Base install still has only
+  `pydantic` + `structlog` and returns an install hint when the extra is
+  absent; CLI `colmena search --mode` matches. `mcp` stays in dev/bench only.
+- **Portable graph snapshots:** `colmena snapshot create|inspect` and a
+  gzip-JSON snapshot format with source provenance (`git_head`,
+  `source_signature`, stats). Base-only `colmena index` writes
+  `<data-dir>/graph.snapshot.json.gz`; the MCP server loads it automatically
+  when fresh (or `COLMENA_GRAPH_SNAPSHOT`), ignoring stale snapshots and
+  rebuilding instead; `get_system_health` reports `ontology_source`.
+- **Honest head-to-head benchmark vs @sdsrs/code-graph v0.205.0:**
+  `scripts/benchmark_code_graph_mcp.py` measures cold index/artifact size,
+  MCP schema tokens, impact/call-graph queries and graph-based test selection
+  on `click`/`zod`/`gin`/`axum`; raw JSON in `docs/validation/` and summary in
+  `docs/VALIDATION.md` (including where the competitor is faster/better).
+- **Docs/tests:** counts, tool inventory, security notes, smoke handshakes
+  (14 curated / 19 full), semantic/snapshot tests and validation updated.
+
+## 0.3.0 ? 2026-12-17## 0.3.0 — 2026-12-17
 
 - **Dependency-light MCP runtime:** replaced the runtime `mcp` SDK dependency
   with a small stdio JSON-RPC 2.0 runtime (`app/mcp_runtime.py`) that uses

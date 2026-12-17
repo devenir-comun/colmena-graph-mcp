@@ -22,6 +22,8 @@ Colmena indexes a repository into a reconstructible structural graph (Python AST
 
 Structural parsers cover Python (built-in `ast`), TypeScript/JavaScript, Go, Rust, C/C++, Java, Kotlin, and C# (regex-based scanners over comment/string-masked source - not full ASTs). `[storage]` optionally adds LadybugDB persistence and Blue-Green snapshots. The default install runs fully in memory with zero required external services.
 
+0.4.0 adds: curated `trace_route` (FastAPI/OpenAPI route → handler → callers → downstream), uniform `compact`/`max_tokens` output budgets on JSON tools, portable gzip graph snapshots (`colmena snapshot`), and an optional `[semantic]` extra for local `fastembed` semantic/hybrid search.
+
 ## Quick Start
 
 ```bash
@@ -36,8 +38,11 @@ colmena mcp install --path /path/to/repo --client opencode --write
   `mcp.servers.colmena`; Claude Code: `.mcp.json` → `mcpServers.colmena`).
   The emitted command is the stable `colmena-graph-mcp` entry point (or `uvx`
   when running under `uvx`), never a cache interpreter path.
-- `--full` / `COLMENA_MCP_FULL=1` exposes the 18-tool full profile (requires
+- `--full` / `COLMENA_MCP_FULL=1` exposes the 19-tool full profile (requires
   `[storage]` for the 5 LadybugDB-backed tools).
+- Base-only `colmena index` also writes a portable `<data-dir>/graph.snapshot.json.gz`
+  snapshot (inspect/share with `colmena snapshot`; the server loads it when fresh).
+- `[semantic]` is optional: it adds local embeddings for `search_code` semantic/hybrid modes.
 - From a source checkout: `python -m pip install -e ".[dev]"` (or `"./all"`).
 
 Requirements: Python `>=3.12` (full test suite on Linux/Windows 3.12; clean-install smoke matrix on Linux/Windows 3.12, 3.13 and 3.14). Base runtime dependencies are only `pydantic` and `structlog` (6 dependency packages installed including transitive deps; no MCP SDK HTTP/OAuth stack).
@@ -55,20 +60,21 @@ Mount the target repository at `/workspace` or set `COLMENA_TARGET_REPO`.
 
 ### Typical agent workflow
 
-1. **Orient:** `get_system_health` → `get_code_stats` → `search_code`.
+1. **Orient:** `get_system_health` → `get_code_stats` → `search_code`; use `trace_route` for HTTP endpoints.
 2. **Understand impact:** `explain_symbol` → `impact_analysis` / `impact_analysis_batch`.
 3. **Gather context:** `pack_context(seed_file, token_budget=3000)`.
 4. **Choose tests:** `select_tests(changed_files, use_git_diff=True)`; generate coverage contexts for dynamic precision.
 5. **Guard a PR:** `pr_risk_report(changed_files, use_git_diff=True)`.
 6. **Audit architecture/tests:** `find_hidden_coupling`, `find_coverage_blindspots`, `verify_claim`.
+7. **Control output cost:** JSON tools accept `compact: true` and `max_tokens` to bound responses without cutting JSON.
 
 ### When to use Colmena (and when not to)
 
 - **Use it for:** multi-file blast radius, token-budgeted graph context, graph + coverage test selection, PR risk/co-change analysis, claim verification and architecture/test audit across eight languages.
-- **Skip MCP overhead for:** "where is file X?" or single-file symbol lookup — native `grep`/glob/read tools are faster and cheaper. Our Step-5 LLM smoke showed that on trivial file lookups, adding the 13-tool schema increased tokens ~4–6× (3-task smoke 6×; 10-task follow-up 4×) and elapsed time vs native tools alone.
+- **Skip MCP overhead for:** "where is file X?" or single-file symbol lookup — native `grep`/glob/read tools are faster and cheaper. Our Step-5 LLM smoke (earlier 13-tool profile) showed that on trivial file lookups, adding the schema increased tokens ~4–6× (3-task smoke 6×; 10-task follow-up 4×) and elapsed time vs native tools alone.
 - **No LLM required:** indexing, graph queries, impact/ranking, context packing, audit and test selection are deterministic and run locally.
 
-## Curated MCP Tools (13 default / 18 full)
+## Curated MCP Tools (14 default / 19 full)
 
 | Phase | Tool | What it does |
 |---|---|---|
@@ -77,6 +83,7 @@ Mount the target repository at `/workspace` or set `COLMENA_TARGET_REPO`.
 | Discover | `explain_symbol` | Definition, callers, callees, modules, ADR references. |
 | Discover | `get_code_stats` | Node/edge/module/file totals. |
 | Discover | `get_system_health` | Server, index, storage, coverage and optional-dep status. |
+| Discover | `trace_route` | Trace an HTTP route (FastAPI/OpenAPI) to its handler, callers and downstream calls. |
 | Impact | `impact_analysis` | Tiered blast radius: L1 direct, L2 transitive, L3 hot/fragile. |
 | Impact | `impact_analysis_batch` | Batched blast radius for multiple symbols. |
 | Context | `pack_context` | Seed file + signature skeleton of ranked neighbors within a token budget. |
@@ -88,7 +95,7 @@ Mount the target repository at `/workspace` or set `COLMENA_TARGET_REPO`.
 
 **`--full` adds (LadybugDB `[storage]`):** `find_circular_dependencies`, `query_code_graph`, `find_hot_functions`, `find_high_coupling_modules`, `get_dependency_chain`.
 
-All 13 curated tools work in a base install without `[storage]` or optional extras. Basic grep/glob/directory-tree helpers are intentionally left to the client's native tools. See [`docs/TOOLS.md`](docs/TOOLS.md) for the full inventory and safety notes.
+All 14 curated tools work in a base install without `[storage]` or optional extras. Basic grep/glob/directory-tree helpers are intentionally left to the client's native tools. See [`docs/TOOLS.md`](docs/TOOLS.md) for the full inventory and safety notes.
 
 ## Benchmarks (honest summary)
 
@@ -101,9 +108,10 @@ python scripts/bench_quick.py --repo click=/path/to/full-clone-of-click
 
 | Check | Result |
 |---|---|
-| Correctness | **280 passed** Windows CI; **279 passed, 1 skipped** Linux CI (Windows-junction-only test); local Windows without symlink support 277 passed, 3 skipped; ruff/mypy/import-linter clean |
+| Correctness | **299 passed** Windows CI; **298 passed, 1 skipped** Linux CI (Windows-junction-only test); local Windows without symlink support 296 passed, 3 skipped; ruff/mypy/import-linter clean |
 | Runtime footprint | Base dependency tree: **6 packages** (`pydantic`, `structlog` + 4 transitive) vs 29 dependency packages with the previous full MCP SDK stack (30 installed including the project); no cryptography/HTTP/OAuth deps |
-| MCP context cost | `tools/list` schemas with enriched 0.2.3+ descriptions/params (unchanged in 0.3.0): **3,378 tokens curated** (13 tools, 15.4 KB) vs **4,476 tokens full** (18 tools, 20.4 KB) with `cl100k_base` (Python 3.14; serialization varies slightly by interpreter/SDK) |
+| MCP context cost | `tools/list` schemas in 0.4.0 (adds `trace_route` + `compact`/`max_tokens`): **4,710 tokens curated** (14 tools, 21.1 KB) vs **6,183 tokens full** (19 tools, 27.7 KB) with `cl100k_base` (Python 3.14; 0.3.0 was 3,378/4,476; @sdsrs/code-graph 7 tools = 2,131 tokens) |
+| @sdsrs/code-graph 0.205.0 head-to-head (click/zod/gin/axum) | Competitor: ~2-3.5x faster cold index, AST-scoped call precision, 2,131 schema tokens (7 tools) vs Colmena 4,710 (14 tools). Colmena: ~46-76x smaller snapshot artifact (103-185 KB vs 4.7-13.8 MB SQLite), faster MCP impact query round-trips in sample (1.4-3.5 ms vs 1.9-8.9 ms), much larger test-selection reduction (e.g. axum 53-95% vs ~1.5%; zod ~88% vs ~3%, but zod changed-test recall 0.56 vs 1.0); see §3.9 |
 | Memory (optional LadybugDB bulk index) | click peak RSS **133.5 MB** (was 545?561 MB); 133?166 MB end-to-end across six repos with a 64 MiB pool + 1 writer thread |
 | Serena 2.1 (LSP MCP) pilot | click project index 4.3 s, 427.6 MB peak RSS, 5.0 MB cache; MCP startup 1.5 s, 3 tools / 952 `cl100k` tokens (REPL interface) |
 | codebase-memory-mcp 0.13.0 (WSL2/Linux) | click cold index 2.11 s, 27.5 MB peak RSS, 2.57 MiB index; 17-tool schema 6,364 `cl100k` tokens; Windows wrapper still fails (`could not load saved runtime settings`) |
@@ -136,6 +144,7 @@ Base install ships only the two runtime dependencies (`pydantic`, `structlog`); 
 | Extra | What it adds |
 |---|---|
 | `storage` | `real_ladybug` persistent graph, Blue-Green snapshots, `--full` graph tools |
+| `semantic` | `fastembed` local embeddings for `search_code` semantic/hybrid modes; downloads a model on first use; not in base |
 | `bench` | MCP client (`mcp`), `psutil` process sampling and `tiktoken` token counting for benchmark harnesses |
 | `dev` | MCP client, pytest, ruff, mypy, import-linter, `psutil`, `real_ladybug` (LadybugDB tests) |
 

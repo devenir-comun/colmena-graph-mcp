@@ -16,7 +16,7 @@ from app.mcp_runtime import MCPServer
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
-CURATED_TOOLS = 13
+CURATED_TOOLS = 14
 
 
 def test_registered_tool_schema_annotations_and_errors(tmp_path: Path) -> None:

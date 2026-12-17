@@ -1,8 +1,10 @@
 # Colmena MCP — Validation & Measured Results
 
-> Snapshot: **2026-12-17** (v0.2.x cleanup/hardening plus v0.3.0 lean runtime
-> and dependency cleanup; validated on Windows Python 3.12/3.14 plus CI test
-> suites on Linux/Windows Python 3.12 and clean-install smoke on 3.12/3.13/3.14).
+> Snapshot: **2026-12-17** (v0.2.x cleanup/hardening, v0.3.0 lean runtime and
+> dependency cleanup, v0.4.0 route tracing, output budgets, optional semantic
+> extra, snapshots and @sdsrs/code-graph head-to-head; validated on Windows
+> Python 3.12/3.14 plus CI suites on Linux/Windows 3.12 and clean-install smoke
+> on 3.12/3.13/3.14).
 > Historical lab records below are intentionally archived from the pre-release
 > validation campaign and are not part of the clean public git history.
 > These are observed validation numbers, not CI perf gates. Absolute timings
@@ -12,10 +14,10 @@
 
 ## 1. Correctness, tests and CI
 
-- Unit/integration suite: **280 passed** on Windows CI and **279 passed,
+- Unit/integration suite: **299 passed** on Windows CI and **298 passed,
   1 skipped** on Linux CI (Python 3.12; the Linux skip is the Windows-junction-only
   test in `tests/test_p0_hardening.py`). A local Windows checkout without
-  symlink creation reports 277 passed, 3 skipped (the symlink-creation tests
+  symlink creation reports 296 passed, 3 skipped (the symlink-creation tests
   in `tests/test_symlink_safety.py` and `tests/test_mcp_hardening.py`); those
   3 pass on both CI runners.
 - `ruff check .`, `mypy app core infra`, `lint-imports --config .importlinter`:
@@ -25,7 +27,7 @@
   Ubuntu/Windows ? Python 3.12/3.13/3.14.
 - Clean-install smoke (`python -m scripts.install_smoke`) verifies CLI
   init/index/doctor/staleness, `mcp install`, and MCP stdio handshakes exposing
-  exactly **13 curated** and **18 full** tools with no optional extras.
+  exactly **14 curated** and **19 full** tools with no optional extras.
 
 Reproduce core checks:
 
@@ -231,20 +233,21 @@ JSON: [`validation/page_rank_6repos_2026-12-17.json`](validation/page_rank_6repo
 
 Measured from the real stdio MCP handshake (`scripts/benchmark_mcp_tools_tokens.py`);
 raw JSON: [`validation/mcp_tools_tokens_2026-12-17.json`](validation/mcp_tools_tokens_2026-12-17.json).
-Re-measured after 0.2.3 tool-description enrichment on Python 3.14
-(pre-enrichment 0.2.1/0.2.2 was 1,692?1,708 / 2,188?2,204; schema
-serialization also varies slightly by interpreter/SDK):
+Re-measured on 0.4.0 after adding `trace_route` (14 curated / 19 full) and the
+`compact`/`max_tokens` parameters to all JSON tools (0.2.3 was 3,378 / 4,476;
+pre-enrichment 0.2.1/0.2.2 was 1,692-1,708 / 2,188-2,204; schema serialization
+also varies slightly by interpreter/runtime):
 
 | Profile | Tools | JSON bytes | `cl100k_base` tokens | `o200k_base` tokens | chars/4 proxy |
 |---|---:|---:|---:|---:|---:|
-| Curated | 13 | 15,416 | **3,378** | 3,471 | 3,854 |
-| Full | 18 | 20,431 | **4,476** | 4,595 | 5,107 |
+| Curated | 14 | 21,100 | **4,710** | 4,824 | 5,275 |
+| Full | 19 | 27,690 | **6,183** | 6,328 | 6,922 |
 
-The 13-tool curated profile is ~3.4k tokens (`cl100k_base`, Python 3.14)
-after adding parameter descriptions, usage guidance and failure/limits notes for
-tool-definition quality; pre-enrichment it was 1,708. The heaviest schemas are
-`select_tests` (405), `pack_context` (335), `pr_risk_report` (334),
-`verify_claim` (300) and `read_file` (273).
+The 14-tool curated profile is ~4.7k tokens (`cl100k_base`, Python 3.14):
++`trace_route` plus the uniform output controls add ~1.3k tokens over 0.2.3's
+3,378; the @sdsrs/code-graph 7-tool schema is 2,131 tokens (see §3.6), so the
+richer tool surface has a measurable context cost. Per-tool heaviest schemas
+are measured in `validation/mcp_tools_tokens_2026-12-17.json`.
 
 ### 3.1c Lean runtime and dependency footprint (0.3.0)
 
@@ -266,6 +269,38 @@ Raw JSON: [`validation/lean_runtime_2026-12-17.json`](validation/lean_runtime_20
   10001, includes git, installs the same 6 base packages, and passes an MCP
   `initialize` / `tools/list` / `search_code` handshake on a mounted repo.
   `--build-arg EXTRAS=storage` adds LadybugDB (musllinux cp312 wheel).
+
+### 3.1d Route tracing, output budgets, semantic extra and snapshots (0.4.0)
+
+Raw JSON: [`validation/features_040_2026-12-17.json`](validation/features_040_2026-12-17.json).
+
+- **`trace_route` (curated):** matches FastAPI/OpenAPI endpoint boundaries
+  (extracting profiles on demand when `colmena profile` was not run), resolves
+  the handler node, lists file/frontend callers and follows downstream call
+  edges up to `max_depth`. Tested with method/path-parameter matching,
+  callers, downstream BFS depth control, not-found suggestions and MCP
+  on-demand extraction (`tests/test_route_tracer.py`, 4 tests).
+- **Output controls:** all 18 JSON-returning tools accept `compact=true` and
+  `max_tokens` (ceil(chars/4), 0 disables, clamped 50-50000). Budgeting drops
+  low-ranked list items from the largest lists, then shortens long strings and
+  emits `truncated: true`, never cutting JSON mid-document; tested at 100/80
+  token budgets (`tests/test_response_budget.py`, 5 tests).
+- **Optional `[semantic]` extra (fastembed 0.10.0):** base install remains
+  6 dependency packages and returns an install hint when extra is absent.
+  Real backend validation on Python 3.14/Windows with
+  `BAAI/bge-small-en-v1.5`: first query 7.9 s including model fetch/load;
+  cached query 0.17 s; `"validate user login"` -> `authenticate_session`
+  (cosine 0.7811) top hit; hybrid RRF ranks it first (`lexical_rank=1`,
+  `semantic_rank=1`). Embeddings are cached gzip-JSON under
+  `<data-dir>/semantic/`. Unit tests inject a fake backend
+  (`tests/test_semantic_search.py`, 5 tests).
+- **Snapshots:** `colmena snapshot create|inspect` writes/reads gzip-JSON
+  snapshots with source provenance; base-only `colmena index` persists one;
+  server loads fresh snapshots (env `COLMENA_GRAPH_SNAPSHOT` or data dir) and
+  ignores stale ones, rebuilding and reporting `ontology_source` in
+  `get_system_health`. Round-trip, path rebasing, CLI, freshness/stale
+  fallback and route trace over a rebased snapshot are tested
+  (`tests/test_snapshot.py`, 5 tests).
 
 ### 3.2 `pack_context` vs real Aider `RepoMap` baseline (pilot)
 
@@ -333,7 +368,7 @@ harness but was not completed in this session. GitNexus's likely strengths
 | Peak RSS during project index | 427.6 MB | 133.5 MB end-to-end bulk LadybugDB index (bounded); 74.1 MB in-memory peak |
 | Persisted cache / index size | 5.04 MB | 8.2 MiB optional `.lbug` (in-memory default needs no DB) |
 | MCP startup to `tools/list` | 1.49 s | ~2 s Python process startup including ontology |
-| MCP tools/list schema | 3 tools (REPL interface), 952 `cl100k` tokens | 13 curated tools, 3,378 `cl100k` tokens (Python 3.14) |
+| MCP tools/list schema | 3 tools (REPL interface), 952 `cl100k` tokens | 14 curated tools, 4,710 `cl100k` tokens (Python 3.14) |
 
 Serena's REPL interface is not directly comparable to Colmena's per-tool
 surface; the useful trade-off is semantic LSP precision (type-aware references)
@@ -354,13 +389,13 @@ normally, so the baseline was measured on Linux instead.
 | Persisted per-repo index | 2.57 MiB `.codebase-memory/graph.db.zst` | 8.2 MiB optional `.lbug` (in-memory default needs no DB) |
 | Graph extracted | 3,214 nodes / 14,016 edges (165 files) | 2,152 nodes / 6,166 edges (91 source files) |
 | MCP startup to `tools/list` | 0.69 s | ~2 s Python process startup including ontology |
-| MCP `tools/list` schema | 17 tools, **6,364** `cl100k` tokens (23.4 KB) | 13 curated tools, **3,378** `cl100k` tokens (15.4 KB) |
+| MCP `tools/list` schema | 17 tools, **6,364** `cl100k` tokens (23.4 KB) | 14 curated tools, **4,710** `cl100k` tokens (21.1 KB) |
 | Tool latency (search / trace) | 14 ms / 12 ms | `impact_analysis` ~4–26 ms, `select_tests` ~5–16 ms (per repo) |
 
 The 352 MB cache under `~/.cache/codebase-memory-mcp` is the one-time shared
 native runtime, not a per-repo index. codebase-memory-mcp is a strong indexer:
 fast, very low RSS, richer schema (23 edge types including CALLS/USAGE/TESTS)
-and a much larger 17-tool surface. Colmena remains narrower (13 curated tools)
+and a much larger 17-tool surface. Colmena remains narrower (14 curated tools)
 and focuses on deterministic context packing, test selection, PR risk and
 claim audit; this pilot measures index/runtime economics only (no quality
 head-to-head was run for codebase-memory-mcp).
@@ -373,7 +408,7 @@ raw: [`validation/llm_e2e_smoke_2026-12-17.json`](validation/llm_e2e_smoke_2026-
 
 Same model (`stepfun-ai/step-5-preview`) answered 3 file-lookup questions on
 `click` with native file tools in both arms; the MCP arm additionally exposed
-the 13 curated Colmena tools.
+the 14 curated Colmena tools.
 
 | Arm | Passed | Mean total tokens | Mean tool calls | Mean steps | Mean elapsed |
 |---|---:|---:|---:|---:|---:|
@@ -480,6 +515,89 @@ core/schemas`), so depth 3 barely helps; depth 4 recovers all 12 but selects
 ~6× more tests and loses most of the suite reduction, which is why depth 2
 remains the default. Gin is insensitive to depth.
 
+### 3.9 Head-to-head: @sdsrs/code-graph 0.205.0 vs Colmena (click/zod/gin/axum)
+
+Harness: [`scripts/benchmark_code_graph_mcp.py`](../scripts/benchmark_code_graph_mcp.py);
+raw JSON: [`validation/code_graph_mcp_head_to_head_2026-12-17.json`](validation/code_graph_mcp_head_to_head_2026-12-17.json).
+Competitor is the native Windows binary from `@sdsrs/code-graph@0.205.0` (FTS5-only;
+its optional embedding model was not downloaded). Clean per-repo snapshots; Colmena in-process
+build median of 2, competitor cold `incremental-index` median of 3, MCP schema measured from
+real raw stdio `tools/list` handshakes, impact/call-graph sampled from top unique non-test
+functions by Colmena incoming edges. Small samples; not a statistical benchmark.
+
+**Indexing and artifact:**
+
+| Repo | Source files | Colmena build (in-process) | Colmena CLI snapshot | Competitor cold index | Competitor SQLite | Colmena gzip snapshot |
+|---|---:|---:|---:|---:|---:|---:|
+| click | 91 | 1470 ms | 1968 ms | 851 ms | 7.26 MB | 153.6 KB |
+| zod | 523 | 6158 ms | 6862 ms | 1735 ms | 13.78 MB | 181.5 KB |
+| gin | 99 | 888 ms | 1348 ms | 534 ms | 4.74 MB | 102.9 KB |
+| axum | 315 | 2233 ms | 2767 ms | 1268 ms | 9.59 MB | 184.5 KB |
+
+Competitor indexes ~2-3.5x faster; Colmena's portable gzip snapshot is ~46-76x smaller
+(it stores graph metadata/docstrings, not source bodies or embedding data).
+
+**MCP `tools/list` schema cost:**
+
+| Server profile | Tools | JSON bytes | `cl100k_base` | `o200k_base` |
+|---|---:|---:|---:|---:|
+| Colmena curated | 14 | 21,100 | 4710 | 4824 |
+| Colmena full | 19 | 27,690 | 6183 | 6328 |
+| code-graph-mcp | 7 | 9,665 | 2131 | 2230 |
+
+Competitor's 7-tool schema is ~2.2x cheaper in context tokens; Colmena exposes
+14 curated / 19 full tools including test selection, PR risk, claim audit, co-change and
+route tracing.
+
+**Impact / call-graph MCP query sample (5 calls/symbol, median latency):**
+
+| Repo | Query | Colmena ms | Competitor ms | Colmena tokens | Competitor tokens | Colmena callers | Competitor callers | Overlap Jaccard |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| click | `option` | 1.6 | 3.5 | 1330 | 555 | 15 | 13 | 0.00 |
+| click | `argument` | 1.4 | 2.6 | 1311 | 270 | 15 | 7 | 0.00 |
+| click | `get_current_context` | 1.1 | 2.2 | 1271 | 436 | 7 | 2 | 0.29 |
+| zod | `normalizeParams` | 3.6 | 6.5 | 2088 | 672 | 15 | 30 | 0.18* |
+| zod | `stringifyPrimitive` | 3.2 | 10.2 | 1485 | 3309 | 15 | 123 | 0.12 |
+| zod | `parsedType` | 3.7 | 10.2 | 1448 | 3272 | 15 | 122 | 0.12 |
+| gin | `mappingByPtr` | 1.0 | 1.6 | 977 | 243 | 2 | 3 | 0.67 |
+| gin | `SetMode` | 0.9 | 1.1 | 1243 | 56 | 0 | 1 | 0.00 |
+| gin | `writeContentType` | 3.6 | 3.0 | 1563 | 1263 | 11 | 15 | 0.13 |
+| axum | `is_none` | 2.4 | 3.0 | 1622 | 662 | 15 | 10 | 0.19 |
+| axum | `from_static` | 2.3 | 1.1 | 1502 | 153 | 13 | 2 | 0.00 |
+| axum | `headers_mut` | 2.2 | 4.8 | 1345 | 1063 | 10 | 15 | 0.67 |
+
+`*` competitor rollup names are sampled per file (truncated), so overlap is a lower bound.
+In this sample Colmena's MCP query round-trip is faster on average (1.4-3.5 ms vs 1.9-8.9 ms
+across repos), but its impact payloads are generally larger (1.3-1.7k tokens vs 0.4-0.6k on
+click/gin/axum; on zod the competitor's rollup payloads are larger, ~2.4k vs ~1.7k). Direct-caller
+overlap is low (comparable mean Jaccard 0.10-0.29): Colmena resolves calls heuristically by name
+(generic symbols like `option`/`argument` pick up example callers; some `SetMode` callers are missed)
+while the competitor scopes AST resolution and sometimes reports zero or rollup callers for
+TypeScript symbols. Honest takeaway: competitor is more precise for scoped call graphs; Colmena's
+advantage is latency, richer impact/test context and claim/PR/test tooling.
+
+**Graph-based test selection on real commits (latest 3 qualifying commits/repo; static mode, no coverage contexts):**
+
+| Repo | Commits | Colmena changed-test recall | Competitor recall | Colmena mean selected | Competitor mean selected | Colmena mean reduction | Competitor mean reduction |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| click | 3 | 1.0 | 1.0 | 54.67 | 56 | 7.3% | 5.1% |
+| zod | 3 | 0.5555 | 1.0 | 24.33 | 200 | 88.2% | 2.9% |
+| gin | 3 | 1.0 | 1.0 | 21.67 | 40 | 45.8% | 0.0% |
+| axum | 3 | 0.8889 | 0.8889 | 37.33 | 129.33 | 71.6% | 1.5% |
+
+Colmena achieves much larger suite reduction (except click, where both select ~55/59):
+axum 53-95% vs competitor ~1.5% (competitor selects ~129-130 of ~131 tests), gin 30-55% vs 0%,
+zod ~88% vs ~3%. Recall is equal on click/gin/axum commits (1.0/1.0/0.889) but on zod
+Colmena misses changed test files (recall 0.556 vs 1.0) while competitor selects 200/206 tests.
+The aggressive Colmena reduction is a real trade-off, not a free win; coverage contexts/
+use_git_diff would be the next precision lever. Competitor's near-full-suite selection is safer
+but barely reduces the suite on these repos.
+
+**Where each wins:** competitor wins cold-index speed, AST-scoped call precision, language
+breadth (19 languages), semantic/plugin ecosystem and schema token cost; Colmena wins
+portable artifact size, MCP query latency in this local sample, deterministic test-selection
+reduction, claim verification, PR risk/co-change and zero required extras for base usage.
+
 ## 4. Latency, storage and Windows concurrency
 
 - Cache/index fixes:
@@ -550,7 +668,7 @@ Machine-readable record: [`validation/dogfood_2026-12-17.json`](validation/dogfo
   89 source files, 846 nodes / 2,490 edges, 5 modules;
   `coverage-contexts --mode safe` passed the repo's full suite (260 passed,
   3 skipped) and produced fresh dynamic contexts; MCP curated profile
-  **13/13 tools called OK** and full profile **18/18 calls OK** (0 errors with
+  13/13 tools called OK at the time and full profile 18/18 calls OK (0.4.0 adds `trace_route`) (0 errors with
   local storage index).
   - `select_tests` on `impact_analyzer.py`: **15/42 tests** selected, **64.3%**
     reduction, coverage state `fresh`, mode `dynamic`.
@@ -631,3 +749,15 @@ Machine-readable record: [`validation/dogfood_2026-12-17.json`](validation/dogfo
   ~83 MB, and the bounded end-to-end bulk-index peak is now ~133.5 MB
   (`validation/memory_profile_bulk_bounded_2026-12-17.json`; historical raw
   `validation/memory_profile_click_2026-12-17.json`).
+- **Head-to-head benchmark (§3.9):** small samples (3 commits/repo, 3 symbols/repo); the
+  competitor was measured FTS5-only (its embedding model was not downloaded) and its
+  Claude Code plugin/hooks/semantic/route-tracing features were not part of the comparison;
+  not statistically powered.
+- **Route tracing scope:** `trace_route` covers FastAPI/OpenAPI endpoint boundaries; Express,
+  Go `net/http`, axum and Spring routes are not extracted by boundary profiles yet; downstream
+  calls use the same heuristic call graph as `impact_analysis`.
+- **Semantic search:** validated with a real fastembed model on a small synthetic repo plus
+  fake-backend unit tests; no large-repo retrieval-quality benchmark yet. The ONNX model is
+  downloaded on first use and is not bundled in the package or Docker image.
+- **Snapshots:** freshness is a stat-based source fingerprint; `COLMENA_SNAPSHOT_TRUST=1`
+  intentionally bypasses it; snapshots contain indexed symbols/docstrings, not source bodies.

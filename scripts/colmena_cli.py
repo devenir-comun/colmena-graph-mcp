@@ -233,12 +233,30 @@ def cmd_index(args) -> int:
     except ModuleNotFoundError as exc:
         if exc.name not in {"real_ladybug", "ladybug"}:
             raise
-        # Lightweight install: still verify that the in-memory graph builds.
+        # Lightweight install: build the in-memory graph and persist a portable
+        # graph snapshot so MCP servers can load it without rebuilding.
         graph = _load_graph(root)
+        snapshot_note = ""
+        try:
+            from infra.code_intel.snapshot import export_snapshot, source_fingerprint, write_snapshot
+
+            snapshot_path = _data_dir(root) / "graph.snapshot.json.gz"
+            write_snapshot(
+                export_snapshot(
+                    graph,
+                    repo_dir=root,
+                    git_head=_git_head(root),
+                    source_signature=source_fingerprint(root),
+                ),
+                snapshot_path,
+            )
+            snapshot_note = f" + snapshot {snapshot_path.name}"
+        except Exception as exc:
+            print(f"Warning: could not write graph snapshot: {exc}", file=sys.stderr)
         meta = _write_index_meta(root)
         print(
             "Storage extra not installed; built in-memory graph only "
-            f"({graph.node_count} nodes); metadata saved at {_index_meta_path(root)} "
+            f"({graph.node_count} nodes){snapshot_note}; metadata saved at {_index_meta_path(root)} "
             f"(git_head={meta['git_head']}). Install with: pip install -e \".[storage]\""
         )
         return 0
@@ -252,8 +270,33 @@ def cmd_build_ontology(args) -> int:
 
 def cmd_search(args) -> int:
     from infra.code_intel import search_symbols
-    graph = _load_graph(_target_root(args.path))
-    results = search_symbols(graph, args.query, limit=args.limit)
+    root = _target_root(args.path)
+    graph = _load_graph(root)
+    mode = getattr(args, "mode", "lexical")
+    if mode == "lexical":
+        results = search_symbols(graph, args.query, limit=args.limit)
+    else:
+        from infra.code_intel.semantic_search import (
+            INSTALL_HINT,
+            SemanticSearchUnavailable,
+            default_model_cache_dir,
+            default_model_name,
+            hybrid_search_symbols,
+            semantic_search_symbols,
+        )
+        try:
+            kwargs = {
+                "model_name": default_model_name(),
+                "cache_dir": _data_dir(root) / "semantic",
+                "model_cache_dir": default_model_cache_dir(),
+            }
+            if mode == "semantic":
+                results = semantic_search_symbols(graph, args.query, limit=args.limit, **kwargs)
+            else:
+                results = hybrid_search_symbols(graph, args.query, limit=args.limit, **kwargs)
+        except SemanticSearchUnavailable as exc:
+            print(f"{exc}\nInstall the extra: {INSTALL_HINT}", file=sys.stderr)
+            return 1
     print(json.dumps(results, indent=2, default=str))
     return 0
 
@@ -540,6 +583,53 @@ def cmd_memory(args) -> int:
         print(f"memory {command} failed: {exc}", file=sys.stderr)
         return 1
     return 1
+
+
+def cmd_snapshot_create(args) -> int:
+    from infra.code_intel.snapshot import export_snapshot, source_fingerprint, write_snapshot
+
+    root = _target_root(args.path)
+    if not root.is_dir():
+        print(f"Target path does not exist: {root}", file=sys.stderr)
+        return 1
+    graph = _load_graph(root)
+    out = Path(args.out).expanduser() if args.out else _data_dir(root) / "graph.snapshot.json.gz"
+    if not out.is_absolute():
+        out = (Path.cwd() / out).resolve()
+    snapshot = export_snapshot(
+        graph,
+        repo_dir=root,
+        git_head=_git_head(root),
+        source_signature=source_fingerprint(root),
+    )
+    written = write_snapshot(snapshot, out)
+    payload = {
+        "created": True,
+        "path": str(written),
+        "stats": snapshot["stats"],
+        "source": snapshot["source"],
+    }
+    if args.json:
+        print(json.dumps(payload, indent=2, default=str))
+    else:
+        stats = snapshot["stats"]
+        print(
+            f"Snapshot written: {written} "
+            f"({stats['nodes']} nodes, {stats['edges']} edges, {stats['files']} files)"
+        )
+    return 0
+
+
+def cmd_snapshot_inspect(args) -> int:
+    from infra.code_intel.snapshot import read_snapshot, snapshot_metadata
+
+    try:
+        meta = snapshot_metadata(read_snapshot(args.file))
+    except ValueError as exc:
+        print(f"snapshot inspect failed: {exc}", file=sys.stderr)
+        return 1
+    print(json.dumps(meta, indent=2, default=str))
+    return 0
 
 
 def cmd_profile(args) -> int:
@@ -967,7 +1057,7 @@ def build_parser() -> argparse.ArgumentParser:
 
         _cli_version = _dist_version("colmena-graph-mcp")
     except Exception:  # source checkout without installed metadata
-        _cli_version = "0.3.0"
+        _cli_version = "0.4.0"
     parser.add_argument(
         "--version", action="version", version=f"colmena-graph-mcp {_cli_version}"
     )
@@ -989,6 +1079,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("query", help="Search query")
     p.add_argument("--limit", type=int, default=10)
     p.add_argument("--path", default=".")
+    p.add_argument(
+        "--mode",
+        choices=("lexical", "semantic", "hybrid"),
+        default="lexical",
+        help="Search mode (semantic/hybrid require the [semantic] extra)",
+    )
     p.set_defaults(func=cmd_search)
 
     p = sub.add_parser("impact", help="Blast radius analysis")
@@ -1055,6 +1151,17 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--min-changed-files", type=int, default=20)
     p.add_argument("--min-changed-hunks", type=int, default=60)
     p.set_defaults(func=cmd_coverage_refresh)
+
+    p = sub.add_parser("snapshot", help="Portable graph snapshots (create/inspect)")
+    snap = p.add_subparsers(dest="snapshot_command")
+    sc = snap.add_parser("create", help="Build and write a portable graph snapshot")
+    sc.add_argument("--path", default=".")
+    sc.add_argument("--out", default=None, help="Output path (default: <data-dir>/graph.snapshot.json.gz)")
+    sc.add_argument("--json", action="store_true")
+    sc.set_defaults(func=cmd_snapshot_create)
+    si = snap.add_parser("inspect", help="Print snapshot metadata and stats as JSON")
+    si.add_argument("file", help="Snapshot file (.json or .json.gz)")
+    si.set_defaults(func=cmd_snapshot_inspect)
 
     p = sub.add_parser(
         "profile",

@@ -3,11 +3,11 @@
 - **Status:** Accepted — **Evaluated (2026-12-13): Remains Optional/Experimental (Not Promoted to Core)**; archived in the historical `lab/experiments` archive (not shipped in the MVP tree)
 - **Date:** 2026-12-06 (Evaluated: 2026-12-13)
 
-> **MVP note:** RSPM is not shipped in the product package. The MVP MCP exposes 13 curated tools by default (18 with `--full`); experimental RSPM code, harnesses, and Stage-1/Stage-2 results are preserved in the historical `lab/experiments` archive (not shipped in this product checkout). Platform references below are historical.
+> **MVP note:** RSPM is not shipped in the product package. The MVP MCP exposes 14 curated tools by default (19 with `--full`); experimental RSPM code, harnesses, and Stage-1/Stage-2 results are preserved in the historical `lab/experiments` archive (not shipped in this product checkout). Platform references below are historical.
 
 ## Context
 Colmena follows a **modular hexagonal architecture**:
-- **Layer 1 (`ColmenaMCP`):** Deterministic code graph + MCP tools (**13 curated / 18 with `--full`** in the MVP), **zero LLM**, zero orchestration.
+- **Layer 1 (`ColmenaMCP`):** Deterministic code graph + MCP tools (**14 curated / 19 with `--full`** in the MVP), **zero LLM**, zero orchestration.
 - **Layer 2 (`colmena-graph-mcp`):** Engineering harness (tests, coverage, policy, ACP for Goose Desktop).
 - **Layer 3 (`infra/orchestrator/`):** Multi-agent orchestration (QueenCore, Sequential/Parallel/Loop workflows, episodic memory).
 

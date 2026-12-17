@@ -2,21 +2,21 @@
 
 The server (`app/mcp_server_full.py`) exposes two profiles:
 
-- **Curated (default): 13 high-signal tools** — optimized for reliable agent
+- **Curated (default): 14 high-signal tools** — optimized for reliable agent
   selection; every tool works in the base install without optional storage.
-- **Full (`--full` / `COLMENA_MCP_FULL=1`): 18 tools** — adds 5 LadybugDB-backed
+- **Full (`--full` / `COLMENA_MCP_FULL=1`): 19 tools** — adds 5 LadybugDB-backed
   graph/architecture tools for power users who install the `[storage]` extra and
   have an indexed graph.
 
 The profile is enforced by `_CURATED_TOOLS` in `app/mcp_server_full.py`, by
 `tests/test_mcp_profile.py`, and by `scripts/install_smoke.py` (which assert
-exactly 13 curated and 18 full tools). Basic file-system tools such as regex
+exactly 14 curated and 19 full tools). Basic file-system tools such as regex
 grep, glob listing, directory trees, and single-file parsing were intentionally
 removed from the MCP surface: agent clients already provide native grep/glob
 tools, and Colmena MCP focuses on graph/impact/context/test-selection tools
 that those clients lack.
 
-## Curated 13 tools (default)
+## Curated 14 tools (default)
 
 | # | Tool | Inputs | Returns / behavior |
 |---|---|---|---|
@@ -33,11 +33,12 @@ that those clients lack.
 | 11 | `get_system_health` | none | Python version, server pid/start/commit, repo/data dir, ontology build status/counts, LadybugDB active path/node match/error. |
 | 12 | `find_coverage_blindspots` | `min_importers=2`, `min_churn=2` | High-fan-in/high-churn files lacking in-process coverage, plus dead-code candidates; works in-memory from the graph + git history. |
 | 13 | `find_hidden_coupling` | `min_count=2`, `min_weight=0.25` | Git co-change pairs with no AST edges (implicit coupling/architectural debt). |
+| 14 | `trace_route` | `route`, `method=None`, `max_depth=2` | Trace an HTTP route from FastAPI/OpenAPI boundary profiles to handler, file callers and downstream call graph (profiles computed on demand); returns suggestions when not found. |
 
 ## Full profile extras (5)
 
 Enable with `--full` or `COLMENA_MCP_FULL=1`. The full profile is the curated
-13 plus these 5 LadybugDB-backed tools (they require `[storage]` plus an active
+14 plus these 5 LadybugDB-backed tools (they require `[storage]` plus an active
 indexed database; in a base install they return a clean error):
 
 - `find_circular_dependencies(max_depth=4)` — circular call chains.
@@ -48,18 +49,18 @@ indexed database; in a base install they return a clean error):
 - `get_dependency_chain(symbol, direction="upstream", limit=20)` — caller/callee
   trace.
 
-## Why these 13 are curated
+## Why these 14 are curated
 
 - The curated set covers the complete daily agent loop without duplicating
   tools the client already has:
-  - **Discover:** `search_code`, `read_file`, `explain_symbol`,
+  - **Discover:** `search_code`, `read_file`, `explain_symbol`, `trace_route`,
     `get_code_stats`, `get_system_health`.
   - **Understand impact:** `impact_analysis`, `impact_analysis_batch`,
     `pack_context`.
   - **Change safely:** `select_tests`, `pr_risk_report`, `verify_claim`.
   - **Architecture/test audit:** `find_coverage_blindspots`,
     `find_hidden_coupling`.
-- All 13 work in the base install without `[storage]` or optional extras.
+- All 14 work in the base install without `[storage]` or optional extras.
 - Removed from the MCP surface in the profile trim: `grep_code` and
   `find_files` (use native client grep/glob), `get_file_info`, `dir_tree`,
   `get_project_tree` (native filesystem tools), `parse_file`,
@@ -67,6 +68,17 @@ indexed database; in a base install they return a clean error):
   `duckdb_query` (legacy analytics tool removed from the MCP surface).
 - If you need `get_dependency_chain` or `query_code_graph` in a daily flow,
   start the server with `--full`.
+
+## Output controls & optional features
+
+- Every JSON-returning tool accepts `compact=true` (no indentation) and `max_tokens`
+  (estimated as `ceil(chars/4)`; 0 disables, clamped 50-50000). Budgets drop
+  low-ranked list items from the end of the largest lists first, then shorten long
+  strings, and add a top-level `truncated` flag; JSON is never cut mid-document.
+- `search_code(mode="semantic"|"hybrid")` requires the optional `[semantic]` extra
+  (`fastembed`); default `lexical` mode works in the base install.
+- Portable graph snapshots (`colmena snapshot create|inspect`) are loaded automatically
+  by the server when fresh; stale or missing snapshots fall back to building.
 
 ## Tool safety and scoping
 
