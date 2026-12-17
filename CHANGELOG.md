@@ -1,7 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 — 2026-12-17
 
+- **First release as `colmena-graph-mcp`:** version bumped to 0.2.1 because
+  0.2.0 was already published as the legacy `colmena-mcp` distribution
+  (tag `v0.2.0` intentionally not moved).
 - **Installer fix (P0):** `colmena mcp install --client opencode --write` now
   merges into `opencode.json` under `mcp.servers.colmena` (the shape OpenCode
   loads) instead of `.colmena/mcp.opencode.json` (never read); the emitted

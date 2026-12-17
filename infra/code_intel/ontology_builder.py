@@ -631,18 +631,30 @@ def _load_ts_config(root_dir: str, config_rel: str, seen: set[str] | None = None
         (os.path.normcase(os.path.abspath(str(config_path))), _cache_stamp(config_path))
     ]
     extends = data.get("extends")
-    if isinstance(extends, str) and extends.strip():
-        ext_rel = _norm_join(config_dir, extends.strip())
+    extends_list: list[Any] = (
+        [extends] if isinstance(extends, str)
+        else extends if isinstance(extends, list)
+        else []
+    )
+    for ext_entry in extends_list:
+        if not isinstance(ext_entry, str) or not ext_entry.strip():
+            continue
+        ext_rel = _norm_join(config_dir, ext_entry.strip())
         if not ext_rel.endswith(".json"):
             ext_rel += ".json"
         ext_path = Path(root_dir) / ext_rel
-        if ext_path.is_file():
-            base = _load_ts_config(root_dir, ext_rel, active_seen)
-            ext_key = (
-                os.path.normcase(os.path.abspath(str(ext_path)))
-                + "@" + _cache_stamp(ext_path)
-            )
-            deps.extend(_TS_CONFIG_DEPS.get(ext_key, []))
+        ext_abs = os.path.normcase(os.path.abspath(str(ext_path)))
+        if not ext_path.is_file():
+            # Record the missing base so creating it later invalidates us.
+            deps.append((ext_abs, "missing"))
+            continue
+        loaded = _load_ts_config(root_dir, ext_rel, active_seen)
+        if loaded.get("base_url") is not None:
+            base["base_url"] = loaded["base_url"]
+        if isinstance(loaded.get("paths"), dict):
+            base["paths"].update(loaded["paths"])
+        ext_key = ext_abs + "@" + _cache_stamp(ext_path)
+        deps.extend(_TS_CONFIG_DEPS.get(ext_key, [(ext_abs, _cache_stamp(ext_path))]))
     compiler = data.get("compilerOptions")
     compiler = compiler if isinstance(compiler, dict) else {}
     base_url = base.get("base_url")
@@ -1346,7 +1358,7 @@ def _resolve_call_target(
 
         if receiver in {"self", "cls", "this"}:
             want_classes = [caller_class] if caller_class else []
-        elif receiver == "super":
+        elif receiver in {"super", "base"}:
             want_classes = []
             class_node = class_nodes.get(caller_class)
             if class_node:
@@ -1361,12 +1373,24 @@ def _resolve_call_target(
 
         for want in want_classes:
             for pool in (local, candidates):
+                # Exact class wins over nested-class prefix matches.
+                exact = [
+                    cid for cid in pool
+                    if class_of(str(nodes.get(cid, {}).get("qualname", ""))) == want
+                ]
+                if exact:
+                    return ordered(exact)[0]
                 matches = [
                     cid for cid in pool
                     if class_matches(class_of(str(nodes.get(cid, {}).get("qualname", ""))), want)
                     or (
-                        receiver == "super"
+                        receiver in {"super", "base"}
                         and class_of(str(nodes.get(cid, {}).get("qualname", ""))).rsplit(".", 1)[-1] == want
+                    )
+                    or (
+                        receiver not in {"self", "cls", "this"}
+                        and class_of(str(nodes.get(cid, {}).get("qualname", ""))).rsplit(".", 1)[-1]
+                        == want.rsplit(".", 1)[-1]
                     )
                 ]
                 if matches:

@@ -224,13 +224,16 @@ JSON: [`validation/page_rank_6repos_2026-12-17.json`](validation/page_rank_6repo
 
 Measured from the real stdio MCP handshake (`scripts/benchmark_mcp_tools_tokens.py`);
 raw JSON: [`validation/mcp_tools_tokens_2026-12-17.json`](validation/mcp_tools_tokens_2026-12-17.json).
+Re-measured 2026-12-17 on Python 3.12 + `mcp==2.3.0` + pydantic 2.14.4
+(the 3.13 measurement is 1,692/2,188 — schema serialization varies
+slightly by interpreter/SDK):
 
 | Profile | Tools | JSON bytes | `cl100k_base` tokens | `o200k_base` tokens | chars/4 proxy |
 |---|---:|---:|---:|---:|---:|
-| Curated | 13 | 7,649 | **1,692** | 1,759 | 1,912 |
-| Full | 18 | 9,957 | **2,188** | 2,274 | 2,489 |
+| Curated | 13 | 7,717 | **1,708** | 1,776 | 1,929 |
+| Full | 18 | 10,025 | **2,204** | 2,291 | 2,506 |
 
-The 13-tool curated profile stays under 3,000 tokens (1,692 with `cl100k_base`).
+The 13-tool curated profile stays under 3,000 tokens (1,708 with `cl100k_base` on Python 3.12).
 The heaviest schemas are `select_tests` (247), `pr_risk_report` (220),
 `pack_context` (199), and `verify_claim` (157).
 
@@ -300,7 +303,7 @@ harness but was not completed in this session. GitNexus's likely strengths
 | Peak RSS during project index | 427.6 MB | 567.8 MB (full multi-language index) |
 | Persisted cache / index size | 5.04 MB | 0.7–1.9 MB (in-memory default; optional DB) |
 | MCP startup to `tools/list` | 1.49 s | ~2 s Python process startup including ontology |
-| MCP tools/list schema | 3 tools (REPL interface), 952 `cl100k` tokens | 13 curated tools, 1,692 `cl100k` tokens |
+| MCP tools/list schema | 3 tools (REPL interface), 952 `cl100k` tokens | 13 curated tools, 1,708 `cl100k` tokens (Python 3.12) |
 
 Serena's REPL interface is not directly comparable to Colmena's per-tool
 surface; the useful trade-off is semantic LSP precision (type-aware references)

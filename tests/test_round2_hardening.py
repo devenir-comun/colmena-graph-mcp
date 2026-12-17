@@ -194,6 +194,101 @@ async def test_read_file_denies_expanded_secret_shapes(tmp_path: Path, monkeypat
         assert "error" in payload, rel
 
 
+def test_kotlin_nested_block_comment_imports(tmp_path: Path):
+    src = tmp_path / "x.kt"
+    src.write_text(
+        "/* outer /* inner */ import ghost.X\nstill comment */\nimport real.Y\n",
+        encoding="utf-8",
+    )
+    modules = [imp.module for imp in parse_file(str(src)).imports]
+    assert modules == ["real.Y"]
+
+
+def test_ts_nested_template_does_not_desync(tmp_path: Path):
+    src = tmp_path / "x.ts"
+    src.write_text(
+        "const t = `a ${`/*`} b`;\nfunction realAfterNested() {}\n",
+        encoding="utf-8",
+    )
+    assert "realAfterNested" in _fn_names(src)
+
+
+def test_ts_import_inside_template_string_ignored(tmp_path: Path):
+    src = tmp_path / "x.ts"
+    src.write_text(
+        "const s = `\nimport { g } from './ghost';\n`;\nimport { r } from './real';\n",
+        encoding="utf-8",
+    )
+    modules = [imp.module for imp in parse_file(str(src)).imports]
+    assert modules == ["./real"]
+
+
+def test_java_annotated_method_extracted(tmp_path: Path):
+    src = tmp_path / "H.java"
+    src.write_text("class H { @Override void B() {} }\n", encoding="utf-8")
+    assert "B" in _fn_names(src)
+
+
+def test_ts_nested_function_one_line(tmp_path: Path):
+    src = tmp_path / "x.ts"
+    src.write_text("function outer() { function nestedFn() {} }\n", encoding="utf-8")
+    names = _fn_names(src)
+    assert "outer" in names and "nestedFn" in names
+
+
+def test_cpp_multiple_decls_after_semicolons_and_string_var_init(tmp_path: Path):
+    src = tmp_path / "g.cpp"
+    src.write_text(
+        "int alpha(); int beta(); int gamma();\nstd::string s(\"hi\");\n",
+        encoding="utf-8",
+    )
+    names = _fn_names(src)
+    assert "alpha" in names and "beta" in names and "gamma" in names
+    assert "s" not in names
+
+
+def test_resolver_base_and_suffix_explicit_receiver():
+    nodes = {
+        "caller": {"qualname": "Alpha.caller", "module": "m"},
+        "alpha_cls": {"type": "class", "qualname": "Alpha", "module": "m", "bases": ["Beta"]},
+        "outer_beta_target": {"qualname": "Outer.Beta.target", "module": "m"},
+        "alpha_target": {"qualname": "Alpha.target", "module": "m"},
+    }
+    fn_lookup = {"target": ["alpha_target", "outer_beta_target"]}
+    assert _resolve_call_target("base.target", "a.cs", "m", "caller", {}, fn_lookup, nodes) == "outer_beta_target"
+    assert _resolve_call_target("Beta.target", "a.cs", "m", "caller", {}, fn_lookup, nodes) == "outer_beta_target"
+
+
+def test_tsconfig_missing_base_created_later_invalidates(tmp_path: Path):
+    from infra.code_intel.ontology_builder import _load_ts_config
+
+    (tmp_path / "tsconfig.json").write_text('{"extends": "./base.json"}', encoding="utf-8")
+    first = _load_ts_config(str(tmp_path), "tsconfig.json")
+    assert first["base_url"] is None
+    (tmp_path / "base.json").write_text(
+        '{"compilerOptions": {"baseUrl": "src-later"}}', encoding="utf-8"
+    )
+    second = _load_ts_config(str(tmp_path), "tsconfig.json")
+    assert second["base_url"] == "src-later"
+
+
+def test_uv_detection_no_false_positive_on_uv_tools_path(monkeypatch):
+    from scripts.colmena_cli import _mcp_launch
+
+    monkeypatch.setattr("sys.executable", "/home/u/projects/uv-tools/project/bin/python")
+    command, _args = _mcp_launch()
+    assert command != "uvx"
+
+
+def test_colmena_cli_version_flag(capsys):
+    import scripts.colmena_cli as cli
+
+    with pytest.raises(SystemExit) as excinfo:
+        cli.main(["--version"])
+    assert excinfo.value.code == 0
+    assert "colmena-graph-mcp" in capsys.readouterr().out
+
+
 def test_cypher_guard_blocks_copy_and_multi_statement():
     assert validate_readonly_cypher(
         "MATCH (n) RETURN n; COPY (MATCH (n) RETURN n) TO 'x.csv'"

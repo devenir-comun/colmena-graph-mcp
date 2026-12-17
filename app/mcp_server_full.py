@@ -31,7 +31,7 @@ try:
 
     __version__ = _dist_version("colmena-graph-mcp")
 except Exception:  # source checkout without installed metadata
-    __version__ = "0.2.0"
+    __version__ = "0.2.1"
 
 _PROJECT_ROOT = os.path.abspath(os.environ.get("COLMENA_TARGET_REPO") or os.getcwd())
 

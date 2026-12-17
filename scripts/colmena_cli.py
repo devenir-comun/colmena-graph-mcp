@@ -808,7 +808,7 @@ def _mcp_config(root: Path, full: bool, client: str = "opencode") -> dict:
 def _read_json_mapping(path: Path) -> dict:
     if not path.is_file():
         return {}
-    data = json.loads(path.read_text(encoding="utf-8"))
+    data = json.loads(path.read_text(encoding="utf-8-sig"))
     if not isinstance(data, dict):
         raise ValueError(f"{path} is not a JSON object")
     return data
@@ -877,6 +877,15 @@ def cmd_serve(args) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Colmena MCP CLI")
+    try:
+        from importlib.metadata import version as _dist_version
+
+        _cli_version = _dist_version("colmena-graph-mcp")
+    except Exception:  # source checkout without installed metadata
+        _cli_version = "0.2.1"
+    parser.add_argument(
+        "--version", action="version", version=f"colmena-graph-mcp {_cli_version}"
+    )
     sub = parser.add_subparsers(dest="command")
 
     p = sub.add_parser("init", help="Initialize a .colmena workspace")

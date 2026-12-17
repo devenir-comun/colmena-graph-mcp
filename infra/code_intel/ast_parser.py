@@ -467,7 +467,7 @@ def _walk_ts_tree(cursor: Any, result: ParsedFile) -> None:
 
 _CALL_RE = re.compile(r"(?<![A-Za-z0-9_$])([A-Za-z_$][A-Za-z0-9_$]*)\s*\(")
 _RECV_CALL_RE = re.compile(
-    r"\b(this|self|cls|super|[A-Z][A-Za-z0-9_$]*)(?:\.|->)(#?[A-Za-z_$][A-Za-z0-9_$]*)\s*\("
+    r"\b(this|self|cls|super|base|[A-Z][A-Za-z0-9_$]*)(?:\.|->|::)(#?[A-Za-z_$][A-Za-z0-9_$]*)\s*\("
 )
 _RUST_KEYWORDS = {
     "if", "else", "for", "while", "loop", "match", "return", "break", "continue",
@@ -922,8 +922,12 @@ def _parse_typescript(file_path: str, source: str, language: str) -> ParsedFile:
                     ))
             continue
 
-        func_match = _TS_FUNC_RE.match(line) or _TS_ARROW_RE.match(line)
-        if func_match:
+        func_matches = _line_matches(line, _TS_FUNC_RE)
+        seen_starts = {m.start() for m in func_matches}
+        func_matches += [
+            m for m in _line_matches(line, _TS_ARROW_RE) if m.start() not in seen_starts
+        ]
+        for func_match in func_matches:
             name = func_match.group(1)
             end = _find_block_end(clean_lines, i, "typescript")
             body = "\n".join(clean_lines[i:end])
@@ -939,7 +943,7 @@ def _parse_typescript(file_path: str, source: str, language: str) -> ParsedFile:
                 exported=bool(re.match(r"^\s*export\b", line)),
             ))
 
-    result.imports = _parse_ts_imports(_aligned_comment_lines(source, language, lines))
+    result.imports = _parse_ts_imports(_aligned_import_lines(source, language, lines))
     refs: set[str] = set()
     for line in lines:
         stripped = line.strip()
@@ -1007,7 +1011,7 @@ _CPP_DECL_RE = re.compile(
     r"namespace|class|struct|union|enum|typedef|using|static_assert|requires)\b)"
     r"[^;{}\n]*?(?<![A-Za-z0-9_:])([~A-Za-z_]\w*(?:::\w+)*)\s*\([^;{}]*\)\s*"
     r"(?:(?:const|volatile|noexcept|override|final|mutable)\s*)*"
-    r"(?:(?::\s*[^;=]*)?(?:->\s*[^;=]+)?\s*(?:=\s*(?:default|delete|0)\s*)?;)"
+    r"(?:(?::\s*[^;=]*)?(?:->\s*[^;=]+)?\s*(?:=\s*(?:default|delete|0)\s*)?(?=;))"
 )
 _CPP_INCLUDE_RE = re.compile(r'^\s*#\s*include\s*(["<])([^">]+)[">]')
 
@@ -1031,30 +1035,77 @@ def _regex_can_start(source: str, i: int) -> bool:
         while k >= 0 and (source[k].isalnum() or source[k] in "_$"):
             k -= 1
         return source[k + 1:j + 1] in _REGEX_PREV_KEYWORDS
-    if prev.isdigit() or prev in "_$)]}'\"`":
+    if prev == "}":
+        # `}` closing a block at line end can precede a regex statement;
+        # `}` closing an object literal mid-line is division context.
+        return "\n" in source[j + 1:i]
+    if prev.isdigit() or prev in "_$)]'\"`":
         return False
     return True
 
 
-def _mask_source(source: str, language: str) -> str:
-    """Blank out comments/strings while preserving newlines and line offsets."""
+def _scan_mask(source: str, language: str, blank_strings: bool) -> str:
+    """Mask comments (always) and optionally string/template contents.
+
+    Frame stack handles JS/TS template literals: text is masked (in full
+    mode) but code inside ``${...}`` is scanned as code, including nested
+    templates. Kotlin block comments nest; other languages do not.
+    Newlines and offsets are preserved.
+    """
     out = list(source)
     i = 0
     n = len(source)
-    state: str | None = None
-    regex_in_class = False
+    is_ts = language in {"typescript", "javascript"}
+    nested_comments = language == "kotlin"
     quotes = {'"'}
     if language in {"typescript", "javascript", "go"}:
         quotes |= {"'", "`"}
     elif language in {"c", "cpp", "java", "kotlin", "csharp"}:
         quotes |= {"'"}
+    # frames: ["code", brace_depth, is_template_expr] | ["template"]
+    stack: list[list] = [["code", 0, False]]
+    state: str | None = None
+    block_depth = 0
+    regex_in_class = False
+
+    def _blank(idx: int) -> None:
+        if blank_strings and idx < n and source[idx] != "\n":
+            out[idx] = " "
+
     while i < n:
         ch = source[i]
+        frame = stack[-1]
+        if frame[0] == "template":
+            if ch == "\\" and i + 1 < n:
+                _blank(i)
+                _blank(i + 1)
+                i += 2
+                continue
+            if ch == "`":
+                _blank(i)
+                stack.pop()
+                i += 1
+                continue
+            if ch == "$" and i + 1 < n and source[i + 1] == "{":
+                stack.append(["code", 0, True])
+                i += 2
+                continue
+            _blank(i)
+            i += 1
+            continue
+        # code frame
         if state == "block":
+            if nested_comments and source[i:i + 2] == "/*":
+                out[i] = out[i + 1] = " "
+                block_depth += 1
+                i += 2
+                continue
             if ch == "*" and i + 1 < n and source[i + 1] == "/":
                 out[i] = out[i + 1] = " "
                 i += 2
-                state = None
+                block_depth -= 1
+                if block_depth <= 0:
+                    state = None
                 continue
             if ch != "\n":
                 out[i] = " "
@@ -1062,13 +1113,12 @@ def _mask_source(source: str, language: str) -> str:
             continue
         if state == "regex":
             if ch == "\\" and i + 1 < n:
-                out[i] = " "
-                if source[i + 1] != "\n":
-                    out[i + 1] = " "
+                _blank(i)
+                _blank(i + 1)
                 i += 2
                 continue
             if ch == "\n":
-                state = None  # unterminated regex: resync at line end
+                state = None
                 i += 1
                 continue
             if ch == "[":
@@ -1076,36 +1126,52 @@ def _mask_source(source: str, language: str) -> str:
             elif ch == "]":
                 regex_in_class = False
             elif ch == "/" and not regex_in_class:
-                out[i] = " "
+                _blank(i)
                 state = None
                 i += 1
                 continue
-            out[i] = " "
+            _blank(i)
             i += 1
             continue
         if state in quotes:
             if ch == "\\" and i + 1 < n:
-                if out[i] != "\n":
-                    out[i] = " "
-                if source[i + 1] != "\n":
-                    out[i + 1] = " "
+                _blank(i)
+                _blank(i + 1)
                 i += 2
                 continue
+            _blank(i)
             if ch == state:
-                out[i] = " "
                 state = None
-            elif ch != "\n":
-                out[i] = " "
+            i += 1
+            continue
+        if ch == "{":
+            if frame[2]:
+                frame[1] += 1
+            i += 1
+            continue
+        if ch == "}":
+            if frame[2] and frame[1] == 0:
+                stack.pop()
+                _blank(i)
+                i += 1
+                continue
+            if frame[2]:
+                frame[1] -= 1
+            i += 1
+            continue
+        if is_ts and ch == "`":
+            _blank(i)
+            stack.append(["template"])
             i += 1
             continue
         if (
-            language in {"typescript", "javascript"}
+            is_ts
             and ch == "/"
             and i + 1 < n
             and source[i + 1] not in "/*"
             and _regex_can_start(source, i)
         ):
-            out[i] = " "
+            _blank(i)
             regex_in_class = False
             state = "regex"
             i += 1
@@ -1119,14 +1185,20 @@ def _mask_source(source: str, language: str) -> str:
             out[i] = out[i + 1] = " "
             i += 2
             state = "block"
+            block_depth = 1
             continue
         if ch in quotes:
-            out[i] = " "
+            _blank(i)
             state = ch
             i += 1
             continue
         i += 1
     return "".join(out)
+
+
+def _mask_source(source: str, language: str) -> str:
+    """Blank out comments/strings while preserving newlines and line offsets."""
+    return _scan_mask(source, language, blank_strings=True)
 
 
 def _mask_comments_only(source: str, language: str) -> str:
@@ -1135,72 +1207,7 @@ def _mask_comments_only(source: str, language: str) -> str:
     Used for import parsing: module specifiers are string literals that
     full masking would erase, but commented-out imports must not count.
     """
-    out = list(source)
-    i = 0
-    n = len(source)
-    state: str | None = None
-    regex_in_class = False
-    quotes = {'"'}
-    if language in {"typescript", "javascript", "go"}:
-        quotes |= {"'", "`"}
-    elif language in {"c", "cpp", "java", "kotlin", "csharp"}:
-        quotes |= {"'"}
-    while i < n:
-        ch = source[i]
-        if state == "regex":
-            if ch == "\\" and i + 1 < n:
-                i += 2
-                continue
-            if ch == "\n":
-                state = None
-            elif ch == "[":
-                regex_in_class = True
-            elif ch == "]":
-                regex_in_class = False
-            elif ch == "/" and not regex_in_class:
-                state = None
-            i += 1
-            continue
-        if state in quotes:
-            if ch == "\\" and i + 1 < n:
-                i += 2
-                continue
-            if ch == state:
-                state = None
-            i += 1
-            continue
-        if (
-            language in {"typescript", "javascript"}
-            and ch == "/"
-            and i + 1 < n
-            and source[i + 1] not in "/*"
-            and _regex_can_start(source, i)
-        ):
-            regex_in_class = False
-            state = "regex"
-            i += 1
-            continue
-        if ch == "/" and i + 1 < n and source[i + 1] == "/":
-            while i < n and source[i] != "\n":
-                out[i] = " "
-                i += 1
-            continue
-        if ch == "/" and i + 1 < n and source[i + 1] == "*":
-            out[i] = out[i + 1] = " "
-            i += 2
-            while i < n:
-                if source[i] == "*" and i + 1 < n and source[i + 1] == "/":
-                    out[i] = out[i + 1] = " "
-                    i += 2
-                    break
-                if source[i] != "\n":
-                    out[i] = " "
-                i += 1
-            continue
-        if ch in quotes:
-            state = ch
-        i += 1
-    return "".join(out)
+    return _scan_mask(source, language, blank_strings=False)
 
 
 def _aligned_clean_lines(source: str, language: str, original_lines: list[str]) -> list[str]:
@@ -1217,6 +1224,29 @@ def _aligned_comment_lines(source: str, language: str, original_lines: list[str]
     if len(clean) < len(original_lines):
         clean.extend([""] * (len(original_lines) - len(clean)))
     return clean[: len(original_lines)]
+
+
+def _aligned_import_lines(source: str, language: str, original_lines: list[str]) -> list[str]:
+    """Lines for import parsing: comment-masked, minus string interiors.
+
+    A line that is entirely inside a multi-line string (template literal,
+    text block, raw string) is fully masked in the full-mask version, so
+    blank it here too — import-looking text inside strings is not an import.
+    """
+    comment_lines = _aligned_comment_lines(source, language, original_lines)
+    full_lines = _aligned_clean_lines(source, language, original_lines)
+    out: list[str] = []
+    prev_full = ""
+    for cl, fl in zip(comment_lines, full_lines):
+        # Pure-string lines right after `import (` are Go import specs,
+        # not string interiors: keep them.
+        if cl.strip() and not fl.strip() and not prev_full.rstrip().endswith("("):
+            out.append(" " * len(cl))
+        else:
+            out.append(cl)
+        if fl.strip():
+            prev_full = fl
+    return out
 
 
 def _match_after_open_brace(line: str, pattern: re.Pattern) -> Any:
@@ -1399,7 +1429,7 @@ def _parse_go(file_path: str, source: str) -> ParsedFile:
         if cls is not None and func.name not in cls.methods:
             cls.methods.append(func.name)
 
-    result.imports = _parse_go_imports(_aligned_comment_lines(source, "go", lines))
+    result.imports = _parse_go_imports(_aligned_import_lines(source, "go", lines))
     return result
 
 
@@ -1538,6 +1568,17 @@ def _parse_cpp(file_path: str, source: str, language: str) -> ParsedFile:
                 or (arg_text[0] == "-" and arg_text[1:2].isdigit())
             ):
                 continue  # variable direct-initialization: `int x(5);`
+            # Strings are blanked in clean_lines; re-check the original
+            # line (offsets align) for `std::string s("hi");` shapes.
+            orig_seg = lines[idx][decl.start():decl.end()]
+            orig_arg_match = re.search(r"\(([^;{}]*)\)", orig_seg)
+            orig_arg = orig_arg_match.group(1).strip() if orig_arg_match else ""
+            if orig_arg and (
+                orig_arg[0].isdigit()
+                or orig_arg[0] in "\"'"
+                or (orig_arg[0] == "-" and orig_arg[1:2].isdigit())
+            ):
+                continue
             # Evaluate only the segment after the last boundary: a call
             # like `{ return declared(); }` must not inherit the type
             # prefix of the enclosing definition on the same line.
@@ -1588,7 +1629,7 @@ def _parse_cpp(file_path: str, source: str, language: str) -> ParsedFile:
         if cls is not None and func.name not in cls.methods:
             cls.methods.append(func.name)
 
-    result.imports = _parse_cpp_includes(_aligned_comment_lines(source, language, lines))
+    result.imports = _parse_cpp_includes(_aligned_import_lines(source, language, lines))
     return result
 
 
@@ -1623,7 +1664,8 @@ _JAVA_CLASS_RE = re.compile(
     r"(?:\s+extends\s+([^{;]+?))?(?:\s+implements\s+([^{;]+?))?\s*\{"
 )
 _JAVA_FUNC_RE = re.compile(
-    r"^\s*(?:(?:public|private|protected|static|final|abstract|synchronized|native|"
+    r"^\s*(?:@[\w.]+(?:\([^)]*\))?\s+)*"
+    r"(?:(?:public|private|protected|static|final|abstract|synchronized|native|"
     r"default|strictfp)\s+)*(?:<[^>]+>\s*)?"
     r"(?:(?:[A-Za-z_$][\w$<>\[\],.?]*)\s+)?"
     r"([A-Za-z_$][\w$]*)\s*\([^;{}]*\)\s*(?:throws\s+[^{;]+?)?\{"
@@ -1779,7 +1821,7 @@ def _parse_java(file_path: str, source: str) -> ParsedFile:
             if cls is not None and name not in cls.methods:
                 cls.methods.append(name)
 
-    result.imports = _parse_java_imports(_aligned_comment_lines(source, "java", lines))
+    result.imports = _parse_java_imports(_aligned_import_lines(source, "java", lines))
     return result
 
 
@@ -1850,7 +1892,7 @@ def _parse_kotlin(file_path: str, source: str) -> ParsedFile:
                 if cls is not None and name not in cls.methods:
                     cls.methods.append(name)
 
-    result.imports = _parse_kotlin_imports(_aligned_comment_lines(source, "kotlin", lines))
+    result.imports = _parse_kotlin_imports(_aligned_import_lines(source, "kotlin", lines))
     return result
 
 
@@ -1912,7 +1954,7 @@ def _parse_csharp(file_path: str, source: str) -> ParsedFile:
             if cls is not None and name not in cls.methods:
                 cls.methods.append(name)
 
-    result.imports = _parse_cs_imports(_aligned_comment_lines(source, "csharp", lines))
+    result.imports = _parse_cs_imports(_aligned_import_lines(source, "csharp", lines))
     return result
 
 

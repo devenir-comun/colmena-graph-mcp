@@ -90,7 +90,7 @@ python scripts/bench_quick.py --repo click=/path/to/full-clone-of-click
 | Check | Result |
 |---|---|
 | Correctness | **260 passed, 3 skipped** Windows; **263 passed** Linux CI (skips are symlink tests on Windows); ruff/mypy/import-linter clean |
-| MCP context cost | `tools/list` schemas: **1,692 tokens curated** (13 tools, 7.6 KB) vs **2,188 tokens full** (18 tools, 10.0 KB) with `cl100k_base` |
+| MCP context cost | `tools/list` schemas: **1,708 tokens curated** (13 tools, 7.7 KB) vs **2,204 tokens full** (18 tools, 10.0 KB) with `cl100k_base` (Python 3.12; 1,692/2,188 on 3.13 — serialization varies slightly by interpreter/SDK) |
 | Serena 2.1 (LSP MCP) pilot | click project index 4.3 s, 427.6 MB peak RSS, 5.0 MB cache; MCP startup 1.5 s, 3 tools / 952 `cl100k` tokens (REPL interface) |
 | codebase-memory-mcp | Windows native CLI/MCP attempt blocked: `could not load saved runtime settings` (0.13.0 and 0.12.1); no benchmark claim made |
 | LLM E2E smoke (NVIDIA Step-5 preview) | 3 file-lookup tasks on `click`: baseline 3/3, 1,565 mean tokens, 35 s; MCP arm 3/3, 9,420 mean tokens, 87 s ? schema/agent overhead dominated on trivial tasks |
