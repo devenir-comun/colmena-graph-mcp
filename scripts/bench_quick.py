@@ -4,7 +4,7 @@ Runs, in order:
 
 1. MCP ``tools/list`` token cost for the curated (13) and full (18)
    profiles (``scripts/benchmark_mcp_tools_tokens.py``; needs the
-   ``bench`` extra for ``tiktoken``: ``pip install -e ".[bench]"``).
+   ``bench`` extra for ``tiktoken``).
 2. Walk-forward localization vs grep / PageRank baselines
    (``scripts/benchmark_e2e.py``) on local clones. Defaults to this
    repository; pass ``--repo name=path`` (repeatable) for external
@@ -12,8 +12,12 @@ Runs, in order:
    only when you pass it here too.
 
 Usage:
+    pip install -e ".[storage,bench]"   # bench=tiktoken, storage=real_ladybug (step 2)
     python scripts/bench_quick.py
     python scripts/bench_quick.py --repo click=/path/to/click --out bench_quick.json
+
+With only ``.[bench]`` installed, token counts still run and the
+localization step is reported as skipped (it needs ``real_ladybug``).
 """
 from __future__ import annotations
 
@@ -85,7 +89,20 @@ def main() -> int:
             e2e_args += ["--repo", repo]
         if args.clone:
             e2e_args.append("--clone")
-        localization = _run_json(e2e_args)
+        try:
+            localization = _run_json(e2e_args)
+        except RuntimeError as exc:
+            if "real_ladybug" not in str(exc):
+                raise
+            print(
+                "warning: localization skipped (needs the [storage] extra); "
+                "install with: pip install -e \".[storage,bench]\"",
+                file=sys.stderr,
+            )
+            localization = {
+                "repos": {},
+                "skipped": "benchmark_e2e requires real_ladybug ([storage] extra)",
+            }
 
     report = {
         "mcp_tools_tokens": tokens,

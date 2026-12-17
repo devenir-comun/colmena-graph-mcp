@@ -124,7 +124,7 @@ def main() -> int:
             raise SystemExit(f"expected FRESH index after re-index:\n{fresh}")
 
         config = json.loads(_run_cli(["mcp", "install", "--path", str(repo)], root))
-        if "colmena" not in config.get("mcp", {}):
+        if "colmena" not in config.get("mcp", {}).get("servers", {}):
             raise SystemExit(f"unexpected MCP config: {config}")
 
         curated = asyncio.run(_mcp_tool_names(repo, full=False))

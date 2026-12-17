@@ -58,7 +58,8 @@ Before pushing the first release tag, configure the **pending trusted
 publisher** on PyPI for project `colmena-graph-mcp`:
 
 - Owner: the GitHub organization hosting this repository (`devenir-comun`)
-- Repository: `colmena-graph-mcp`
+- Repository: `colmena-mcp` (the GitHub repository keeps its original name;
+  only the PyPI distribution was renamed to `colmena-graph-mcp`)
 - Workflow filename: `release.yml`
 - Environment name: `pypi`
 

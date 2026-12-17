@@ -28,8 +28,13 @@ Colmena follows **benchmark-driven graph engineering** ([`ADR-003`](docs/adr/ADR
 
 ### Reproducing Locally
 
+> Historical commands below reference harnesses preserved in the lab
+> archive, **not in this checkout** (see banner at top). For a current
+> reproduction use `python scripts/bench_quick.py`.
+
 ```bash
 # On this repository (includes ablation, 95% CI, and FN error buckets)
+# HISTORICAL harness — not present in this checkout:
 python scripts/benchmark_blast_radius.py
 
 # On any external Python repository

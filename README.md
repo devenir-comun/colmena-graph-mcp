@@ -83,7 +83,7 @@ All 13 curated tools work in a base install without `[storage]` or `[analytics]`
 Raw results, methodology, reproduce commands and caveats live in [`docs/VALIDATION.md`](docs/VALIDATION.md) and [`BENCHMARKS.md`](BENCHMARKS.md); machine-readable JSON is in [`docs/validation/`](docs/validation/). The headline in-repo numbers reproduce in one command from a source checkout (needs the `bench` extra for `tiktoken`):
 
 ```bash
-pip install -e ".[bench]"
+pip install -e ".[storage,bench]"
 python scripts/bench_quick.py --repo click=/path/to/full-clone-of-click
 ```
 
