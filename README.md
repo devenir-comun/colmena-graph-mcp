@@ -9,26 +9,15 @@
 
 Colmena indexes a repository into a reconstructible AST + import + call + git co-change graph, then answers blast-radius, context-packing, PR-risk, and test-selection questions locally. No LLM calls, no telemetry, no external services required by the base install.
 
+<p align="center">
+  <img src="docs/assets/colmena-mcp-hero.jpg" alt="Colmena MCP — Local Code Intelligence for AI Agents by devenir-comun" width="100%">
+</p>
+
 ## Architecture
 
-```mermaid
-flowchart LR
-  R["Target repository<br/>Python · TS/JS · Go · Rust · C/C++ · Java · Kotlin · C#"] --> I["colmena index<br/>AST · imports · calls · git co-change"]
-  I --> G["Reconstructible graph<br/>in-memory default · optional LadybugDB [storage]"]
-  G --> T["13 curated MCP tools<br/>impact · context · test selection · audit"]
-  G --> F["--full: +5 graph/query tools<br/>LadybugDB [storage]"]
-  T --> A["Coding agent / CLI"]
-  F --> A
-```
+![Colmena MCP architecture](docs/assets/colmena-architecture.jpg)
 
-```text
-Discover ──► Impact & Context ──► Safe Change ──► Audit
-search_code   impact_analysis      select_tests    find_coverage_blindspots
-read_file     impact_analysis_batch pr_risk_report find_hidden_coupling
-explain_symbol pack_context        verify_claim
-get_code_stats
-get_system_health
-```
+Built-in parsers cover Python, TypeScript/JavaScript, Go, Rust, C/C++, Java, Kotlin, and C#. `[polyglot]` optionally adds tree-sitter grammars; `[storage]` optionally adds LadybugDB persistence and Blue-Green snapshots. The default install runs fully in memory with zero required external services.
 
 ## Quick Start
 
@@ -134,6 +123,7 @@ python -m pip install -e ".[all]"
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — development setup, architecture rules and PR checklist
 - [`CHANGELOG.md`](CHANGELOG.md) — release notes
 - [`docs/adr/`](docs/adr/) — architecture decision records
+- [`docs/BRANDING.md`](docs/BRANDING.md) — brand assets, palette, typography and usage notes
 
 ## License
 
