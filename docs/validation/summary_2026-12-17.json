@@ -1047,17 +1047,18 @@
   "mcp_tools_tokens": {
     "curated": {
       "tools": 13,
-      "bytes": 7649,
-      "tokens_cl100k": 1692,
-      "tokens_o200k": 1759
+      "bytes": 15416,
+      "tokens_cl100k": 3378,
+      "tokens_o200k": 3471
     },
     "full": {
       "tools": 18,
-      "bytes": 9957,
-      "tokens_cl100k": 2188,
-      "tokens_o200k": 2274
+      "bytes": 20431,
+      "tokens_cl100k": 4476,
+      "tokens_o200k": 4595
     },
-    "method": "MCP tools/list serialized JSON; cl100k_base/o200k_base via tiktoken"
+    "method": "MCP tools/list serialized JSON; cl100k_base/o200k_base via tiktoken",
+    "note": "0.2.3 enriched tool descriptions/parameter metadata; pre-enrichment was 1692/2188 (0.2.1) or 1708/2204 (Python 3.12)."
   },
   "serena_pilot": {
     "generated_at": "2026-12-17T15:31:53-0300",

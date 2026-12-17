@@ -967,7 +967,7 @@ def build_parser() -> argparse.ArgumentParser:
 
         _cli_version = _dist_version("colmena-graph-mcp")
     except Exception:  # source checkout without installed metadata
-        _cli_version = "0.2.2"
+        _cli_version = "0.2.3"
     parser.add_argument(
         "--version", action="version", version=f"colmena-graph-mcp {_cli_version}"
     )
