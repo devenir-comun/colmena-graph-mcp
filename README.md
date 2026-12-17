@@ -1,9 +1,9 @@
-# Colmena Workflow
+# Colmena MCP
 
-[![CI](https://github.com/devenir-comun/colmena-workflow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/devenir-comun/colmena-workflow/actions/workflows/ci.yml)
+[![CI](https://github.com/devenir-comun/colmena-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/devenir-comun/colmena-mcp/actions/workflows/ci.yml)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
-[![PyPI](https://img.shields.io/badge/PyPI-v0.2.0-blue.svg)](https://pypi.org/project/colmena-workflow/)
+[![PyPI](https://img.shields.io/badge/PyPI-v0.2.0-blue.svg)](https://pypi.org/project/colmena-mcp/)
 
 **Local, deterministic, $0-LLM code intelligence MCP server for coding agents** — Python, TypeScript/JavaScript, Go, Rust, C/C++, Java, Kotlin, and C#.
 
@@ -33,7 +33,7 @@ get_system_health
 ## Quick Start
 
 ```bash
-pip install colmena-workflow
+pip install colmena-mcp
 colmena init --path /path/to/repo
 colmena index --path /path/to/repo
 colmena mcp install --path /path/to/repo --client opencode

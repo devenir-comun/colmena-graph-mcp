@@ -1,4 +1,4 @@
-# Colmena Workflow — Usage Guide
+# Colmena MCP — Usage Guide
 
 This guide covers installation, CLI commands, the MCP server, workspace files,
 and troubleshooting for local or CI use.
@@ -266,7 +266,7 @@ It is intended to run after installing the package, ideally in a clean venv.
 
 | Symptom | Fix |
 |---|---|
-| `colmena` shows old commands or wrong package | Reinstall this checkout in the active Python: `python -m pip install -e ".[all]"`; check `python -m pip show colmena-workflow` and use the same interpreter/venv. |
+| `colmena` shows old commands or wrong package | Reinstall this checkout in the active Python: `python -m pip install -e ".[all]"`; check `python -m pip show colmena-mcp` and use the same interpreter/venv. |
 | `ModuleNotFoundError: app` when starting MCP | Install Colmena in the interpreter used by the client and reference its Python path; use `-P` and `COLMENA_TARGET_REPO`, not cwd `PYTHONPATH` tricks. |
 | `doctor` says `Index: NOT INDEXED` | Run `colmena index --path <repo>`. |
 | `doctor` says `Index: STALE` | Source files changed after indexing; re-run `colmena index --path <repo>`. |

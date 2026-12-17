@@ -1,6 +1,6 @@
-# Contributing to Colmena Workflow
+# Contributing to Colmena MCP
 
-Thank you for contributing to **Colmena Workflow**, the local deterministic code-intelligence MCP server. The MVP favors a small, installable core over laboratory breadth: base dependencies are only `mcp` and `structlog`, and all external services/storage/analytics are optional extras.
+Thank you for contributing to **Colmena MCP**, the local deterministic code-intelligence MCP server. The MVP favors a small, installable core over laboratory breadth: base dependencies are only `mcp` and `structlog`, and all external services/storage/analytics are optional extras.
 
 ## Local Setup
 

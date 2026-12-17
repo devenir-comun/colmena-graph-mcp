@@ -38,7 +38,7 @@ python -c "import json; from scripts.benchmark_blast_radius import run_comparati
 
 ### Ablation Results Across 3 Real Python Codebases (2026-12-13)
 
-#### 1. `colmena-workflow` (Historical N = 36 commits baseline)
+#### 1. `colmena-mcp` (Historical N = 36 commits baseline)
 
 | Strategy | MRR | MRR 95% CI | Recall@5 | Recall@8 | Micro F1 | F1 95% CI | Preds/q |
 |---|---:|---|---:|---:|---:|---|---:|
@@ -47,7 +47,7 @@ python -c "import json; from scripts.benchmark_blast_radius import run_comparati
 | `ast_idf_top8` | 0.4273 | `[0.305, 0.514]` | **21.23%** | 26.17% | 23.41% | `[0.169, 0.325]` | 5.65 |
 | **`fused_idf_top8`** | **0.4308** | `[0.306, 0.517]` | 21.01% | **26.28%** | **23.56%** | `[0.171, 0.325]` | 5.67 |
 
-#### 1b. `colmena-workflow` — Refreshed Production Ranker Alignment (2026-12-16, N = 58 commits)
+#### 1b. `colmena-mcp` — Refreshed Production Ranker Alignment (2026-12-16, N = 58 commits)
 
 Aligned `scripts/benchmark_blast_radius.py` (`_eval_ablation_walkforward` and KPI gate) directly to production `rank_file_impact`, unifying `MAX_FILES_PER_COMMIT = 12` and eliminating the inline divergent `_ast_scores` heuristic:
 
@@ -93,7 +93,7 @@ Comparing marginal CIs across strategies evaluated on the same commits is overly
 
 | Repo | Comparison | $\Delta$ F1 95% CI | $\Delta$ MRR 95% CI | $\Delta$ Recall@8 95% CI | Significant Gains |
 |---|---|---|---:|---:|---|
-| **`colmena-workflow`** (N=36) | `fused_idf` − `grep_top8` | `[+0.049, +0.192]` | `[+0.098, +0.300]` | `[+0.082, +0.240]` | **F1, MRR, R@8** |
+| **`colmena-mcp`** (N=36) | `fused_idf` − `grep_top8` | `[+0.049, +0.192]` | `[+0.098, +0.300]` | `[+0.082, +0.240]` | **F1, MRR, R@8** |
 | | `fused_idf` − `ast_idf` | `[-0.001, +0.006]` | `[-0.012, +0.020]` | `[+0.000, +0.002]` | None *(short git history)* |
 | **`lob-core`** (N=92) | `fused_idf` − `grep_top8` | `[-0.009, +0.031]` | `[+0.011, +0.096]` | `[+0.021, +0.102]` | **MRR, R@8** |
 | | `fused_idf` − `ast_idf` | `[+0.014, +0.033]` | `[+0.040, +0.117]` | `[+0.032, +0.130]` | **F1, MRR, R@8** |
@@ -104,7 +104,7 @@ Comparing marginal CIs across strategies evaluated on the same commits is overly
 
 ### False-Negative Error Analysis (`fused_idf_top8` across all 3 repos)
 
-| Error Bucket | `colmena-workflow` | `lob-core` | `lob_navigator` | Actionable Interpretation |
+| Error Bucket | `colmena-mcp` | `lob-core` | `lob_navigator` | Actionable Interpretation |
 |---|---:|---:|---:|---|
 | `cross_module_non_ast` | 37.2% | **57.9%** | **49.8%** | Multi-module refactors, event buses, re-exports |
 | `test_parallel` | **37.5%** | 2.7% | 14.4% | Tests modified alongside code without stem match (needs observed `TEST_COVERS`) |
@@ -116,16 +116,16 @@ Comparing marginal CIs across strategies evaluated on the same commits is overly
 
 ### Honest Conclusions & Limitations
 
-1. **Co-change requires a minimum git history floor:** On `colmena-workflow` (N=36), `fused_idf_top8` (`0.4308` MRR) only marginally edges `ast_idf_top8` (`0.4273` MRR) and their paired difference is not statistically significant because `cochange_only` averages only `0.29` predictions/query on short history. Once history deepens (`lob-core`, N=92), `fused_idf` beats `ast_idf` with **statistical significance on all 3 metrics** (`F1`, `MRR`, `R@8`), and beats `grep_top8` significantly on **Recall@8 across all 3 codebases**.
+1. **Co-change requires a minimum git history floor:** On `colmena-mcp` (N=36), `fused_idf_top8` (`0.4308` MRR) only marginally edges `ast_idf_top8` (`0.4273` MRR) and their paired difference is not statistically significant because `cochange_only` averages only `0.29` predictions/query on short history. Once history deepens (`lob-core`, N=92), `fused_idf` beats `ast_idf` with **statistical significance on all 3 metrics** (`F1`, `MRR`, `R@8`), and beats `grep_top8` significantly on **Recall@8 across all 3 codebases**.
 2. **Graphs are candidate rankers, not complete oracles:** Absolute Recall@8 (`12.9%–26.3%` across the 3 repos) confirms that static AST + co-change cannot predict arbitrary multi-module refactors (`cross_module_non_ast` = 37%–58% of FNs).
-   - **Validated static upgrade (2026-12-13 — `same_directory_sibling` prior):** Adding a directory-size-decayed sibling prior (`0.28 / log2(dir_size + 1)` for cohesive non-test packages of 2–12 files) yielded statistically significant paired gains ($p < 0.05$) across `colmena-workflow` (MRR `0.389 → 0.402`, R@8 `21.1% → 25.4%`, F1 `18.8% → 22.9%`, $\Delta$ F1 `[+0.0001, +0.1059]`) and `lob_navigator` (MRR `0.196 → 0.206`, R@8 `12.9% → 14.7%`, F1 `9.8% → 10.7%`, $\Delta$ F1 `[+0.0014, +0.0188]`), and positive movement on `lob-core` (F1 `10.9% → 11.8%`, R@8 `16.4% → 17.3%`). Promoted to `infra/code_intel/impact_analyzer.py`.
+   - **Validated static upgrade (2026-12-13 — `same_directory_sibling` prior):** Adding a directory-size-decayed sibling prior (`0.28 / log2(dir_size + 1)` for cohesive non-test packages of 2–12 files) yielded statistically significant paired gains ($p < 0.05$) across `colmena-mcp` (MRR `0.389 → 0.402`, R@8 `21.1% → 25.4%`, F1 `18.8% → 22.9%`, $\Delta$ F1 `[+0.0001, +0.1059]`) and `lob_navigator` (MRR `0.196 → 0.206`, R@8 `12.9% → 14.7%`, F1 `9.8% → 10.7%`, $\Delta$ F1 `[+0.0014, +0.0188]`), and positive movement on `lob-core` (F1 `10.9% → 11.8%`, R@8 `16.4% → 17.3%`). Promoted to `infra/code_intel/impact_analyzer.py`.
    - **Follow-up ablations against `cross_module_non_ast` (2026-12-13, paired bootstrap 95% CI):**
-     - *1-level `__init__.py` re-export expansion:* **DROPPED** — degraded `colmena-workflow` significantly ($\Delta$ MRR `[-0.031, -0.003]`, $\Delta$ F1 `[-0.095, -0.001]`) and had ~0 effect on `lob-core` and `lob_navigator`.
-     - *Lightweight stdlib BM25 over function/class signatures & docstrings:* **Significant MRR & Recall@8 gains on large repos** — `lob-core` (MRR `0.253 → 0.272`, $\Delta$ `[+0.005, +0.033]`; R@8 `17.3% → 21.0%`, $\Delta$ `[+0.018, +0.093]`) and `lob_navigator` (MRR `0.206 → 0.222`, $\Delta$ `[+0.003, +0.035]`; R@8 `14.7% → 17.0%`, $\Delta$ `[+0.004, +0.067]`), while raising MRR (`0.433 → 0.444`) on `colmena-workflow` at the cost of lower micro-F1 when filling all 8 slots unconditionally. Candidate for gated backfill on large repos (>300 files).
-     - *Co-change commit-size weighting (`1/len(files)`) & temporal recency decay (`half_life = 90d`):* **DROPPED (ADR-003)** — walk-forward paired bootstrap across `colmena-workflow` (N=30), `encode/httpx` (N=30), and `fastapi/typer` (N=11) showed `size_weight` produced `Δ = +0.0000` (conditional `cnt / file_freq[fa]` with `max_files=10` already normalizes commit size) and `recency` slightly degraded MRR (`-0.0042` on `colmena-workflow`, `-0.0028` on `httpx`) by downweighting valid pairs in sparse histories.
-     - *Virtual boundary edges (HTTP routes `/...` & NATS/EventBus subjects `colmena.*`):* **DEFERRED (ADR-003)** — on `colmena-workflow` (N=40) linked `0` files (`Δ = 0`); on event-driven `ColmenaConsolidada` (627 files, 74 files linked across FastAPI + NATS, N=30), MRR moved `0.1940 → 0.2023` ($\Delta$ `[+0.0000, +0.0250]`, `R@8` `+0.42 pp` `[+0.00, +1.25]`, `F1` `-0.08 pp` `[-1.50, +1.17]`, only `5/30` queries changed). Positive directionally for event-driven backends, but CI includes `0`, so not promoted into default `rank_file_impact`.
+     - *1-level `__init__.py` re-export expansion:* **DROPPED** — degraded `colmena-mcp` significantly ($\Delta$ MRR `[-0.031, -0.003]`, $\Delta$ F1 `[-0.095, -0.001]`) and had ~0 effect on `lob-core` and `lob_navigator`.
+     - *Lightweight stdlib BM25 over function/class signatures & docstrings:* **Significant MRR & Recall@8 gains on large repos** — `lob-core` (MRR `0.253 → 0.272`, $\Delta$ `[+0.005, +0.033]`; R@8 `17.3% → 21.0%`, $\Delta$ `[+0.018, +0.093]`) and `lob_navigator` (MRR `0.206 → 0.222`, $\Delta$ `[+0.003, +0.035]`; R@8 `14.7% → 17.0%`, $\Delta$ `[+0.004, +0.067]`), while raising MRR (`0.433 → 0.444`) on `colmena-mcp` at the cost of lower micro-F1 when filling all 8 slots unconditionally. Candidate for gated backfill on large repos (>300 files).
+     - *Co-change commit-size weighting (`1/len(files)`) & temporal recency decay (`half_life = 90d`):* **DROPPED (ADR-003)** — walk-forward paired bootstrap across `colmena-mcp` (N=30), `encode/httpx` (N=30), and `fastapi/typer` (N=11) showed `size_weight` produced `Δ = +0.0000` (conditional `cnt / file_freq[fa]` with `max_files=10` already normalizes commit size) and `recency` slightly degraded MRR (`-0.0042` on `colmena-mcp`, `-0.0028` on `httpx`) by downweighting valid pairs in sparse histories.
+     - *Virtual boundary edges (HTTP routes `/...` & NATS/EventBus subjects `colmena.*`):* **DEFERRED (ADR-003)** — on `colmena-mcp` (N=40) linked `0` files (`Δ = 0`); on event-driven `ColmenaConsolidada` (627 files, 74 files linked across FastAPI + NATS, N=30), MRR moved `0.1940 → 0.2023` ($\Delta$ `[+0.0000, +0.0250]`, `R@8` `+0.42 pp` `[+0.00, +1.25]`, `F1` `-0.08 pp` `[-1.50, +1.17]`, only `5/30` queries changed). Positive directionally for event-driven backends, but CI includes `0`, so not promoted into default `rank_file_impact`.
 3. **Test Selection (`select_tests`) — Scaled Paired Fault-Injection Benchmark (N = 27 Real Faults, Bootstrap 95% CI):**
-   Evaluated on **27 real single-file faults** (top-level functions + class methods across `core/`, `infra/`, `app/`) injected into isolated temporary copies of `colmena-workflow` (`scripts/benchmark_test_selection.py`, 69 total test files, ground truth = actual failing test files under full `pytest`). Dynamic per-test contexts generated via `pytest --cov-context=test` + `coverage json --show-contexts -o data/coverage_contexts.json` (91 source files mapped):
+   Evaluated on **27 real single-file faults** (top-level functions + class methods across `core/`, `infra/`, `app/`) injected into isolated temporary copies of `colmena-mcp` (`scripts/benchmark_test_selection.py`, 69 total test files, ground truth = actual failing test files under full `pytest`). Dynamic per-test contexts generated via `pytest --cov-context=test` + `coverage json --show-contexts -o data/coverage_contexts.json` (91 source files mapped):
 
    | Strategy | Mean Suite Reduction (95% CI) | Fault Detection Rate (95% CI) | Bug-Revealing Test Recall (95% CI) |
    |---|---:|---:|---:|
@@ -134,7 +134,7 @@ Comparing marginal CIs across strategies evaluated on the same commits is overly
    | **`graph_plus_observed` *(AST + `--cov-context=test`, 91 files)*** | **91.7%** `[89.4%, 93.8%]` | **88.9%** `[74.1%, 100%]` (24/27) | **71.4%** `[63.4%, 78.0%]` |
 
    *Honest failure analysis:* Across all 27 faults, **24/24 (100%)** of faults with at least one in-process test were detected by `graph_plus_observed` while running only ~5.7 of 69 test files (**91.7% reduction**). All **3 missed faults** (`test_selector.py`, `regression_detector.py`, `agent_governor.py`) were covered exclusively by `tests/test_fire_suite_e2e.py` (which executes code inside spawned child subprocesses; opt-in `scripts/cov_subprocess/sitecustomize.py` is provided for `COVERAGE_PROCESS_START` tracing in CI).
-   - **Line / Diff-Hunk Granularity (`hunk_plus_observed`, `changed_lines` + `load_line_coverage_from_json`):** Paired evaluation on **N = 27** fault-revealing mutations in `colmena-workflow` (`22/27` narrowed to exact line-covering tests; *run on the post-Bloque-1 snapshot where direct in-process unit tests cover all 27 target modules, so both paired arms `graph_plus_observed` at `91.4%` reduction and `hunk_plus_observed` at `97.5%` achieved `27/27` fault detection — unlike the earlier `24/27` pre-unit-test table above*) raised mean suite reduction from **`91.4%` → `97.5%` (+6.1 pp)** while sustaining **`27/27 (100.0%)` Fault Detection Rate** (`40.46%` bug-revealing test recall vs `67.69%` for file-level `graph_plus_observed`). *Tradeoff:* `hunk_plus_observed` excels for fast inner-loop TDD (1–3 surgical test files per edited function), whereas file-level `graph_plus_observed` catches broader downstream integration tests for pre-commit/CI gates. **Reproducibility status:** this was an exploratory paired evaluation before the fourth strategy arm was integrated into `scripts/benchmark_test_selection.py`. It is retained for history only and is superseded by the baseline-subtracted Phase-2 result below (`94.4%` hunk reduction on the canonical 40-commit drift population).
+   - **Line / Diff-Hunk Granularity (`hunk_plus_observed`, `changed_lines` + `load_line_coverage_from_json`):** Paired evaluation on **N = 27** fault-revealing mutations in `colmena-mcp` (`22/27` narrowed to exact line-covering tests; *run on the post-Bloque-1 snapshot where direct in-process unit tests cover all 27 target modules, so both paired arms `graph_plus_observed` at `91.4%` reduction and `hunk_plus_observed` at `97.5%` achieved `27/27` fault detection — unlike the earlier `24/27` pre-unit-test table above*) raised mean suite reduction from **`91.4%` → `97.5%` (+6.1 pp)** while sustaining **`27/27 (100.0%)` Fault Detection Rate** (`40.46%` bug-revealing test recall vs `67.69%` for file-level `graph_plus_observed`). *Tradeoff:* `hunk_plus_observed` excels for fast inner-loop TDD (1–3 surgical test files per edited function), whereas file-level `graph_plus_observed` catches broader downstream integration tests for pre-commit/CI gates. **Reproducibility status:** this was an exploratory paired evaluation before the fourth strategy arm was integrated into `scripts/benchmark_test_selection.py`. It is retained for history only and is superseded by the baseline-subtracted Phase-2 result below (`94.4%` hunk reduction on the canonical 40-commit drift population).
 
 ---
 
@@ -300,10 +300,10 @@ This is why the benchmark does **not** present the incremental LadybugDB path as
 These operational checks were run with ad hoc local commands before the Phase-1/2 harnesses existed. They use different snapshots and metric definitions from the historical baseline above; the figures are useful as hypotheses and directional evidence, **not as one canonical comparable series**. `cold_ast` refers to a complete `build_ontology()` operation, not parser-only AST extraction. The drift figures are superseded by the source-bound Phase-2 protocol below; the scale matrix remains follow-up work.
 
 - **Multi-scale AST & Incremental Reindex Latency:**
-  - `colmena-workflow` (234 files, 2,781 edges): `cold_ast = 476.6 ms`, `incremental_reindex_med = 207.9 ms`
+  - `colmena-mcp` (234 files, 2,781 edges): `cold_ast = 476.6 ms`, `incremental_reindex_med = 207.9 ms`
   - `fastapi/typer` (643 files, 7,535 edges): `cold_ast = 663.5 ms`, `incremental_reindex_med = 430.2 ms`
   - `synthetic-1500` (1,500 files, 5,925 edges): `cold_ast = 443.6 ms`, `incremental_reindex_med = 179.7 ms`
-- **Coverage Drift (`data/coverage_contexts.json` staleness on `colmena-workflow`, 91 covered files):**
+- **Coverage Drift (`data/coverage_contexts.json` staleness on `colmena-mcp`, 91 covered files):**
   - `0` commits stale (`0` changed): `file_obs_recall = 100.00%`, `hunk_line_recall = 100.00%`, `hunk_fallbacks = 0/91`
   - `10` commits stale (`16` changed): `file_obs_recall = 100.00%`, `hunk_line_recall = 98.90%`, `hunk_fallbacks = 0/91`
   - `20` commits stale (`47` changed): `file_obs_recall = 100.00%`, `hunk_line_recall = 98.90%`, `hunk_fallbacks = 6/91`
@@ -392,7 +392,7 @@ This supersedes the earlier provisional `97.5%` hunk figure with an executable, 
 
 ## Level-3 End-to-End Agent Benchmark (SWE-bench Style, 2 Arms)
 
-Evaluates the exact same LLM agent (`gemini-3.1-flash-lite`, `temperature=0.0`, `max_steps=2`) solving **8 real bug-fix issues** injected into isolated temporary copies of `colmena-workflow` (`scripts/benchmark_e2e_level3.py`), verified by hidden `FAIL_TO_PASS` oracle tests:
+Evaluates the exact same LLM agent (`gemini-3.1-flash-lite`, `temperature=0.0`, `max_steps=2`) solving **8 real bug-fix issues** injected into isolated temporary copies of `colmena-mcp` (`scripts/benchmark_e2e_level3.py`), verified by hidden `FAIL_TO_PASS` oracle tests:
 
 - **Arm A (`baseline_grep_full_pytest`):** `grep` context localization + full `pytest tests/` verification loop.
 - **Arm B (`colmena_impact_select_tests`):** Colmena `rank_file_impact` (`fused_idf` + `sibling_prior`) + `select_tests_for_changes` (`graph_plus_observed`).
@@ -730,7 +730,7 @@ Measured score after pass 1 (v3, `mutation-testing-v3.json`): **`0.5333`** (128/
 
 `master` was restored to `19d7b71` after an in-flight restructuring by a second agent had left 151 staged deletions in the index; that work is preserved unmerged in a separate WIP branch (`671d44e`, not part of this product tree) and all published evidence (manifests, ADRs, `benchmark-results/`, coverage snapshot) is intact in git. Two CI defects found and fixed while doing it:
 
-1. `tests/test_benchmark_scale.py::test_scale_dry_run_reports_current_target` resolved every manifest target, including the workstation-pinned external target `E:/lob-core`, so it failed with `FileNotFoundError` on `ubuntu-latest` — the sole failure (1 of 714) reddening CI since 2026-12-15. It now scopes to `only=["colmena-workflow"]`.
+1. `tests/test_benchmark_scale.py::test_scale_dry_run_reports_current_target` resolved every manifest target, including the workstation-pinned external target `E:/lob-core`, so it failed with `FileNotFoundError` on `ubuntu-latest` — the sole failure (1 of 714) reddening CI since 2026-12-15. It now scopes to `only=["colmena-mcp"]`.
 2. The mutation job verified `benchmarks/mutation_manifest.json` (v1, 150 mutants) by default, pinned coverage by an absolute workstation path that cannot resolve on Linux, and ran 15 sequential shards that would exceed the job timeout at 240 mutants. It now verifies `mutation_manifest_v2.json` against the **committed frozen snapshot** (`benchmarks/mutation_coverage_v2.json.gz`, byte-exact, SHA `3d6bd08d…`), runs 20 parallel matrix shards, and aggregates with `--require-complete`. Publication policy per [ADR-004](docs/adr/ADR-004-deterministic-mutation-testing.md): incomplete or errored evidence fails the job; a low score verdict is published as an artifact, not hidden and not a gate.
 
 Local acceptance after the restore: ruff PASS, mypy PASS (128 files), **714 tests PASS**, `--verify-only` VERIFIED at population `175a2c35…` (240 mutants, 26 file clusters), LadybugDB rebuilt for `master` (2,436 nodes / 5,004 edges, invariant gate PASSED, Blue-Green published).
@@ -748,13 +748,13 @@ python scripts/benchmark_scale.py --manifest benchmarks/scale_manifest.json --dr
 python scripts/benchmark_scale.py --manifest benchmarks/scale_manifest.json --out benchmark-results/scale_matrix_current.json
 ```
 
-### Pinned cross-repo run — 2026-12-15, `colmena-workflow` + `lob-core`
+### Pinned cross-repo run — 2026-12-15, `colmena-mcp` + `lob-core`
 
 A second matrix ran with `lob-core` pinned at `4c983f4c7c18ef3401a2071a85a930cf9d771b65`.
 
 | Target | Files | Nodes | Relations | Cold ontology p95 | Cold DB p95 | Incremental p95 | Blue-Green p95 | Parity |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| `colmena-workflow` | 246 | 2,325 | 4,742 | 0.898 s | 19.218 s | 0.567 s | 0.687 s | cold/incremental/Blue-Green PASS |
+| `colmena-mcp` | 246 | 2,325 | 4,742 | 0.898 s | 19.218 s | 0.567 s | 0.687 s | cold/incremental/Blue-Green PASS |
 | `lob-core` pre-fix | 444 | 4,191 | 7,918 | 2.736 s | 37.754 s | **1.021 s** | 0.935 s | cold/incremental/Blue-Green PASS |
 | `lob-core` optimized | 444 | 4,191 | 7,918 | 2.318 s | 86.478 s | **0.880 s** | 0.934 s | cold/incremental/Blue-Green PASS |
 
@@ -762,7 +762,7 @@ KPIs:
 
 | Target | `CODE_ONTOLOGY_REBUILD` | `RANK_FILE_IMPACT_P95` | `SELECT_TESTS_P95` | `ONTOLOGY_INCREMENTAL_REINDEX_P95` | Verdict |
 |---|---:|---:|---:|---:|---|
-| `colmena-workflow` | 0.898 s PASS | 10.414 ms PASS | 8.900 ms PASS | 0.567 s PASS | PASS |
+| `colmena-mcp` | 0.898 s PASS | 10.414 ms PASS | 8.900 ms PASS | 0.567 s PASS | PASS |
 | `lob-core` pre-fix | 2.736 s PASS | 62.277 ms PASS | 58.024 ms PASS | **1.021 s FAIL** | **FAIL** |
 | `lob-core` optimized | 2.318 s PASS | 53.510 ms PASS | 52.128 ms PASS | **0.880 s PASS** | **PASS** |
 
@@ -788,7 +788,7 @@ MCP tools read the active LadybugDB pointer, while ontology tools build in memor
 
 ### Current pinned run — 2026-12-15, commit `5c72657`
 
-Clean tree, repo `colmena-workflow`, no coverage/co-change parameters.
+Clean tree, repo `colmena-mcp`, no coverage/co-change parameters.
 
 | Complexity / resource | Value |
 |---|---:|
@@ -835,7 +835,7 @@ The manifest verifies that the repository HEAD equals the pinned commit before r
 
      | Repo | Episodes | Arm | Recurrence Hit Rate | Mean Injected Tokens | Final Active Items | Stale Injection Rate |
      |---|---:|---|---:|---:|---:|---:|
-     | `colmena-workflow` | 50 | `flat_rag_memory` | 100.0% | 53.66 | 50 | 0.00% |
+     | `colmena-mcp` | 50 | `flat_rag_memory` | 100.0% | 53.66 | 50 | 0.00% |
      | | | **`rspm_sleep`** | 40.0% | **4.40 (-92%)** | **12 (-76%)** | **0.00%** |
      | `lob-core` | 120 | `flat_rag_memory` | 100.0% | 59.90 | 120 | 0.44% |
      | | | **`rspm_sleep`** | 59.3% | **7.07 (-88%)** | **19 (-84%)** | **0.00%** |

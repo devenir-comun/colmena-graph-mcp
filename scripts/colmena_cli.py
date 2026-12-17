@@ -828,7 +828,7 @@ def cmd_serve(args) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Colmena Workflow CLI")
+    parser = argparse.ArgumentParser(description="Colmena MCP CLI")
     sub = parser.add_subparsers(dest="command")
 
     p = sub.add_parser("init", help="Initialize a .colmena workspace")

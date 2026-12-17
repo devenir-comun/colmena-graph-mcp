@@ -8,7 +8,7 @@
 ## Context
 Colmena follows a **modular hexagonal architecture**:
 - **Layer 1 (`ColmenaMCP`):** Deterministic code graph + MCP tools (**13 curated / 18 with `--full`** in the MVP), **zero LLM**, zero orchestration.
-- **Layer 2 (`colmena-workflow`):** Engineering harness (tests, coverage, policy, ACP for Goose Desktop).
+- **Layer 2 (`colmena-mcp`):** Engineering harness (tests, coverage, policy, ACP for Goose Desktop).
 - **Layer 3 (`infra/orchestrator/`):** Multi-agent orchestration (QueenCore, Sequential/Parallel/Loop workflows, episodic memory).
 
 Recursive Self-Pruning Memory (RSPM) — offline sleep consolidation with tombstoning, scope promotion, counter-evidence failure decay, temporal decay, and cross-tombstoning (`STALE`) — is a promising hypothesis for reducing repeated agent mistakes on verifiable code failures (`test_fail`, `lint_fail`, `build_fail`, `invariant_fail`), but it has not yet been validated across weeks of production runs.

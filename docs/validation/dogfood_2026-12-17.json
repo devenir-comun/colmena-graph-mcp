@@ -1,7 +1,7 @@
 {
   "date": "2026-12-17",
   "code_commit": "v0.2.0",
-  "dogfood_repo": "colmena-workflow",
+  "dogfood_repo": "colmena-mcp",
   "self_dogfood": {
     "source_files": 89,
     "nodes": 846,

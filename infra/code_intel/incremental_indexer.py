@@ -375,7 +375,7 @@ def reindex_file(
 
     if lb is None:
         raise ModuleNotFoundError(
-            "real_ladybug is required for incremental indexing; install colmena-workflow[storage]",
+            "real_ladybug is required for incremental indexing; install colmena-mcp[storage]",
             name="real_ladybug",
         )
     db = lb.Database(db_path)

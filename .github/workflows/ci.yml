@@ -62,7 +62,7 @@ jobs:
           import pathlib, re, sys
           pat = re.compile(
               r"[A-Za-z]:\\Users\\|/Users/[A-Za-z0-9_.-]+/|"
-              r"[A-Za-z]:[\\/]+colmena-workflow|[A-Za-z]:[\\/]+colmena-eval"
+              r"[A-Za-z]:[\\/]+colmena-mcp|[A-Za-z]:[\\/]+colmena-eval"
           )
           skip = {".venv", "build", "__pycache__", ".git", "data", "dist", ".colmena"}
           hits = []

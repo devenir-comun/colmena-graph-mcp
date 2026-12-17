@@ -1,1 +1,1 @@
-"""Colmena Workflow — Application layer."""
+"""Colmena MCP — Application layer."""

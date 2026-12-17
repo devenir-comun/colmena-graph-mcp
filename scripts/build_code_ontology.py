@@ -1,4 +1,4 @@
-"""Build code_ontology.duckdb para Colmena Workflow usando el AST parser existente."""
+"""Build code_ontology.duckdb para Colmena MCP usando el AST parser existente."""
 import os
 import sys
 import time
@@ -18,7 +18,7 @@ def main():
         import duckdb
     except ModuleNotFoundError as exc:  # optional [analytics] extra
         raise SystemExit(
-            "duckdb is required for build_code_ontology; install colmena-workflow[analytics]"
+            "duckdb is required for build_code_ontology; install colmena-mcp[analytics]"
         ) from exc
     from infra.code_intel import build_ontology
     from infra.code_intel.ast_parser import parse_file

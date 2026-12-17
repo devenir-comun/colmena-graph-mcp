@@ -55,10 +55,10 @@ profile works without `[storage]` or `[analytics]`.
 ## 4. PyPI Trusted Publishing (OIDC)
 
 Before pushing the first release tag, configure the **pending trusted
-publisher** on PyPI for project `colmena-workflow`:
+publisher** on PyPI for project `colmena-mcp`:
 
 - Owner: the GitHub organization hosting this repository (`devenir-comun`)
-- Repository: `colmena-workflow`
+- Repository: `colmena-mcp`
 - Workflow filename: `release.yml`
 - Environment name: `pypi`
 
@@ -79,7 +79,7 @@ publishes to PyPI, and creates the GitHub Release with the built artifacts.
 
 After the workflow succeeds:
 
-- [ ] `python -m pip install colmena-workflow==0.2.0` works in a clean venv.
+- [ ] `python -m pip install colmena-mcp==0.2.0` works in a clean venv.
 - [ ] `colmena --help`, `colmena doctor --path <repo>`, and
       `colmena mcp install --path <repo> --client opencode` work from the wheel.
 - [ ] Verify the PyPI page links to the new repository and GPL-3.0-or-later
