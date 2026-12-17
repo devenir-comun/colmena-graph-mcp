@@ -8,8 +8,8 @@ version = "0.2.0"
 description = "Colmena — local deterministic, $0-LLM code-intelligence MCP server for coding agents"
 requires-python = ">=3.12"
 authors = [{name = "devenir-comun contributors"}]
-license = "GPL-3.0-or-later"
-license-files = ["LICENSE"]
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 readme = "README.md"
 keywords = ["code-intelligence", "mcp", "static-analysis", "test-selection", "code-graph"]
 classifiers = [

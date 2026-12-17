@@ -12,7 +12,7 @@
 | Social preview | [`assets/social-preview.jpg`](assets/social-preview.jpg) | GitHub repository social preview (1280×640) |
 | Organization mark | [`assets/devenir-comun-logo.jpg`](assets/devenir-comun-logo.jpg) | Devenir Común organization identity |
 
-The architecture diagram labels `[storage]` (LadybugDB) as optional and the parser layer as built-in AST parsers with optional tree-sitter support. The brand sheet shows the project license as **GPL-3.0-or-later** and does not display unmeasured star counts.
+The architecture diagram labels `[storage]` (LadybugDB) as optional and the parser layer as built-in AST parsers with optional tree-sitter support. The brand sheet shows the project license as **Apache-2.0** and does not display unmeasured star counts.
 
 ## Palette (approximate)
 
@@ -35,6 +35,6 @@ The architecture diagram labels `[storage]` (LadybugDB) as optional and the pars
 ## Usage notes
 
 - Keep the project name written **Colmena MCP** (not “Colmena Workflow”) and attribute it to **devenir-comun**.
-- Keep license references accurate: **GPL-3.0-or-later**.
+- Keep license references accurate: **Apache-2.0**.
 - Avoid adding unmeasured metrics, fake star counts, or misleading capability labels to public assets.
-- Brand assets are part of the project documentation; code and documentation are distributed under GPL-3.0-or-later unless stated otherwise.
+- Brand assets are part of the project documentation; code and documentation are distributed under Apache-2.0 unless stated otherwise.

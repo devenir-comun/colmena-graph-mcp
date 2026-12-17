@@ -1,6 +1,32 @@
 # Changelog
 
-## Unreleased / 0.1.0 validation snapshot — 2026-12-17
+## 0.2.0 — 2026-12-17
+
+- **Initial public clean-history release** under the `devenir-comun` GitHub
+  organization; licensed **Apache-2.0** (relicensed before the first public
+  release; no external contributors). Fresh history with no legacy archives,
+  branches or credentials.
+- **MCP profile:** 13 curated base-safe tools by default; `--full` exposes 18
+  tools (5 LadybugDB-backed extras). Basic grep/glob/tree/parser/analytics
+  helpers were removed from the MCP surface in favor of native client tools
+  and the optional analytics script.
+- **Client setup:** `colmena mcp install --client opencode|claude`, with safe
+  config write/merge (`.colmena/mcp.opencode.json` / `.mcp.json`).
+- **Branding:** hero/architecture/brand assets, Apache-2.0 license badge,
+  social preview, and `docs/BRANDING.md`.
+- **Community & release:** issue templates, PR template, Dependabot, CI on
+  Python 3.12/3.13/3.14 (Linux/Windows), and tag-driven PyPI Trusted Publishing
+  + GitHub Release workflow.
+- **Validation & benchmarks:** multi-language validation with PageRank N>=35,
+  Aider RepoMap, GitNexus, Serena LSP and NVIDIA Step-5 LLM smoke pilots, plus
+  `tools/list` token cost and memory profile; known limits/negative results
+  documented in `docs/VALIDATION.md` and `BENCHMARKS.md`.
+- **MCP profile trim:** default profile is 13 curated / 18 full tools; redundant
+  MCP grep/glob/tree/parser/duckdb tools were removed. Added reproducible
+  benchmark harnesses (PageRank ablation, Aider RepoMap, GitNexus,
+  pytest-testmon, Serena, LLM E2E).
+
+## 0.1.0 validation snapshot — 2026-12-17
 
 - **Multi-language ontology:** built-in parsers for Python, TypeScript/JavaScript,
   Go, Rust, C/C++, Java, Kotlin and C#; import resolution for TS

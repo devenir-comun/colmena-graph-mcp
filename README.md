@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/devenir-comun/colmena-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/devenir-comun/colmena-mcp/actions/workflows/ci.yml)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
-[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![PyPI](https://img.shields.io/badge/PyPI-v0.2.0-blue.svg)](https://pypi.org/project/colmena-mcp/)
 
 **Local, deterministic, $0-LLM code intelligence MCP server for coding agents** — Python, TypeScript/JavaScript, Go, Rust, C/C++, Java, Kotlin, and C#.
@@ -45,6 +45,12 @@ Requirements: Python `>=3.12` (CI covers Linux and Windows on 3.12, 3.13, 3.14).
 4. **Choose tests:** `select_tests(changed_files, use_git_diff=True)`; generate coverage contexts for dynamic precision.
 5. **Guard a PR:** `pr_risk_report(changed_files, use_git_diff=True)`.
 6. **Audit architecture/tests:** `find_hidden_coupling`, `find_coverage_blindspots`, `verify_claim`.
+
+### When to use Colmena (and when not to)
+
+- **Use it for:** multi-file blast radius, token-budgeted graph context, graph + coverage test selection, PR risk/co-change analysis, claim verification and architecture/test audit across eight languages.
+- **Skip MCP overhead for:** "where is file X?" or single-file symbol lookup — native `grep`/glob/read tools are faster and cheaper. Our Step-5 LLM smoke showed that on trivial file lookups, adding the 13-tool schema increased tokens ~6× and elapsed time vs native tools alone.
+- **No LLM required:** indexing, graph queries, impact/ranking, context packing, audit and test selection are deterministic and run locally.
 
 ## Curated MCP Tools (13 default / 18 full)
 
@@ -132,4 +138,4 @@ python -m pip install -e ".[all]"
 
 ## License
 
-[GPL-3.0-or-later](LICENSE) © 2026 devenir-comun contributors.
+[Apache-2.0](LICENSE) © 2026 devenir-comun contributors.

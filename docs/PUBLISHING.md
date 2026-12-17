@@ -82,7 +82,7 @@ After the workflow succeeds:
 - [ ] `python -m pip install colmena-mcp==0.2.0` works in a clean venv.
 - [ ] `colmena --help`, `colmena doctor --path <repo>`, and
       `colmena mcp install --path <repo> --client opencode` work from the wheel.
-- [ ] Verify the PyPI page links to the new repository and GPL-3.0-or-later
+- [ ] Verify the PyPI page links to the new repository and Apache-2.0
       license.
 
 ## 6. Repository settings after launch
