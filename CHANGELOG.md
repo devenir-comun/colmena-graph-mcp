@@ -29,7 +29,7 @@
   public-release checklist; sanitized `.env.example`.
 - **Storage/cache:** monotonic `OntologyGraph.version` cache invalidation for
   same-size in-place edits; exact cold/incremental/Blue-Green parity tests.
-- **MCP profile trim (`252450e`):** default profile is now 13 curated / 18 full tools; redundant MCP grep/glob/tree/parser/duckdb tools were removed in favor of native client tools and the optional analytics script. Added reproducible benchmark harnesses (PageRank ablation, Aider RepoMap, GitNexus, pytest-testmon).
+- **MCP profile trim:** default profile is now 13 curated / 18 full tools; redundant MCP grep/glob/tree/parser/duckdb tools were removed in favor of native client tools and the optional analytics script. Added reproducible benchmark harnesses (PageRank ablation, Aider RepoMap, GitNexus, pytest-testmon).
 - **Benchmark follow-up:** PageRank walk-forward extended to N>=35 evaluated commits on all six repos (6/6 MRR wins/ties, no hybrid merged); RepoMap and GitNexus pilots documented with raw JSON in `docs/validation/`.
 - **Security/robustness hardening:** read-only Cypher guard strips backtick
   identifiers/comments; glob tools reject absolute/parent/drive patterns before

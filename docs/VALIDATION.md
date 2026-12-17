@@ -1,9 +1,9 @@
 # Colmena Workflow — Validation & Measured Results
 
-> Snapshot: **2026-12-17** (code baseline `0bd16be` + dogfooding/fixes
-> `edecce5`, adversarial-review hardening `6328ae1` + `53f852f` + `52284ec`,
-> profile/benchmark update `252450e`, docs after) on Windows, Python 3.14.4,
-> plus CI on Linux/Windows Python 3.12/3.14.
+> Snapshot: **2026-12-17** (v0.2.0 clean-history public-release tree; validation
+> run on Windows Python 3.14.4 plus CI on Linux/Windows Python 3.12/3.13/3.14).
+> Historical lab records below are intentionally archived from the pre-release
+> validation campaign and are not part of the clean public git history.
 > These are observed validation numbers, not CI perf gates. Absolute timings
 > depend on host CPU/cache state; compare relative deltas on the same machine.
 > Machine-readable summary:
@@ -11,17 +11,14 @@
 
 ## 1. Correctness, tests and CI
 
-- Unit/integration suite: **258 passed, 3 skipped** on Windows Python 3.14
-  (`261 passed` on Linux CI). The 3 Windows skips are the symlink-creation
+- Unit/integration suite: **260 passed, 3 skipped** on Windows Python 3.14
+  (`263 passed` on Linux CI). The 3 Windows skips are the symlink-creation
   tests (`tests/test_symlink_safety.py` ×2 and `tests/test_mcp_hardening.py`
   ×1) where symlink creation is unavailable; all three run and pass on Linux.
 - `ruff check .`, `mypy app core infra`, `lint-imports --config .importlinter`:
   clean.
-- GitHub Actions run `50102784569` at `252450e`: **success** — lint, full test
-  job, and base-install smoke on Ubuntu/Windows × Python 3.12/3.14. Prior
-  hardening/baseline runs (`50084111587` at `52284ec`, `50079180169` at
-  `53f852f`, `49997398183` at `0bd16be`, `50075460204` at `283b28c`) were
-  green as well.
+- GitHub Actions CI on the clean public repo: lint, full test job, and
+  base-install smoke matrix on Ubuntu/Windows × Python 3.12/3.13/3.14.
 - Clean-install smoke (`python -m scripts.install_smoke`) verifies CLI
   init/index/doctor/staleness, `mcp install`, and MCP stdio handshakes exposing
   exactly **13 curated** and **18 full** tools with no optional extras.
@@ -332,9 +329,9 @@ records.
 
 Machine-readable record: [`validation/dogfood_2026-12-17.json`](validation/dogfood_2026-12-17.json).
 
-- **Self dogfooding on `colmena-workflow`** (re-indexed at `252450e`):
+- **Self dogfooding on `colmena-workflow`** (v0.2.0 clean-release tree):
   89 source files, 846 nodes / 2,490 edges, 5 modules;
-  `coverage-contexts --mode safe` passed the repo's full suite (258 passed,
+  `coverage-contexts --mode safe` passed the repo's full suite (260 passed,
   3 skipped) and produced fresh dynamic contexts; MCP curated profile
   **13/13 tools called OK** and full profile **18/18 calls OK** (0 errors with
   local storage index).
@@ -353,12 +350,12 @@ Machine-readable record: [`validation/dogfood_2026-12-17.json`](validation/dogfo
   - Audit: 408 production source files, 89 blindspots, 27 hidden couplings,
     58 dead files, **37 dead symbols** after excluding `archive/` (76 before);
     remaining top candidates are concentrated under `frank/`.
-- **Findings fixed during dogfooding** (`edecce5`): `grep_code`/`find_files`/
+- **Findings fixed during dogfooding** (pre-release): `grep_code`/`find_files`/
   project tree now ignore `build/`, `dist/`, caches and runtime dirs; `@property`
   is treated as an entrypoint; `archive/` is excluded from production audit;
   Windows Blue-Green `core.active` swap retries transient `PermissionError`
   (observed under concurrent readers) with bounded backoff.
-- **Adversarial-review hardening** (`6328ae1`, `53f852f`, `52284ec`):
+- **Adversarial-review hardening** (pre-release):
   read-only Cypher guard strips backtick identifiers/comments and blocks
   `COPY`/`EXPORT`/multi-statement bypasses (integration-tested on a read-only
   DB); glob tools reject absolute, parent and drive-relative patterns before
@@ -370,7 +367,7 @@ Machine-readable record: [`validation/dogfood_2026-12-17.json`](validation/dogfo
   external/textconv drivers with validated commit hex; graph mutation tracking
   covers nested dicts/lists (BM25 cache invalidation); empty `pr_risk_report`
   returns `UNKNOWN`; docs/broken links refreshed.
-- **MCP profile trim and benchmark harnesses** (`252450e`): default profile
+- **MCP profile trim and benchmark harnesses** (v0.2.0): default profile
   reduced to **13 curated / 18 full** tools; removed redundant MCP
   grep/glob/tree/parser/duckdb tools (native client tools or optional storage
   overlaps); added committed harnesses for PageRank ablation
