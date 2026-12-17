@@ -932,8 +932,31 @@ Full 30-commit GitNexus walk-forward was not completed because every snapshot
 requires a full GitNexus re-analysis (37–249 s here); the harness supports
 `--commits 30` for a clean dedicated run.
 
-### Pending external baselines
+### External baselines follow-up (2026-12-17)
 
-`scripts/benchmark_testmon.py` is committed for click/httpx comparison in a
-dedicated pytest-testmon environment; it was not executed here. A Serena/LSP
-startup/RAM/call-edge comparison remains a planned optional baseline.
+The original pending items are now measured and folded into the addendum:
+
+- **pytest-testmon (`click`, 10 recent commits):** 43.5% mean reduction,
+  100% changed-test-file recall on the 9 commits that changed tests;
+  `docs/validation/testmon_click_2026-12-17.json`. Not run on `httpx` because
+  its upstream baseline suite had failing tests under the pinned dependencies.
+- **codebase-memory-mcp 0.13.0 (WSL2/Linux, `click`):** 2.11 s cold full
+  index, 27.5 MB peak RSS, 2.57 MiB persisted index, 17-tool MCP schema
+  (6,364 `cl100k` tokens), 0.69 s MCP startup;
+  `docs/validation/codebase_memory_mcp_wsl_2026-12-17.json`.
+- **SCIP ground truth (`zod` pilot):** 67.6% of mapped Colmena call edges are
+  corroborated by type-aware SCIP references (96.0% same-file, 54.2%
+  cross-file; 86.3% recall); `docs/validation/scip_call_precision_zod_2026-12-17.json`.
+- **Zod RTS depth curve:** depth 3 = 6/12 hits (78.1% reduction), depth 4 =
+  12/12 (35.3% reduction); `docs/validation/rts_depth_curve_2026-12-17.json`.
+- **Bounded bulk-index memory:** click peak 545–561 MB → 133.5 MB, six-repo
+  end-to-end 133–166 MB; `docs/validation/memory_profile_bulk_bounded_2026-12-17.json`.
+- **10-task LLM lookup smoke (NVIDIA Step-5 preview, `click`):** baseline
+  10/10, 2,140 mean tokens, 64 s; MCP arm 10/10, 8,536 mean tokens (~4×),
+  88 s; tasks/results in
+  `docs/validation/llm_lookup10_tasks_2026-12-17.json` and
+  `docs/validation/llm_e2e_lookup10_2026-12-17.json`; see `docs/VALIDATION.md`
+  §3.5.
+
+Serena remains a single-repo `click` pilot; a multi-language Serena/LSP
+comparison was not run.

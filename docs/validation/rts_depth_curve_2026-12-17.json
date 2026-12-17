@@ -1,0 +1,1354 @@
+{
+  "note": "RTS selection recomputed on the same confirmed fix commits at max_depth 2/3/4/5 (no rerun of vitest/go confirmation).",
+  "zod": {
+    "repo": "zod",
+    "confirmed": 12,
+    "summary": {
+      "2": {
+        "commits": 12,
+        "hit_rate": 0.4167,
+        "mean_recall": 0.3611,
+        "mean_selected": 21.58,
+        "mean_reduction_pct": 89.49
+      },
+      "3": {
+        "commits": 12,
+        "hit_rate": 0.5,
+        "mean_recall": 0.4444,
+        "mean_selected": 45.08,
+        "mean_reduction_pct": 78.05
+      },
+      "4": {
+        "commits": 12,
+        "hit_rate": 1.0,
+        "mean_recall": 1.0,
+        "mean_selected": 132.83,
+        "mean_reduction_pct": 35.32
+      },
+      "5": {
+        "commits": 12,
+        "hit_rate": 1.0,
+        "mean_recall": 1.0,
+        "mean_selected": 133.25,
+        "mean_reduction_pct": 35.11
+      }
+    },
+    "rows": [
+      {
+        "sha": "3202cedf25",
+        "src_files": 2,
+        "test_files": [
+          "packages/zod/src/v4/classic/tests/tuple.test.ts",
+          "packages/zod/src/v4/classic/tests/validate.test.ts",
+          "packages/zod/src/v4/core/tests/compile-generative.test.ts"
+        ],
+        "depths": {
+          "2": {
+            "hit": true,
+            "recall": 0.3333,
+            "hits": [
+              "packages/zod/src/v4/core/tests/compile-generative.test.ts"
+            ],
+            "selected_count": 25,
+            "total_test_files": 206,
+            "reduction_pct": 87.9,
+            "fallback_full_suite": false
+          },
+          "3": {
+            "hit": true,
+            "recall": 0.3333,
+            "hits": [
+              "packages/zod/src/v4/core/tests/compile-generative.test.ts"
+            ],
+            "selected_count": 35,
+            "total_test_files": 206,
+            "reduction_pct": 83.0,
+            "fallback_full_suite": false
+          },
+          "4": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/classic/tests/tuple.test.ts",
+              "packages/zod/src/v4/classic/tests/validate.test.ts",
+              "packages/zod/src/v4/core/tests/compile-generative.test.ts"
+            ],
+            "selected_count": 135,
+            "total_test_files": 206,
+            "reduction_pct": 34.5,
+            "fallback_full_suite": false
+          },
+          "5": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/classic/tests/tuple.test.ts",
+              "packages/zod/src/v4/classic/tests/validate.test.ts",
+              "packages/zod/src/v4/core/tests/compile-generative.test.ts"
+            ],
+            "selected_count": 135,
+            "total_test_files": 206,
+            "reduction_pct": 34.5,
+            "fallback_full_suite": false
+          }
+        }
+      },
+      {
+        "sha": "e328b69964",
+        "src_files": 1,
+        "test_files": [
+          "packages/zod/src/v4/core/tests/compile-differential.test.ts",
+          "packages/zod/src/v4/core/tests/compile.test.ts"
+        ],
+        "depths": {
+          "2": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/core/tests/compile-differential.test.ts",
+              "packages/zod/src/v4/core/tests/compile.test.ts"
+            ],
+            "selected_count": 20,
+            "total_test_files": 206,
+            "reduction_pct": 90.3,
+            "fallback_full_suite": false
+          },
+          "3": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/core/tests/compile-differential.test.ts",
+              "packages/zod/src/v4/core/tests/compile.test.ts"
+            ],
+            "selected_count": 22,
+            "total_test_files": 206,
+            "reduction_pct": 89.3,
+            "fallback_full_suite": false
+          },
+          "4": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/core/tests/compile-differential.test.ts",
+              "packages/zod/src/v4/core/tests/compile.test.ts"
+            ],
+            "selected_count": 131,
+            "total_test_files": 206,
+            "reduction_pct": 36.4,
+            "fallback_full_suite": false
+          },
+          "5": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/core/tests/compile-differential.test.ts",
+              "packages/zod/src/v4/core/tests/compile.test.ts"
+            ],
+            "selected_count": 132,
+            "total_test_files": 206,
+            "reduction_pct": 35.9,
+            "fallback_full_suite": false
+          }
+        }
+      },
+      {
+        "sha": "4e12d59318",
+        "src_files": 1,
+        "test_files": [
+          "packages/zod/src/v4/classic/tests/validate.test.ts",
+          "packages/zod/src/v4/core/tests/compile-differential.test.ts",
+          "packages/zod/src/v4/core/tests/compile-generative.test.ts"
+        ],
+        "depths": {
+          "2": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/classic/tests/validate.test.ts",
+              "packages/zod/src/v4/core/tests/compile-differential.test.ts",
+              "packages/zod/src/v4/core/tests/compile-generative.test.ts"
+            ],
+            "selected_count": 20,
+            "total_test_files": 206,
+            "reduction_pct": 90.3,
+            "fallback_full_suite": false
+          },
+          "3": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/classic/tests/validate.test.ts",
+              "packages/zod/src/v4/core/tests/compile-differential.test.ts",
+              "packages/zod/src/v4/core/tests/compile-generative.test.ts"
+            ],
+            "selected_count": 22,
+            "total_test_files": 206,
+            "reduction_pct": 89.3,
+            "fallback_full_suite": false
+          },
+          "4": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/classic/tests/validate.test.ts",
+              "packages/zod/src/v4/core/tests/compile-differential.test.ts",
+              "packages/zod/src/v4/core/tests/compile-generative.test.ts"
+            ],
+            "selected_count": 131,
+            "total_test_files": 206,
+            "reduction_pct": 36.4,
+            "fallback_full_suite": false
+          },
+          "5": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/classic/tests/validate.test.ts",
+              "packages/zod/src/v4/core/tests/compile-differential.test.ts",
+              "packages/zod/src/v4/core/tests/compile-generative.test.ts"
+            ],
+            "selected_count": 132,
+            "total_test_files": 206,
+            "reduction_pct": 35.9,
+            "fallback_full_suite": false
+          }
+        }
+      },
+      {
+        "sha": "81e631457e",
+        "src_files": 4,
+        "test_files": [
+          "packages/zod/src/v4/classic/tests/hash.test.ts",
+          "packages/zod/src/v4/mini/tests/string.test.ts"
+        ],
+        "depths": {
+          "2": {
+            "hit": false,
+            "recall": 0.0,
+            "hits": [],
+            "selected_count": 16,
+            "total_test_files": 206,
+            "reduction_pct": 92.2,
+            "fallback_full_suite": false
+          },
+          "3": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/classic/tests/hash.test.ts",
+              "packages/zod/src/v4/mini/tests/string.test.ts"
+            ],
+            "selected_count": 129,
+            "total_test_files": 206,
+            "reduction_pct": 37.4,
+            "fallback_full_suite": false
+          },
+          "4": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/classic/tests/hash.test.ts",
+              "packages/zod/src/v4/mini/tests/string.test.ts"
+            ],
+            "selected_count": 129,
+            "total_test_files": 206,
+            "reduction_pct": 37.4,
+            "fallback_full_suite": false
+          },
+          "5": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/classic/tests/hash.test.ts",
+              "packages/zod/src/v4/mini/tests/string.test.ts"
+            ],
+            "selected_count": 129,
+            "total_test_files": 206,
+            "reduction_pct": 37.4,
+            "fallback_full_suite": false
+          }
+        }
+      },
+      {
+        "sha": "a17d6403ef",
+        "src_files": 1,
+        "test_files": [
+          "packages/zod/src/v4/classic/tests/cyclic-data.test.ts"
+        ],
+        "depths": {
+          "2": {
+            "hit": false,
+            "recall": 0.0,
+            "hits": [],
+            "selected_count": 20,
+            "total_test_files": 206,
+            "reduction_pct": 90.3,
+            "fallback_full_suite": false
+          },
+          "3": {
+            "hit": false,
+            "recall": 0.0,
+            "hits": [],
+            "selected_count": 22,
+            "total_test_files": 206,
+            "reduction_pct": 89.3,
+            "fallback_full_suite": false
+          },
+          "4": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/classic/tests/cyclic-data.test.ts"
+            ],
+            "selected_count": 131,
+            "total_test_files": 206,
+            "reduction_pct": 36.4,
+            "fallback_full_suite": false
+          },
+          "5": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/classic/tests/cyclic-data.test.ts"
+            ],
+            "selected_count": 132,
+            "total_test_files": 206,
+            "reduction_pct": 35.9,
+            "fallback_full_suite": false
+          }
+        }
+      },
+      {
+        "sha": "d8df72cf5f",
+        "src_files": 1,
+        "test_files": [
+          "packages/zod/src/v4/classic/tests/template-literal.test.ts"
+        ],
+        "depths": {
+          "2": {
+            "hit": false,
+            "recall": 0.0,
+            "hits": [],
+            "selected_count": 23,
+            "total_test_files": 205,
+            "reduction_pct": 88.8,
+            "fallback_full_suite": false
+          },
+          "3": {
+            "hit": false,
+            "recall": 0.0,
+            "hits": [],
+            "selected_count": 33,
+            "total_test_files": 205,
+            "reduction_pct": 83.9,
+            "fallback_full_suite": false
+          },
+          "4": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/classic/tests/template-literal.test.ts"
+            ],
+            "selected_count": 135,
+            "total_test_files": 205,
+            "reduction_pct": 34.1,
+            "fallback_full_suite": false
+          },
+          "5": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/classic/tests/template-literal.test.ts"
+            ],
+            "selected_count": 135,
+            "total_test_files": 205,
+            "reduction_pct": 34.1,
+            "fallback_full_suite": false
+          }
+        }
+      },
+      {
+        "sha": "c2f7775808",
+        "src_files": 1,
+        "test_files": [
+          "packages/zod/src/v4/classic/tests/intersection.test.ts"
+        ],
+        "depths": {
+          "2": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/classic/tests/intersection.test.ts"
+            ],
+            "selected_count": 23,
+            "total_test_files": 205,
+            "reduction_pct": 88.8,
+            "fallback_full_suite": false
+          },
+          "3": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/classic/tests/intersection.test.ts"
+            ],
+            "selected_count": 33,
+            "total_test_files": 205,
+            "reduction_pct": 83.9,
+            "fallback_full_suite": false
+          },
+          "4": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/classic/tests/intersection.test.ts"
+            ],
+            "selected_count": 135,
+            "total_test_files": 205,
+            "reduction_pct": 34.1,
+            "fallback_full_suite": false
+          },
+          "5": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/classic/tests/intersection.test.ts"
+            ],
+            "selected_count": 135,
+            "total_test_files": 205,
+            "reduction_pct": 34.1,
+            "fallback_full_suite": false
+          }
+        }
+      },
+      {
+        "sha": "d0e9ecbeee",
+        "src_files": 4,
+        "test_files": [
+          "packages/zod/src/v4/classic/tests/from-json-schema.test.ts"
+        ],
+        "depths": {
+          "2": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/classic/tests/from-json-schema.test.ts"
+            ],
+            "selected_count": 26,
+            "total_test_files": 205,
+            "reduction_pct": 87.3,
+            "fallback_full_suite": false
+          },
+          "3": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/classic/tests/from-json-schema.test.ts"
+            ],
+            "selected_count": 135,
+            "total_test_files": 205,
+            "reduction_pct": 34.1,
+            "fallback_full_suite": false
+          },
+          "4": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/classic/tests/from-json-schema.test.ts"
+            ],
+            "selected_count": 135,
+            "total_test_files": 205,
+            "reduction_pct": 34.1,
+            "fallback_full_suite": false
+          },
+          "5": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/classic/tests/from-json-schema.test.ts"
+            ],
+            "selected_count": 135,
+            "total_test_files": 205,
+            "reduction_pct": 34.1,
+            "fallback_full_suite": false
+          }
+        }
+      },
+      {
+        "sha": "d40c329910",
+        "src_files": 1,
+        "test_files": [
+          "packages/zod/src/v4/classic/tests/cyclic-data.test.ts"
+        ],
+        "depths": {
+          "2": {
+            "hit": false,
+            "recall": 0.0,
+            "hits": [],
+            "selected_count": 20,
+            "total_test_files": 205,
+            "reduction_pct": 90.2,
+            "fallback_full_suite": false
+          },
+          "3": {
+            "hit": false,
+            "recall": 0.0,
+            "hits": [],
+            "selected_count": 22,
+            "total_test_files": 205,
+            "reduction_pct": 89.3,
+            "fallback_full_suite": false
+          },
+          "4": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/classic/tests/cyclic-data.test.ts"
+            ],
+            "selected_count": 131,
+            "total_test_files": 205,
+            "reduction_pct": 36.1,
+            "fallback_full_suite": false
+          },
+          "5": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/classic/tests/cyclic-data.test.ts"
+            ],
+            "selected_count": 132,
+            "total_test_files": 205,
+            "reduction_pct": 35.6,
+            "fallback_full_suite": false
+          }
+        }
+      },
+      {
+        "sha": "43f0ef43ff",
+        "src_files": 1,
+        "test_files": [
+          "packages/zod/src/v4/classic/tests/cyclic-data.test.ts",
+          "packages/zod/src/v4/classic/tests/union.test.ts"
+        ],
+        "depths": {
+          "2": {
+            "hit": false,
+            "recall": 0.0,
+            "hits": [],
+            "selected_count": 23,
+            "total_test_files": 205,
+            "reduction_pct": 88.8,
+            "fallback_full_suite": false
+          },
+          "3": {
+            "hit": false,
+            "recall": 0.0,
+            "hits": [],
+            "selected_count": 33,
+            "total_test_files": 205,
+            "reduction_pct": 83.9,
+            "fallback_full_suite": false
+          },
+          "4": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/classic/tests/cyclic-data.test.ts",
+              "packages/zod/src/v4/classic/tests/union.test.ts"
+            ],
+            "selected_count": 135,
+            "total_test_files": 205,
+            "reduction_pct": 34.1,
+            "fallback_full_suite": false
+          },
+          "5": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/classic/tests/cyclic-data.test.ts",
+              "packages/zod/src/v4/classic/tests/union.test.ts"
+            ],
+            "selected_count": 135,
+            "total_test_files": 205,
+            "reduction_pct": 34.1,
+            "fallback_full_suite": false
+          }
+        }
+      },
+      {
+        "sha": "5c2b41f2d6",
+        "src_files": 1,
+        "test_files": [
+          "packages/zod/src/v4/classic/tests/cyclic-data.test.ts"
+        ],
+        "depths": {
+          "2": {
+            "hit": false,
+            "recall": 0.0,
+            "hits": [],
+            "selected_count": 20,
+            "total_test_files": 205,
+            "reduction_pct": 90.2,
+            "fallback_full_suite": false
+          },
+          "3": {
+            "hit": false,
+            "recall": 0.0,
+            "hits": [],
+            "selected_count": 22,
+            "total_test_files": 205,
+            "reduction_pct": 89.3,
+            "fallback_full_suite": false
+          },
+          "4": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/classic/tests/cyclic-data.test.ts"
+            ],
+            "selected_count": 131,
+            "total_test_files": 205,
+            "reduction_pct": 36.1,
+            "fallback_full_suite": false
+          },
+          "5": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/classic/tests/cyclic-data.test.ts"
+            ],
+            "selected_count": 132,
+            "total_test_files": 205,
+            "reduction_pct": 35.6,
+            "fallback_full_suite": false
+          }
+        }
+      },
+      {
+        "sha": "2a343ed2a4",
+        "src_files": 1,
+        "test_files": [
+          "packages/zod/src/v4/classic/tests/cyclic-data.test.ts"
+        ],
+        "depths": {
+          "2": {
+            "hit": false,
+            "recall": 0.0,
+            "hits": [],
+            "selected_count": 23,
+            "total_test_files": 205,
+            "reduction_pct": 88.8,
+            "fallback_full_suite": false
+          },
+          "3": {
+            "hit": false,
+            "recall": 0.0,
+            "hits": [],
+            "selected_count": 33,
+            "total_test_files": 205,
+            "reduction_pct": 83.9,
+            "fallback_full_suite": false
+          },
+          "4": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/classic/tests/cyclic-data.test.ts"
+            ],
+            "selected_count": 135,
+            "total_test_files": 205,
+            "reduction_pct": 34.1,
+            "fallback_full_suite": false
+          },
+          "5": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "packages/zod/src/v4/classic/tests/cyclic-data.test.ts"
+            ],
+            "selected_count": 135,
+            "total_test_files": 205,
+            "reduction_pct": 34.1,
+            "fallback_full_suite": false
+          }
+        }
+      }
+    ]
+  },
+  "gin": {
+    "repo": "gin",
+    "confirmed": 12,
+    "summary": {
+      "2": {
+        "commits": 12,
+        "hit_rate": 1.0,
+        "mean_recall": 1.0,
+        "mean_selected": 17.33,
+        "mean_reduction_pct": 56.67
+      },
+      "3": {
+        "commits": 12,
+        "hit_rate": 1.0,
+        "mean_recall": 1.0,
+        "mean_selected": 17.33,
+        "mean_reduction_pct": 56.67
+      },
+      "4": {
+        "commits": 12,
+        "hit_rate": 1.0,
+        "mean_recall": 1.0,
+        "mean_selected": 17.33,
+        "mean_reduction_pct": 56.67
+      },
+      "5": {
+        "commits": 12,
+        "hit_rate": 1.0,
+        "mean_recall": 1.0,
+        "mean_selected": 17.33,
+        "mean_reduction_pct": 56.67
+      }
+    },
+    "rows": [
+      {
+        "sha": "ea9fab99e0",
+        "src_files": 1,
+        "test_files": [
+          "routes_test.go"
+        ],
+        "depths": {
+          "2": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "routes_test.go"
+            ],
+            "selected_count": 19,
+            "total_test_files": 40,
+            "reduction_pct": 52.5,
+            "fallback_full_suite": false
+          },
+          "3": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "routes_test.go"
+            ],
+            "selected_count": 19,
+            "total_test_files": 40,
+            "reduction_pct": 52.5,
+            "fallback_full_suite": false
+          },
+          "4": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "routes_test.go"
+            ],
+            "selected_count": 19,
+            "total_test_files": 40,
+            "reduction_pct": 52.5,
+            "fallback_full_suite": false
+          },
+          "5": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "routes_test.go"
+            ],
+            "selected_count": 19,
+            "total_test_files": 40,
+            "reduction_pct": 52.5,
+            "fallback_full_suite": false
+          }
+        }
+      },
+      {
+        "sha": "3b08cd7235",
+        "src_files": 1,
+        "test_files": [
+          "routes_test.go"
+        ],
+        "depths": {
+          "2": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "routes_test.go"
+            ],
+            "selected_count": 19,
+            "total_test_files": 40,
+            "reduction_pct": 52.5,
+            "fallback_full_suite": false
+          },
+          "3": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "routes_test.go"
+            ],
+            "selected_count": 19,
+            "total_test_files": 40,
+            "reduction_pct": 52.5,
+            "fallback_full_suite": false
+          },
+          "4": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "routes_test.go"
+            ],
+            "selected_count": 19,
+            "total_test_files": 40,
+            "reduction_pct": 52.5,
+            "fallback_full_suite": false
+          },
+          "5": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "routes_test.go"
+            ],
+            "selected_count": 19,
+            "total_test_files": 40,
+            "reduction_pct": 52.5,
+            "fallback_full_suite": false
+          }
+        }
+      },
+      {
+        "sha": "5c6a15f8f9",
+        "src_files": 2,
+        "test_files": [
+          "context_test.go",
+          "render/render_test.go"
+        ],
+        "depths": {
+          "2": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "context_test.go",
+              "render/render_test.go"
+            ],
+            "selected_count": 31,
+            "total_test_files": 40,
+            "reduction_pct": 22.5,
+            "fallback_full_suite": false
+          },
+          "3": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "context_test.go",
+              "render/render_test.go"
+            ],
+            "selected_count": 31,
+            "total_test_files": 40,
+            "reduction_pct": 22.5,
+            "fallback_full_suite": false
+          },
+          "4": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "context_test.go",
+              "render/render_test.go"
+            ],
+            "selected_count": 31,
+            "total_test_files": 40,
+            "reduction_pct": 22.5,
+            "fallback_full_suite": false
+          },
+          "5": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "context_test.go",
+              "render/render_test.go"
+            ],
+            "selected_count": 31,
+            "total_test_files": 40,
+            "reduction_pct": 22.5,
+            "fallback_full_suite": false
+          }
+        }
+      },
+      {
+        "sha": "d9307dbcbb",
+        "src_files": 1,
+        "test_files": [
+          "context_test.go"
+        ],
+        "depths": {
+          "2": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "context_test.go"
+            ],
+            "selected_count": 28,
+            "total_test_files": 40,
+            "reduction_pct": 30.0,
+            "fallback_full_suite": false
+          },
+          "3": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "context_test.go"
+            ],
+            "selected_count": 28,
+            "total_test_files": 40,
+            "reduction_pct": 30.0,
+            "fallback_full_suite": false
+          },
+          "4": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "context_test.go"
+            ],
+            "selected_count": 28,
+            "total_test_files": 40,
+            "reduction_pct": 30.0,
+            "fallback_full_suite": false
+          },
+          "5": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "context_test.go"
+            ],
+            "selected_count": 28,
+            "total_test_files": 40,
+            "reduction_pct": 30.0,
+            "fallback_full_suite": false
+          }
+        }
+      },
+      {
+        "sha": "4a3eb31fb1",
+        "src_files": 1,
+        "test_files": [
+          "recovery_test.go"
+        ],
+        "depths": {
+          "2": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "recovery_test.go"
+            ],
+            "selected_count": 3,
+            "total_test_files": 40,
+            "reduction_pct": 92.5,
+            "fallback_full_suite": false
+          },
+          "3": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "recovery_test.go"
+            ],
+            "selected_count": 3,
+            "total_test_files": 40,
+            "reduction_pct": 92.5,
+            "fallback_full_suite": false
+          },
+          "4": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "recovery_test.go"
+            ],
+            "selected_count": 3,
+            "total_test_files": 40,
+            "reduction_pct": 92.5,
+            "fallback_full_suite": false
+          },
+          "5": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "recovery_test.go"
+            ],
+            "selected_count": 3,
+            "total_test_files": 40,
+            "reduction_pct": 92.5,
+            "fallback_full_suite": false
+          }
+        }
+      },
+      {
+        "sha": "293ad7edeb",
+        "src_files": 1,
+        "test_files": [
+          "context_test.go"
+        ],
+        "depths": {
+          "2": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "context_test.go"
+            ],
+            "selected_count": 28,
+            "total_test_files": 40,
+            "reduction_pct": 30.0,
+            "fallback_full_suite": false
+          },
+          "3": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "context_test.go"
+            ],
+            "selected_count": 28,
+            "total_test_files": 40,
+            "reduction_pct": 30.0,
+            "fallback_full_suite": false
+          },
+          "4": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "context_test.go"
+            ],
+            "selected_count": 28,
+            "total_test_files": 40,
+            "reduction_pct": 30.0,
+            "fallback_full_suite": false
+          },
+          "5": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "context_test.go"
+            ],
+            "selected_count": 28,
+            "total_test_files": 40,
+            "reduction_pct": 30.0,
+            "fallback_full_suite": false
+          }
+        }
+      },
+      {
+        "sha": "d75fcd4c9a",
+        "src_files": 1,
+        "test_files": [
+          "response_writer_test.go"
+        ],
+        "depths": {
+          "2": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "response_writer_test.go"
+            ],
+            "selected_count": 13,
+            "total_test_files": 40,
+            "reduction_pct": 67.5,
+            "fallback_full_suite": false
+          },
+          "3": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "response_writer_test.go"
+            ],
+            "selected_count": 13,
+            "total_test_files": 40,
+            "reduction_pct": 67.5,
+            "fallback_full_suite": false
+          },
+          "4": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "response_writer_test.go"
+            ],
+            "selected_count": 13,
+            "total_test_files": 40,
+            "reduction_pct": 67.5,
+            "fallback_full_suite": false
+          },
+          "5": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "response_writer_test.go"
+            ],
+            "selected_count": 13,
+            "total_test_files": 40,
+            "reduction_pct": 67.5,
+            "fallback_full_suite": false
+          }
+        }
+      },
+      {
+        "sha": "472d086af2",
+        "src_files": 1,
+        "test_files": [
+          "tree_test.go"
+        ],
+        "depths": {
+          "2": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "tree_test.go"
+            ],
+            "selected_count": 19,
+            "total_test_files": 40,
+            "reduction_pct": 52.5,
+            "fallback_full_suite": false
+          },
+          "3": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "tree_test.go"
+            ],
+            "selected_count": 19,
+            "total_test_files": 40,
+            "reduction_pct": 52.5,
+            "fallback_full_suite": false
+          },
+          "4": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "tree_test.go"
+            ],
+            "selected_count": 19,
+            "total_test_files": 40,
+            "reduction_pct": 52.5,
+            "fallback_full_suite": false
+          },
+          "5": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "tree_test.go"
+            ],
+            "selected_count": 19,
+            "total_test_files": 40,
+            "reduction_pct": 52.5,
+            "fallback_full_suite": false
+          }
+        }
+      },
+      {
+        "sha": "5c00df8afa",
+        "src_files": 1,
+        "test_files": [
+          "render/render_test.go"
+        ],
+        "depths": {
+          "2": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "render/render_test.go"
+            ],
+            "selected_count": 9,
+            "total_test_files": 40,
+            "reduction_pct": 77.5,
+            "fallback_full_suite": false
+          },
+          "3": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "render/render_test.go"
+            ],
+            "selected_count": 9,
+            "total_test_files": 40,
+            "reduction_pct": 77.5,
+            "fallback_full_suite": false
+          },
+          "4": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "render/render_test.go"
+            ],
+            "selected_count": 9,
+            "total_test_files": 40,
+            "reduction_pct": 77.5,
+            "fallback_full_suite": false
+          },
+          "5": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "render/render_test.go"
+            ],
+            "selected_count": 9,
+            "total_test_files": 40,
+            "reduction_pct": 77.5,
+            "fallback_full_suite": false
+          }
+        }
+      },
+      {
+        "sha": "9914178584",
+        "src_files": 1,
+        "test_files": [
+          "context_test.go"
+        ],
+        "depths": {
+          "2": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "context_test.go"
+            ],
+            "selected_count": 27,
+            "total_test_files": 40,
+            "reduction_pct": 32.5,
+            "fallback_full_suite": false
+          },
+          "3": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "context_test.go"
+            ],
+            "selected_count": 27,
+            "total_test_files": 40,
+            "reduction_pct": 32.5,
+            "fallback_full_suite": false
+          },
+          "4": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "context_test.go"
+            ],
+            "selected_count": 27,
+            "total_test_files": 40,
+            "reduction_pct": 32.5,
+            "fallback_full_suite": false
+          },
+          "5": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "context_test.go"
+            ],
+            "selected_count": 27,
+            "total_test_files": 40,
+            "reduction_pct": 32.5,
+            "fallback_full_suite": false
+          }
+        }
+      },
+      {
+        "sha": "b917b14ff9",
+        "src_files": 1,
+        "test_files": [
+          "binding/form_mapping_test.go"
+        ],
+        "depths": {
+          "2": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "binding/form_mapping_test.go"
+            ],
+            "selected_count": 9,
+            "total_test_files": 40,
+            "reduction_pct": 77.5,
+            "fallback_full_suite": false
+          },
+          "3": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "binding/form_mapping_test.go"
+            ],
+            "selected_count": 9,
+            "total_test_files": 40,
+            "reduction_pct": 77.5,
+            "fallback_full_suite": false
+          },
+          "4": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "binding/form_mapping_test.go"
+            ],
+            "selected_count": 9,
+            "total_test_files": 40,
+            "reduction_pct": 77.5,
+            "fallback_full_suite": false
+          },
+          "5": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "binding/form_mapping_test.go"
+            ],
+            "selected_count": 9,
+            "total_test_files": 40,
+            "reduction_pct": 77.5,
+            "fallback_full_suite": false
+          }
+        }
+      },
+      {
+        "sha": "63dd3e60ca",
+        "src_files": 1,
+        "test_files": [
+          "recovery_test.go"
+        ],
+        "depths": {
+          "2": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "recovery_test.go"
+            ],
+            "selected_count": 3,
+            "total_test_files": 40,
+            "reduction_pct": 92.5,
+            "fallback_full_suite": false
+          },
+          "3": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "recovery_test.go"
+            ],
+            "selected_count": 3,
+            "total_test_files": 40,
+            "reduction_pct": 92.5,
+            "fallback_full_suite": false
+          },
+          "4": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "recovery_test.go"
+            ],
+            "selected_count": 3,
+            "total_test_files": 40,
+            "reduction_pct": 92.5,
+            "fallback_full_suite": false
+          },
+          "5": {
+            "hit": true,
+            "recall": 1.0,
+            "hits": [
+              "recovery_test.go"
+            ],
+            "selected_count": 3,
+            "total_test_files": 40,
+            "reduction_pct": 92.5,
+            "fallback_full_suite": false
+          }
+        }
+      }
+    ]
+  }
+}

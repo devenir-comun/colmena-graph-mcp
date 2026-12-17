@@ -16,6 +16,10 @@
   inline one-line methods (`class H { void Run() {} }`) are extracted for
   Java/Kotlin/C#/TS. Docs now state the non-Python scanners are regex-based,
   not AST/tree-sitter dispatch.
+- **Template-literal brace masking fix:** `${...}` openings are blanked with the
+  expression delimiter so masked TS function ranges no longer extend to EOF;
+  found by SCIP call-edge validation (`zod` 2,480 call edges, 67.6%
+  corroborated) and covered by a regression test.
 - **Windows junction containment:** the source scanner skips junctions, not
   just symlinks (`os.path.islink` misses junctions).
 - **`read_file` secret policy:** `.env*` (except templates), `.git/**`,
@@ -39,6 +43,22 @@
   (`app`/`core`/`infra`/`scripts`), the `colmena` CLI name, brand assets, and
   the GitHub repository URL are unchanged. The 0.2.0 release below remains
   published as `colmena-mcp` on PyPI.
+- **Bounded bulk-index memory:** `scripts/initialize_and_index.py` opens the
+  LadybugDB staging DB with `buffer_pool_size=64 MiB` and
+  `max_num_threads=1`. End-to-end cold bulk-index peak RSS on `click` drops
+  from ~545–561 MB to ~133.5 MB; six repos measure 133–166 MB. Added
+  `tests/test_bulk_index_memory_config.py`.
+- **pytest-testmon harness fixes:** `scripts/benchmark_testmon.py` now imports
+  the snapshot (`src/` or root) via `PYTHONPATH`, actually passes the prepared
+  env, parses pytest verbose lines with `re.MULTILINE`, and uses
+  `--testmon-forceselect`/`--color=no` so repository `-m` selectors do not
+  silently deactivate selection. Measured on 10 recent `click` commits.
+- **Validation follow-ups documented:** codebase-memory-mcp 0.13.0 on
+  WSL2/Linux (click), SCIP type-aware call-edge pilot on zod, Zod RTS depth
+  curve (depth 2/3/4/5), bounded-memory profile, and a 10-task NVIDIA Step-5
+  lookup smoke; raw JSON under `docs/validation/`. README/VALIDATION/TOOLS now
+  state the SCIP call-graph precision caveat and replace the old pending
+  baselines.
 
 ## 0.2.0 — 2026-12-17
 

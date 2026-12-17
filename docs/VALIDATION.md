@@ -188,6 +188,10 @@ Initial cold-index snapshot (before later TS parser/resolver improvements):
 
 After the final TS resolver/parser changes, Zod builds **3,862 nodes / 7,388
 edges** with `imports_file=940` in ~0.97 s; TRPC `imports_file` is 2,867.
+The peak-RSS column above was measured before the bounded bulk-index change;
+with the 64 MiB LadybugDB buffer pool + single writer thread (§4), end-to-end
+bulk-index peak RSS across the six repos is **133–166 MB** (click 133.5 MB,
+zod 141.1 MB, gin 133.1 MB, trpc 166.3 MB, fastapi 156.5 MB, axum 141.3 MB).
 
 ### 3.1 Walk-forward localization (paired bootstrap 1,000 resamples, Top-8)
 
@@ -300,26 +304,44 @@ harness but was not completed in this session. GitNexus's likely strengths
 | Metric | Serena 2.1 (click, Python) | Colmena MCP (click) |
 |---|---:|---:|
 | Project create + symbol index | 4.28 s | cold index 1.53 s |
-| Peak RSS during project index | 427.6 MB | 567.8 MB (full multi-language index) |
-| Persisted cache / index size | 5.04 MB | 0.7–1.9 MB (in-memory default; optional DB) |
+| Peak RSS during project index | 427.6 MB | 133.5 MB end-to-end bulk LadybugDB index (bounded); 74.1 MB in-memory peak |
+| Persisted cache / index size | 5.04 MB | 8.2 MiB optional `.lbug` (in-memory default needs no DB) |
 | MCP startup to `tools/list` | 1.49 s | ~2 s Python process startup including ontology |
 | MCP tools/list schema | 3 tools (REPL interface), 952 `cl100k` tokens | 13 curated tools, 1,708 `cl100k` tokens (Python 3.12) |
 
 Serena's REPL interface is not directly comparable to Colmena's per-tool
 surface; the useful trade-off is semantic LSP precision (type-aware references)
 at the cost of an LSP process/model and language-server lifecycle. This is a
-single-repo pilot; multi-language Serena comparisons remain pending.
+single-repo pilot; a multi-language Serena comparison was not run.
 
-**codebase-memory-mcp (0.13.0 and 0.12.1, PyPI Windows wrapper):** attempted
-cold index on `click` and MCP handshake. Both versions failed before executing
-tool work with the native error `could not load saved runtime settings`
-(CLI exit 1; MCP server closed during initialize). No timing/RAM/quality claim
-is made for this competitor on Windows; a Linux/WSL or native-install run is
-required for a fair comparison.
+**codebase-memory-mcp 0.13.0 (`click`, WSL2 Ubuntu/Linux):** raw:
+[`validation/codebase_memory_mcp_wsl_2026-12-17.json`](validation/codebase_memory_mcp_wsl_2026-12-17.json).
+The PyPI Windows wrapper failed for 0.13.0 and 0.12.1 with
+`could not load saved runtime settings` (CLI exit 1; MCP closed during
+initialize). In WSL2 Ubuntu the Linux native runtime installed and ran
+normally, so the baseline was measured on Linux instead.
+
+| Metric (`click`) | codebase-memory-mcp 0.13.0 | Colmena MCP (`click`) |
+|---|---:|---:|
+| Cold index (full + persisted) | **2.11 s** | 1.53 s in-memory cold index; full ontology build + bulk DB write ~2.75 s |
+| Peak RSS during cold index | **27.5 MB** | 74.1 MB in-memory ontology peak; 133.5 MB end-to-end bulk LadybugDB write (bounded, §4) |
+| Persisted per-repo index | 2.57 MiB `.codebase-memory/graph.db.zst` | 8.2 MiB optional `.lbug` (in-memory default needs no DB) |
+| Graph extracted | 3,214 nodes / 14,016 edges (165 files) | 2,152 nodes / 6,166 edges (91 source files) |
+| MCP startup to `tools/list` | 0.69 s | ~2 s Python process startup including ontology |
+| MCP `tools/list` schema | 17 tools, **6,364** `cl100k` tokens (23.4 KB) | 13 curated tools, **1,692** `cl100k` tokens (7.6 KB) |
+| Tool latency (search / trace) | 14 ms / 12 ms | `impact_analysis` ~4–26 ms, `select_tests` ~5–16 ms (per repo) |
+
+The 352 MB cache under `~/.cache/codebase-memory-mcp` is the one-time shared
+native runtime, not a per-repo index. codebase-memory-mcp is a strong indexer:
+fast, very low RSS, richer schema (23 edge types including CALLS/USAGE/TESTS)
+and a much larger 17-tool surface. Colmena remains narrower (13 curated tools)
+and focuses on deterministic context packing, test selection, PR risk and
+claim audit; this pilot measures index/runtime economics only (no quality
+head-to-head was run for codebase-memory-mcp).
 
 ### 3.5 LLM end-to-end smoke (NVIDIA Step-5 preview)
 
-Harness: `scripts/benchmark_llm_e2e.py`; tasks:
+**Original 3-task smoke:** harness `scripts/benchmark_llm_e2e.py`; tasks:
 [`validation/llm_smoke_tasks_2026-12-17.json`](validation/llm_smoke_tasks_2026-12-17.json);
 raw: [`validation/llm_e2e_smoke_2026-12-17.json`](validation/llm_e2e_smoke_2026-12-17.json).
 
@@ -332,11 +354,105 @@ the 13 curated Colmena tools.
 | Native tools only | 3/3 | 1,565 | 1.33 | 2.0 | 35.3 s |
 | Native tools + Colmena MCP | 3/3 | 9,420 | 3.00 | 3.33 | 87.0 s |
 
+**10-task lookup follow-up:** tasks:
+[`validation/llm_lookup10_tasks_2026-12-17.json`](validation/llm_lookup10_tasks_2026-12-17.json);
+raw: [`validation/llm_e2e_lookup10_2026-12-17.json`](validation/llm_e2e_lookup10_2026-12-17.json).
+Same model, same `--max-steps 4 --max-tokens 1200`, 10 repo-relative
+file-location questions on `click` (8 source definitions + 2 direct test
+files).
+
+| Arm | Passed | Mean total tokens | Mean tool calls | Mean steps | Mean elapsed |
+|---|---:|---:|---:|---:|---:|
+| Native tools only | 10/10 | 2,140 | 1.90 | 2.70 | 64.4 s |
+| Native tools + Colmena MCP | 10/10 | 8,536 | 2.80 | 3.10 | 88.5 s |
+
+Both arms solved all 10 tasks. On these lookups the MCP arm used **~4× more
+tokens** (8,536 vs 2,140 mean; 9/10 MCP runs still called native `grep_files`
+and/or `read_file`, often after `search_code`) and was slower; the 13-tool
+schema and an extra turn did not pay for itself.
+
 This is a smoke, not a SWE-bench/RepoBench evaluation: on trivial file lookup
 the 13-tool schema and extra turns increased token use; the model still
 preferred native grep/read. It is an honest baseline for a future multi-file
 bug-fix benchmark on Multi-SWE-bench/RepoBench-R/Terminal-Bench; no agent-first
-cost-saving claim is made from these 3 tasks.
+cost-saving claim is made from these lookup tasks.
+
+### 3.6 pytest-testmon baseline on `click` (10 commits)
+
+Harness: `scripts/benchmark_testmon.py` (snapshot `src/` on `PYTHONPATH`,
+passes the isolated env, parses verbose pytest lines with `re.MULTILINE`, and
+uses `--testmon-forceselect` so repository `-m` selectors do not deactivate
+selection); raw:
+[`validation/testmon_click_2026-12-17.json`](validation/testmon_click_2026-12-17.json).
+Isolated Python 3.12 venv with `pytest 9.2.0` and `pytest-testmon 2.4.2`;
+10 recent multi-file `click` commits, baseline `--testmon` run on the parent
+snapshot, then changed files copied and selection measured.
+
+| Metric | pytest-testmon (click, 10 commits) |
+|---|---:|
+| Mean baseline runtime (full suite) | 14.73 s (2,566–2,618 passed) |
+| Mean selected runtime | 11.36 s |
+| Mean test reduction | **43.5%** (range 39.5–52.5%) |
+| Changed-test-file recall | **100%** on the 9 commits that changed tests (1 commit changed no tests) |
+
+These are ordinary recent commits (often touching `core.py`/`utils.py`), not
+RTS confirmed-bug fault injection, so testmon's history-based selection cuts
+modestly. The `httpx` clone was not benchmarked because its upstream baseline
+suite still had failing tests under the pinned dependency set used here.
+
+### 3.7 SCIP type-aware call-edge ground truth (`zod` pilot)
+
+`scip-typescript 0.6.2` indexed `zod` commit `e330964` (474 documents,
+39,410 definition occurrences, 199,152 reference occurrences); raw:
+[`validation/scip_call_precision_zod_2026-12-17.json`](validation/scip_call_precision_zod_2026-12-17.json).
+Colmena function nodes were mapped to SCIP symbols by
+`(file, line_start, name)`; local/anonymous definitions without a SCIP symbol
+were excluded. A call edge was considered corroborated when the callee's SCIP
+symbol has a reference inside the caller's line range in the caller's file.
+
+| Metric (`zod`) | Result |
+|---|---:|
+| Colmena function nodes / mapped to SCIP symbol | 1,696 / 1,318 (378 unmatched) |
+| Function→function `calls` edges | 2,480 |
+| Edges evaluated (callee mapped to SCIP symbol) | 2,128 |
+| Corroborated by SCIP reference | **1,439 / 2,128 = 67.6%** (call-syntax: 1,439 = 67.6%) |
+| Same-file edges corroborated | **655 / 682 = 96.0%** |
+| Cross-file edges corroborated | **784 / 1,446 = 54.2%** |
+| SCIP call-syntax references in `packages/zod/src` matched by Colmena edge | **1,911 / 2,214 = 86.3%** |
+
+Concrete unsupported examples include `error()` in `v4/locales/pl.ts` linked
+to the `v3` helper `joinValues`, `makeSchema` linked to `union`, an `error`
+linked to `ZodError.toString` with zero SCIP references, and `bad3` linked to
+`parse`: cross-file name collisions still inflate the call graph with false
+callers. These numbers were re-measured after the Round-2/3 receiver-aware
+resolution and template-literal masking fixes (a leaked unbalanced `{` from
+`${...}` in masked TS source had temporarily produced 4,112 call edges and
+57.6% corroboration; the brace fix is regression-tested). This is
+a single-repo TypeScript pilot with a call-syntax heuristic, so it is not a
+general precision claim for Python/Go/Rust, but it is a clear warning:
+`impact_analysis` callers are *candidates*, not a type-resolved call graph,
+and `verify_claim` checks internal consistency against that indexed graph
+(not independent semantic truth). Import-scoped/type-aware call resolution is
+the main follow-up.
+
+### 3.8 RTS depth curve (same confirmed commits)
+
+Recomputed selection on the same 12 confirmed fix commits per repo at
+`max_depth` 2/3/4/5 without rerunning bug confirmation; raw:
+[`validation/rts_depth_curve_2026-12-17.json`](validation/rts_depth_curve_2026-12-17.json).
+
+| `max_depth` | zod hit rate | zod mean recall | zod mean selected | zod reduction | gin hit rate | gin reduction |
+|---:|---:|---:|---:|---:|---:|---:|
+| 2 (default) | 5/12 (41.7%) | .361 | 21.58 | 89.5% | 12/12 | 56.7% |
+| 3 | 6/12 (50.0%) | .444 | 45.08 | 78.1% | 12/12 | 56.7% |
+| 4 | **12/12** | 1.000 | 132.83 | 35.3% | 12/12 | 56.7% |
+| 5 | **12/12** | 1.000 | 133.25 | 35.1% | 12/12 | 56.7% |
+
+The mystery gap is confirmed: zod misses sit four hops away through
+re-export barrels (`test -> v4/index -> classic/external -> core/index ->
+core/schemas`), so depth 3 barely helps; depth 4 recovers all 12 but selects
+~6× more tests and loses most of the suite reduction, which is why depth 2
+remains the default. Gin is insensitive to depth.
 
 ## 4. Latency, storage and Windows concurrency
 
@@ -359,6 +475,16 @@ cost-saving claim is made from these 3 tasks.
 - Graph index cache uses `OntologyGraph.version` (bumped on in-place node/edge
   edits) rather than `(node_count, edge_count)`, covered by
   `tests/test_impact_cache_invalidation.py`.
+- **Bounded bulk-index memory:** `_bulk_index_db` now opens LadybugDB with
+  `buffer_pool_size=64 MiB` and `max_num_threads=1` (default is a buffer pool
+  sized to ~80% of system RAM; 64 MiB with default threads crashed in
+  `buffer_manager`). On `click`, end-to-end cold bulk index peak RSS dropped
+  from **545–561 MB to 133.5 MB**; in the stage-only tuning harness the
+  64 MiB/1-thread config also ran in 1.10 s vs 1.95 s default (the full
+  `initialize_and_index.main` path, which includes the invariant gate, takes
+  ~2.75 s including ontology build). Six-repo end-to-end peaks are
+  133–166 MB. Raw:
+  [`validation/memory_profile_bulk_bounded_2026-12-17.json`](validation/memory_profile_bulk_bounded_2026-12-17.json).
 
 ## 5. Built-in benchmark commands (in repo)
 
@@ -439,27 +565,43 @@ Machine-readable record: [`validation/dogfood_2026-12-17.json`](validation/dogfo
   (`benchmark_e2e.py --top-k 8 --scan-commits`), Aider RepoMap, GitNexus, and
   pytest-testmon baselines.
 
-## 7. Limitations and pending validation
+## 7. Limitations and follow-up validation
 
 - Samples: RTS uses 12 confirmed bugs per repo; PageRank walk-forward uses
   N>=35 evaluated commits on all six repos (§3.1). RepoMap (5 commits/repo),
-  GitNexus impact (1–2 commits/repo), and Serena (single repo `click`) are
-  small pilots, not statistically powered; GitNexus cold-index timings were
-  measured under concurrent local load. `benchmark_testmon.py` is committed but
-  its click/httpx baseline run was not executed; codebase-memory-mcp is
-  blocked on Windows (`could not load saved runtime settings`).
+  GitNexus impact (1–2 commits/repo), Serena (single repo `click`), SCIP
+  (single TS repo `zod`), codebase-memory-mcp (single repo `click`, Linux/WSL)
+  and testmon (10 recent `click` commits) are small pilots, not statistically
+  powered; GitNexus cold-index timings were measured under concurrent local
+  load. `benchmark_testmon.py` was run on `click`; the `httpx` clone's upstream
+  baseline suite still has failing tests under the pinned dependency set used
+  here, so httpx was not measured.
 - Serena's 3-tool REPL MCP surface is not directly comparable to per-tool MCP
   schemas; LSP precision vs Colmena requires a multi-language evaluation.
+  codebase-memory-mcp was measured on Linux/WSL only because its Windows
+  wrapper failed before tool work; its quality vs Colmena was not compared.
+- **SCIP call-edge ground truth (`zod` pilot):** 67.6% of mapped Colmena
+  function→function call edges are corroborated by a SCIP type-aware reference
+  inside the caller range (same-file 96.0%, cross-file 54.2%); 86.3% of SCIP
+  call-syntax references inside Colmena function ranges match a Colmena edge.
+  Name collisions (`.map`, `.trim`, `.toString`, `.parse`, `.joinValues`, …)
+  produce false-positive callers. Treat `impact_analysis` callers as
+  candidates, not a type-resolved call graph; `verify_claim` checks consistency
+  against the indexed graph, not independent semantic truth. Improving
+  import-scoped/type-aware call resolution is the main follow-up.
 - Rust co-change is sparse; `axum` LOO co-change recall remains 0%.
-- Re-export barrels in TS deeper than `max_depth=2` rely on dynamic coverage
-  contexts for precision; `max_depth=4` is deliberately not default.
+- Re-export barrels in TS deeper than `max_depth=2` remain uncovered by
+  default: `max_depth=3` reaches only 6/12 zod confirmed bugs (78.1% reduction),
+  while `max_depth=4` reaches 12/12 at 35.3% reduction; depth 2 stays default
+  (89.5% reduction) and dynamic coverage contexts currently target Python
+  pytest, not TypeScript.
 - `pack_context` precision is improved but file-level precision stays low;
   `pack_context` is for discovery, not a change oracle.
 - Audit is conservative and can miss reflection/dynamic-dispatch dead code.
-- All absolute timing/RSS numbers are from the stated Windows host; re-run on
-  your hardware/CI for comparable numbers. Peak RSS in cold-index tables is the
+- All absolute timing/RSS numbers are from the stated host; re-run on your
+  hardware/CI for comparable numbers. Peak RSS in cold-index tables is the
   transient working-set spike during optional LadybugDB bulk insert; on `click`
   the in-memory ontology build peaks at ~74 MB, post-index resident memory is
-  ~83 MB, and the transient storage-index spike is ~545 MB
-  (`validation/memory_profile_click_2026-12-17.json`). Reducing that transient
-  peak is an open optimization.
+  ~83 MB, and the bounded end-to-end bulk-index peak is now ~133.5 MB
+  (`validation/memory_profile_bulk_bounded_2026-12-17.json`; historical raw
+  `validation/memory_profile_click_2026-12-17.json`).

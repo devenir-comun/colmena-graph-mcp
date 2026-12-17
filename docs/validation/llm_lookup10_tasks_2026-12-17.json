@@ -1,0 +1,62 @@
+[
+  {
+    "id": "context-file",
+    "repo": "click",
+    "question": "Which repo-relative file defines the class `Context`? Reply with only the file path.",
+    "expected": ["src/click/core.py"]
+  },
+  {
+    "id": "echo-file",
+    "repo": "click",
+    "question": "Which repo-relative file defines the function `echo`? Reply with only the file path.",
+    "expected": ["src/click/utils.py"]
+  },
+  {
+    "id": "short-help-file",
+    "repo": "click",
+    "question": "Which repo-relative file defines `_make_default_short_help`? Reply with only the file path.",
+    "expected": ["src/click/utils.py"]
+  },
+  {
+    "id": "clirunner-file",
+    "repo": "click",
+    "question": "Which repo-relative file defines the class `CliRunner`? Reply with only the file path.",
+    "expected": ["src/click/testing.py"]
+  },
+  {
+    "id": "abort-file",
+    "repo": "click",
+    "question": "Which repo-relative file defines the exception class `Abort`? Reply with only the file path.",
+    "expected": ["src/click/exceptions.py"]
+  },
+  {
+    "id": "completion-item-file",
+    "repo": "click",
+    "question": "Which repo-relative file defines the class `CompletionItem`? Reply with only the file path.",
+    "expected": ["src/click/shell_completion.py"]
+  },
+  {
+    "id": "parameter-source-file",
+    "repo": "click",
+    "question": "Which repo-relative file defines the `ParameterSource` enum? Reply with only the file path.",
+    "expected": ["src/click/core.py"]
+  },
+  {
+    "id": "command-decorator-file",
+    "repo": "click",
+    "question": "Which repo-relative file defines the `command` decorator? Reply with only the file path.",
+    "expected": ["src/click/decorators.py"]
+  },
+  {
+    "id": "clirunner-test-file",
+    "repo": "click",
+    "question": "Which repo-relative test file directly tests the `CliRunner` class? Reply with only the file path.",
+    "expected": ["tests/test_testing.py"]
+  },
+  {
+    "id": "formatting-test-file",
+    "repo": "click",
+    "question": "Which repo-relative test file directly imports and tests `src/click/formatting.py`? Reply with only the file path.",
+    "expected": ["tests/test_formatting.py"]
+  }
+]

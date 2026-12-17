@@ -1,0 +1,70 @@
+{
+  "tool": "codebase-memory-mcp",
+  "version": "0.13.0",
+  "platform": "WSL2 Ubuntu (Linux x86_64); Python 3.14.4 launcher; native runtime downloaded by package",
+  "repo": {
+    "name": "click",
+    "commit": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+    "files_on_disk": 252,
+    "files_indexed": 165,
+    "files_not_indexed": 5
+  },
+  "cold_index_full_persisted": {
+    "elapsed_s": 2.11,
+    "peak_rss_mb": 27.5,
+    "nodes": 3214,
+    "edges": 14016,
+    "parse_partial": 0,
+    "parse_unusable": 0,
+    "unresolved_calls": 14,
+    "persisted_index": ".codebase-memory/graph.db.zst",
+    "persisted_index_bytes": 2694694,
+    "persisted_index_mib": 2.57,
+    "shared_runtime_cache_mb": 352,
+    "note": "352 MB is the one-time shared native runtime/cache dir, not per-repo index."
+  },
+  "mcp_stdio": {
+    "startup_to_initialize_s": 0.671,
+    "startup_to_tools_list_s": 0.685,
+    "rss_after_tools_list_mb": 15.1,
+    "tool_count": 17,
+    "tools_list_bytes": 23391,
+    "tools_list_cl100k_tokens": 6364,
+    "tools_list_o200k_tokens": 6382,
+    "search_graph_latency_s": 0.014,
+    "trace_path_latency_s": 0.012,
+    "tool_names": [
+      "index_repository",
+      "search_graph",
+      "query_graph",
+      "trace_path",
+      "get_code_snippet",
+      "get_file_outline",
+      "get_graph_schema",
+      "compare_graphs",
+      "get_architecture",
+      "search_code",
+      "list_projects",
+      "delete_project",
+      "index_status",
+      "check_index_coverage",
+      "detect_changes",
+      "manage_adr",
+      "ingest_traces"
+    ]
+  },
+  "windows_attempts": {
+    "versions": [
+      "0.13.0",
+      "0.12.1"
+    ],
+    "result": "blocked",
+    "error": "could not load saved runtime settings",
+    "claim": "none on Windows"
+  },
+  "notes": [
+    "CLI index command included launcher startup; measured with /usr/bin/time -v.",
+    "MCP startup and tool latency measured with a raw JSON-RPC stdio probe on the same WSL2 host.",
+    "This is a single-repo pilot; schema size and tool surface are not directly interchangeable with Colmena's 13 curated tools."
+  ]
+}

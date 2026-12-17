@@ -1,0 +1,160 @@
+{
+  "generated_at": "2026-12-17T17:09:15-0300",
+  "python": "isolated Python 3.12 venv (pytest 9.2.0, pytest-testmon 2.4.2)",
+  "repos": {
+    "click": {
+      "commits_requested": 10,
+      "commits_measured": 10,
+      "mean_reduction_pct": 43.46,
+      "mean_baseline_s": 14.73,
+      "mean_selected_s": 11.36,
+      "records": [
+        {
+          "commit": "7e2545f4d9",
+          "changed_files": 2,
+          "baseline_passed": 2566,
+          "selected_tests": 1219,
+          "reduction_pct": 52.5,
+          "changed_test_files": [
+            "tests/test_options.py"
+          ],
+          "changed_test_file_recall": 1.0,
+          "baseline_s": 14.68,
+          "selected_s": 10.07,
+          "returncode": 0
+        },
+        {
+          "commit": "23c6b93077",
+          "changed_files": 4,
+          "baseline_passed": 2575,
+          "selected_tests": 1365,
+          "reduction_pct": 47.0,
+          "changed_test_files": [
+            "tests/test_deprecations.py"
+          ],
+          "changed_test_file_recall": 1.0,
+          "baseline_s": 14.33,
+          "selected_s": 13.53,
+          "returncode": 0
+        },
+        {
+          "commit": "d77c32b287",
+          "changed_files": 4,
+          "baseline_passed": 2577,
+          "selected_tests": 1487,
+          "reduction_pct": 42.3,
+          "changed_test_files": [
+            "tests/test_options.py"
+          ],
+          "changed_test_file_recall": 1.0,
+          "baseline_s": 15.27,
+          "selected_s": 11.94,
+          "returncode": 0
+        },
+        {
+          "commit": "9016a2b676",
+          "changed_files": 5,
+          "baseline_passed": 2577,
+          "selected_tests": 1487,
+          "reduction_pct": 42.3,
+          "changed_test_files": [
+            "tests/test_options.py"
+          ],
+          "changed_test_file_recall": 1.0,
+          "baseline_s": 15.92,
+          "selected_s": 11.82,
+          "returncode": 0
+        },
+        {
+          "commit": "5fa30a1722",
+          "changed_files": 2,
+          "baseline_passed": 2577,
+          "selected_tests": 1464,
+          "reduction_pct": 43.2,
+          "changed_test_files": [],
+          "changed_test_file_recall": null,
+          "baseline_s": 14.86,
+          "selected_s": 10.7,
+          "returncode": 0
+        },
+        {
+          "commit": "0fde8db332",
+          "changed_files": 2,
+          "baseline_passed": 2577,
+          "selected_tests": 1465,
+          "reduction_pct": 43.2,
+          "changed_test_files": [
+            "tests/test_commands.py"
+          ],
+          "changed_test_file_recall": 1.0,
+          "baseline_s": 14.85,
+          "selected_s": 10.44,
+          "returncode": 0
+        },
+        {
+          "commit": "4e32cda76e",
+          "changed_files": 2,
+          "baseline_passed": 2578,
+          "selected_tests": 1466,
+          "reduction_pct": 43.1,
+          "changed_test_files": [
+            "tests/test_imports.py"
+          ],
+          "changed_test_file_recall": 1.0,
+          "baseline_s": 13.8,
+          "selected_s": 11.13,
+          "returncode": 0
+        },
+        {
+          "commit": "7a81527cb4",
+          "changed_files": 10,
+          "baseline_passed": 2578,
+          "selected_tests": 1518,
+          "reduction_pct": 41.1,
+          "changed_test_files": [
+            "tests/test_arguments.py",
+            "tests/test_custom_classes.py",
+            "tests/test_deprecations.py",
+            "tests/test_normalization.py",
+            "tests/test_options.py",
+            "tests/test_shell_completion.py"
+          ],
+          "changed_test_file_recall": 1.0,
+          "baseline_s": 14.63,
+          "selected_s": 11.04,
+          "returncode": 0
+        },
+        {
+          "commit": "4b302e62fd",
+          "changed_files": 4,
+          "baseline_passed": 2618,
+          "selected_tests": 1560,
+          "reduction_pct": 40.4,
+          "changed_test_files": [
+            "tests/test_deprecations.py"
+          ],
+          "changed_test_file_recall": 1.0,
+          "baseline_s": 14.48,
+          "selected_s": 11.62,
+          "returncode": 0
+        },
+        {
+          "commit": "b55b5e23b1",
+          "changed_files": 6,
+          "baseline_passed": 2610,
+          "selected_tests": 1580,
+          "reduction_pct": 39.5,
+          "changed_test_files": [
+            "tests/test_deprecations.py",
+            "tests/test_testing.py"
+          ],
+          "changed_test_file_recall": 1.0,
+          "baseline_s": 14.5,
+          "selected_s": 11.26,
+          "returncode": 0
+        }
+      ]
+    }
+  },
+  "note": "10 recent multi-file commits on click; testmon baseline run on the parent snapshot, then changed files copied and testmon selection measured with --testmon-forceselect (required because click's pytest addopts use -m). changed_test_file_recall checks whether changed test files were selected."
+}

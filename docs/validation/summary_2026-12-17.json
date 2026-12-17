@@ -1140,5 +1140,146 @@
       "mean_elapsed_s": 87.01
     },
     "note": "Small smoke benchmark; not a statistically powered SWE-bench run."
+  },
+  "followup_validation": {
+    "note": "Post-v0.2.0 validation follow-up (repo main ahead of tag; see individual raw JSON files).",
+    "tests_local": {
+      "passed": 298,
+      "skipped": 3,
+      "ruff": "clean",
+      "mypy": "clean",
+      "import_linter": "clean"
+    },
+    "bounded_bulk_index": {
+      "before_click_peak_rss_mb": {
+        "historical_memory_profile": 545.1,
+        "stage_profile_default": 561.4
+      },
+      "after_by_repo": {
+        "click": 133.5,
+        "zod": 141.1,
+        "gin": 133.1,
+        "trpc": 166.3,
+        "fastapi": 156.5,
+        "axum": 141.3
+      },
+      "fix": "64 MiB LadybugDB buffer_pool_size + max_num_threads=1 in scripts/initialize_and_index.py::_bulk_index_db"
+    },
+    "testmon_click": {
+      "commits_measured": 10,
+      "mean_reduction_pct": 43.46,
+      "mean_baseline_s": 14.73,
+      "mean_selected_s": 11.36,
+      "changed_test_file_recall": 1.0,
+      "httpx": "not run: upstream baseline failed 3 tests under pinned deps on Windows"
+    },
+    "codebase_memory_mcp_wsl": {
+      "version": "0.13.0",
+      "index_elapsed_s": 2.11,
+      "index_peak_rss_mb": 27.5,
+      "persisted_index_bytes": 2694694,
+      "nodes": 3214,
+      "edges": 14016,
+      "mcp_tools": 17,
+      "mcp_tools_cl100k": 6364,
+      "windows_result": "blocked (could not load saved runtime settings)"
+    },
+    "scip_call_precision_zod": {
+      "functions_mapped": 1318,
+      "functions_unmatched": 378,
+      "edges_evaluated": 2128,
+      "supported_any_ref": 1439,
+      "supported_rate": 0.6762,
+      "same_file_rate": 0.9604,
+      "cross_file_rate": 0.5422,
+      "scip_call_refs": 2214,
+      "matched_edges": 1911,
+      "recall": 0.8631
+    },
+    "rts_depth_curve": {
+      "zod": {
+        "2": {
+          "commits": 12,
+          "hit_rate": 0.4167,
+          "mean_recall": 0.3611,
+          "mean_selected": 21.58,
+          "mean_reduction_pct": 89.49
+        },
+        "3": {
+          "commits": 12,
+          "hit_rate": 0.5,
+          "mean_recall": 0.4444,
+          "mean_selected": 45.08,
+          "mean_reduction_pct": 78.05
+        },
+        "4": {
+          "commits": 12,
+          "hit_rate": 1.0,
+          "mean_recall": 1.0,
+          "mean_selected": 132.83,
+          "mean_reduction_pct": 35.32
+        },
+        "5": {
+          "commits": 12,
+          "hit_rate": 1.0,
+          "mean_recall": 1.0,
+          "mean_selected": 133.25,
+          "mean_reduction_pct": 35.11
+        }
+      },
+      "gin": {
+        "2": {
+          "commits": 12,
+          "hit_rate": 1.0,
+          "mean_recall": 1.0,
+          "mean_selected": 17.33,
+          "mean_reduction_pct": 56.67
+        },
+        "3": {
+          "commits": 12,
+          "hit_rate": 1.0,
+          "mean_recall": 1.0,
+          "mean_selected": 17.33,
+          "mean_reduction_pct": 56.67
+        },
+        "4": {
+          "commits": 12,
+          "hit_rate": 1.0,
+          "mean_recall": 1.0,
+          "mean_selected": 17.33,
+          "mean_reduction_pct": 56.67
+        },
+        "5": {
+          "commits": 12,
+          "hit_rate": 1.0,
+          "mean_recall": 1.0,
+          "mean_selected": 17.33,
+          "mean_reduction_pct": 56.67
+        }
+      }
+    },
+    "llm_e2e_lookup10": {
+      "model": "stepfun-ai/step-5-preview",
+      "repo": "click",
+      "task_count": 10,
+      "baseline": {
+        "passed": 10,
+        "total": 10,
+        "pass_rate": 1.0,
+        "mean_total_tokens": 2139.8,
+        "mean_tool_calls": 1.9,
+        "mean_steps": 2.7,
+        "mean_elapsed_s": 64.44
+      },
+      "mcp": {
+        "passed": 10,
+        "total": 10,
+        "pass_rate": 1.0,
+        "mean_total_tokens": 8535.8,
+        "mean_tool_calls": 2.8,
+        "mean_steps": 3.1,
+        "mean_elapsed_s": 88.47
+      }
+    }
   }
 }
