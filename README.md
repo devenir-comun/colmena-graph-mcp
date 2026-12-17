@@ -39,7 +39,7 @@ colmena mcp install --path /path/to/repo --client opencode --write
   `[storage]` for the 5 LadybugDB-backed tools).
 - From a source checkout: `python -m pip install -e ".[dev]"` (or `"./all"`).
 
-Requirements: Python `>=3.12` (CI covers Linux and Windows on 3.12, 3.13, 3.14).
+Requirements: Python `>=3.12` (full test suite on Linux/Windows 3.12; clean-install smoke matrix on Linux/Windows 3.12, 3.13 and 3.14).
 
 ### Typical agent workflow
 
@@ -89,13 +89,13 @@ python scripts/bench_quick.py --repo click=/path/to/full-clone-of-click
 
 | Check | Result |
 |---|---|
-| Correctness | **298 passed, 3 skipped** Windows; **301 passed** Linux CI (skips are symlink tests on Windows); ruff/mypy/import-linter clean |
+| Correctness | **307 passed, 3 skipped** Windows; **310 passed** Linux CI (skips are symlink tests on Windows); ruff/mypy/import-linter clean |
 | MCP context cost | `tools/list` schemas: **1,708 tokens curated** (13 tools, 7.7 KB) vs **2,204 tokens full** (18 tools, 10.0 KB) with `cl100k_base` (Python 3.12; 1,692/2,188 on 3.13 ? serialization varies slightly by interpreter/SDK) |
 | Memory (optional LadybugDB bulk index) | click peak RSS **133.5 MB** (was 545?561 MB); 133?166 MB end-to-end across six repos with a 64 MiB pool + 1 writer thread |
 | Serena 2.1 (LSP MCP) pilot | click project index 4.3 s, 427.6 MB peak RSS, 5.0 MB cache; MCP startup 1.5 s, 3 tools / 952 `cl100k` tokens (REPL interface) |
 | codebase-memory-mcp 0.13.0 (WSL2/Linux) | click cold index 2.11 s, 27.5 MB peak RSS, 2.57 MiB index; 17-tool schema 6,364 `cl100k` tokens; Windows wrapper still fails (`could not load saved runtime settings`) |
 | pytest-testmon (`click`, 10 commits) | 43.5% mean suite reduction, 100% changed-test-file recall on the 9 commits that changed tests; no `httpx` run (upstream baseline failures) |
-| SCIP call-edge ground truth (`zod` pilot) | **67.6%** of mapped call edges corroborated by SCIP type-aware references (96.0% same-file, 54.2% cross-file); 86.3% SCIP call-reference recall — call graph is heuristic |
+| SCIP call-edge ground truth (`zod` pilot) | **67.0%** of mapped call edges corroborated by SCIP type-aware references (96.1% same-file, 54.2% cross-file); 82.7% SCIP call-reference recall — call graph is heuristic |
 | LLM E2E lookup smoke (NVIDIA Step-5 preview) | 10 file-lookup tasks on `click`: baseline 10/10, 2,140 mean tokens, 64 s; MCP arm 10/10, 8,536 mean tokens (~4?), 88 s ? schema/extra turn overhead dominated on trivial lookup |
 | Impact ranking vs PageRank | Six repos, **N ≥ 35** evaluated commits each: Colmena wins or ties MRR in **6/6** (significant gains in zod, gin, fastapi) |
 | `pack_context` vs Aider `RepoMap` | Pilot (5 commits × 4 repos, 2k/4k): Colmena recall higher in **7/8** cells, touched-token precision higher in **8/8** |
@@ -108,7 +108,7 @@ python scripts/bench_quick.py --repo click=/path/to/full-clone-of-click
 
 - **PageRank nuance:** on `trpc`, PageRank has significantly higher Recall@8 than Colmena; MRR is not worse. No PageRank hybrid was merged.
 - **Zod RTS at default depth:** only 5/12 confirmed bugs hit at `max_depth=2`; depth 3 only reaches 6/12, while `max_depth=4` reaches 12/12 but with much lower suite reduction (35.3% vs 89.5%).
-- **Call graph is heuristic:** the SCIP `zod` pilot found 67.6% of mapped call edges corroborated (96.0% same-file, 54.2% cross-file); name collisions create false callers. `impact_analysis` callers are candidates, and `verify_claim` checks consistency against the indexed graph — not independent semantic truth.
+- **Call graph is heuristic:** the SCIP `zod` pilot found 67.0% of mapped call edges corroborated (96.1% same-file, 54.2% cross-file); name collisions create false callers. `impact_analysis` callers are candidates, and `verify_claim` checks consistency against the indexed graph — not independent semantic truth.
 - **Mutation testing:** historical frozen-population score **0.5333** vs pre-registered gate **0.70** → verdict `FAIL`; hunk-level recall remains unpromoted.
 - **`pack_context`:** improves touched-token precision but file-level precision is low; it is a discovery/context tool, not a change oracle.
 - **Pilots are pilots:** RepoMap (5 commits/repo), GitNexus impact (1–2 commits/repo), Serena (single repo `click`), SCIP (single TS repo `zod`), codebase-memory-mcp (single repo `click`, Linux/WSL), and pytest-testmon (10 recent `click` commits) are small, non-statistically-powered samples; GitNexus FTS was unavailable on Windows and 1.6.3 crashed natively.
@@ -124,7 +124,7 @@ python scripts/bench_quick.py --repo click=/path/to/full-clone-of-click
 | `analytics` | `duckdb` optional ontology export via `scripts/build_code_ontology.py` (no SQL MCP tool) |
 | `polyglot` | optional tree-sitter grammars |
 | `memory` | optional verifiable rule store (`colmena memory`) |
-| `bench` | `psutil` process sampling for benchmark harnesses |
+| `bench` | `psutil` process sampling + `tiktoken` token counting for benchmark harnesses |
 | `dev` | pytest, ruff, mypy, import-linter, storage, analytics |
 
 ```bash

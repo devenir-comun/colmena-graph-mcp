@@ -78,8 +78,8 @@ indexed database; in a base install they return a clean error):
   `core/cypher_guard.py`. The optional DuckDB analytics script keeps
   `core/sql_guard.py` available; no SQL MCP tool is exposed.
 - Static call resolution is approximate in cross-file TypeScript cases: the
-  SCIP `zod` pilot found 67.6% of mapped call edges corroborated by type-aware
-  references (96.0% same-file, 54.2% cross-file). Treat `impact_analysis`
+  SCIP `zod` pilot found 67.0% of mapped call edges corroborated by type-aware
+  references (96.1% same-file, 54.2% cross-file). Treat `impact_analysis`
   callers and `verify_claim` results as evidence tied to the indexed graph,
   not an independent type-resolved oracle.
 - Git diffs use `--no-ext-diff --no-textconv`; symlinked files/directories are

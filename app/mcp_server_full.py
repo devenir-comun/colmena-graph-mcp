@@ -462,6 +462,7 @@ def _coverage_status(cov_path: str) -> dict[str, Any]:
             # uncommitted changes at the same HEAD: fail closed.
             info.update(
                 state="partial",
+                partial=True,
                 reason="legacy coverage manifest without source_tree_sha256; "
                 "uncommitted changes cannot be verified",
             )
@@ -919,6 +920,53 @@ async def find_circular_dependencies(max_depth: int = 4) -> str:
 
 # GG GRAPH (5) GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
 
+def _mask_cypher_for_limit_scan(query: str) -> str:
+    """Mask string literals, identifiers and comments preserving length/positions."""
+    out = list(query)
+    i = 0
+    n = len(query)
+    while i < n:
+        ch = query[i]
+        if ch in {"'", '"', "`"}:
+            quote = ch
+            out[i] = " "
+            i += 1
+            while i < n:
+                if quote != "`" and query[i] == "\\" and i + 1 < n:
+                    out[i] = out[i + 1] = " "
+                    i += 2
+                    continue
+                if query[i] == quote:
+                    out[i] = " "
+                    i += 1
+                    if quote != "`" and i < n and query[i] == quote:
+                        out[i] = " "
+                        i += 1
+                        continue
+                    break
+                if query[i] != "\n":
+                    out[i] = " "
+                i += 1
+            continue
+        if query.startswith("//", i) or query.startswith("--", i):
+            while i < n and query[i] != "\n":
+                out[i] = " "
+                i += 1
+            continue
+        if query.startswith("/*", i):
+            while i < n:
+                if query.startswith("*/", i):
+                    out[i] = out[i + 1] = " "
+                    i += 2
+                    break
+                if query[i] != "\n":
+                    out[i] = " "
+                i += 1
+            continue
+        i += 1
+    return "".join(out)
+
+
 @_tool
 async def query_code_graph(cypher: str, limit: int = 50) -> str:
     """Execute Cypher against LadybugDB code graph (strictly read-only)."""
@@ -935,10 +983,29 @@ async def query_code_graph(cypher: str, limit: int = 50) -> str:
         safe_limit = 50
     try:
         # Bound materialization in the engine, not just the output slice:
-        # append LIMIT when the validated query has none.
-        exec_cypher = cypher.strip().rstrip(";").rstrip()
-        if not re.search(r"\bLIMIT\s+\d+", exec_cypher, re.IGNORECASE):
-            exec_cypher = f"{exec_cypher} LIMIT {safe_limit}"
+        # clamp every numeric LIMIT and inject one when the validated query
+        # has none, ignoring LIMIT tokens inside strings/comments/backticks.
+        raw = cypher.strip()
+        if raw.endswith(";"):
+            raw = raw[:-1].rstrip()
+        masked = _mask_cypher_for_limit_scan(raw)
+        limit_tokens = list(re.finditer(r"\bLIMIT\b", masked, re.IGNORECASE))
+        numeric_limits = list(re.finditer(r"\bLIMIT\s+(\d+)\b", masked, re.IGNORECASE))
+        if len(numeric_limits) < len(limit_tokens):
+            return json.dumps({"error": "LIMIT must be an integer literal"})
+        if numeric_limits:
+            parts: list[str] = []
+            last = 0
+            for match in numeric_limits:
+                start, end = match.span(1)
+                parts.append(raw[last:start])
+                parts.append(str(min(int(match.group(1)), safe_limit)))
+                last = end
+            parts.append(raw[last:])
+            exec_cypher = "".join(parts)
+        else:
+            # Newline protects against a trailing // line comment swallowing LIMIT.
+            exec_cypher = f"{raw}\nLIMIT {safe_limit}"
         r = conn.execute(exec_cypher)
         rows = r.get_all() if hasattr(r, 'get_all') else []
         clean = [[str(c) if not isinstance(c, (int, float, bool)) else c for c in row] for row in rows[:safe_limit]]
@@ -1080,53 +1147,87 @@ async def get_system_health() -> str:
 
 
 _READ_MAX_BYTES = 10 * 1024 * 1024
-_READ_SECRET_SUFFIXES = (".pem", ".key", ".p12", ".pfx")
+_READ_SECRET_SUFFIXES = (
+    ".pem", ".key", ".p12", ".pfx", ".ppk", ".p8", ".jks",
+    ".keystore", ".tfstate", ".tfvars",
+)
 _READ_SECRET_BASENAMES = {
     ".npmrc",
     ".pypirc",
+    ".netrc",
+    ".git-credentials",
+    ".yarnrc.yml",
+    ".envrc",
     "credentials",
     "credentials.json",
+    "credentials.ini",
+    "auth.json",
     "secrets.json",
     "secrets.yaml",
     "secrets.yml",
     "service-account.json",
 }
+_READ_SECRET_DIRS = {".git", ".ssh", ".aws", ".kube", ".docker", ".gnupg"}
 _READ_ENV_TEMPLATE_BASENAMES = {".env.example", ".env.sample", ".env.template"}
+_SECRET_SUFFIX_RE = re.compile(
+    r"\.(?:pem|key|p12|pfx|ppk|p8|jks|keystore|tfstate|tfvars)(?:\.|$)"
+)
 
 
-def _read_denied(safe: str) -> bool:
+def _read_parts_denied(rel: str) -> bool:
+    parts = [p for p in rel.replace("\\", "/").split("/") if p not in ("", ".")]
+    lower = [p.lower() for p in parts]
+    if any(p in _READ_SECRET_DIRS for p in lower):
+        if not (lower and lower[-1] in _READ_ENV_TEMPLATE_BASENAMES):
+            return True
+    basename = lower[-1] if lower else ""
+    if not basename:
+        return False
+    if basename in _READ_ENV_TEMPLATE_BASENAMES:
+        return False
+    if basename.startswith(".env") or basename.endswith(".env") or ".env." in basename:
+        return True
+    if basename in _READ_SECRET_BASENAMES:
+        return True
+    if basename.startswith(("credentials", "service-account")):
+        return True
+    if _SECRET_SUFFIX_RE.search(basename):
+        return True
+    if basename.startswith(("id_rsa", "id_ed25519", "id_ecdsa", "id_dsa")) and not basename.endswith(".pub"):
+        return True
+    if "secret" in basename:
+        return True
+    if len(lower) >= 2 and lower[-2] == ".docker" and basename == "config.json":
+        return True
+    return False
+
+
+def _read_denied(safe: str, requested: str | None = None) -> bool:
     """Secret policy for read_file: traversal containment is not enough.
 
     ``COLMENA_ALLOW_SECRET_FILES=1`` opts out (explicit operator choice);
-    by default, credentials-shaped files inside the repo are denied.
+    by default, credentials-shaped files inside the repo are denied. Both the
+    resolved path and the lexically requested path are checked so a symlink
+    named ``.env`` cannot alias a benign file.
     """
     if os.environ.get("COLMENA_ALLOW_SECRET_FILES", "").strip().lower() in {
         "1", "true", "yes", "on",
     }:
         return False
     root = os.path.realpath(_PROJECT_ROOT)
-    try:
-        rel = os.path.relpath(safe, root)
-    except ValueError:
-        return True
-    parts = [p for p in rel.replace("\\", "/").split("/") if p not in ("", ".")]
-    if ".git" in parts:
-        return True
-    basename = parts[-1].lower() if parts else ""
-    if basename.startswith(".env"):
-        return basename not in _READ_ENV_TEMPLATE_BASENAMES
-    if basename in _READ_SECRET_BASENAMES:
-        return True
-    if basename.endswith(_READ_SECRET_SUFFIXES):
-        return True
-    if basename.startswith(("id_rsa", "id_ed25519", "id_ecdsa", "id_dsa")) and not basename.endswith(".pub"):
-        return True
-    if basename.endswith(".env") or "secret" in basename:
-        return True
-    if basename in {".netrc", ".git-credentials"} or basename.startswith("credentials"):
-        return True
-    if len(parts) >= 2 and parts[-2] == ".docker" and basename == "config.json":
-        return True
+    candidates = [safe]
+    if requested:
+        req_abs = requested if os.path.isabs(requested) else os.path.join(root, requested)
+        candidates.append(os.path.normpath(req_abs))
+    for candidate in candidates:
+        try:
+            rel = os.path.relpath(candidate, root)
+        except ValueError:
+            return True
+        if rel == ".." or rel.startswith(".." + os.sep) or os.path.isabs(rel):
+            return True
+        if _read_parts_denied(rel):
+            return True
     return False
 
 
@@ -1140,7 +1241,7 @@ async def read_file(path: str, offset: int = 0, limit: int = 100) -> str:
         return json.dumps({"error": "file not found"})
     if not os.path.isfile(safe):
         return json.dumps({"error": "not a file"})
-    if _read_denied(safe):
+    if _read_denied(safe, path):
         return json.dumps({"error": "path denied by read_file secret policy", "path": safe})
     try:
         size = os.path.getsize(safe)

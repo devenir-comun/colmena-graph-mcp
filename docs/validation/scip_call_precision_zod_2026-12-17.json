@@ -16,61 +16,97 @@
   "colmena_function_nodes": 1696,
   "functions_mapped_to_scip_symbol": 1318,
   "functions_unmatched": 378,
-  "colmena_function_calls_edges": 2480,
+  "colmena_function_calls_edges": 2428,
   "edge_support": {
-    "edges_total": 2128,
-    "unsupported": 689,
-    "supported_any_ref": 1439,
-    "supported_call_syntax": 1439,
-    "callee_no_scip_symbol": 352
+    "edges_total": 2082,
+    "supported_any_ref": 1395,
+    "supported_call_syntax": 1395,
+    "unsupported": 687,
+    "callee_no_scip_symbol": 346
   },
   "edge_support_by_scope": {
     "cross_file": {
       "edges_total": 1446,
-      "unsupported": 662,
       "supported_any_ref": 784,
       "supported_call_syntax": 784,
-      "callee_no_scip_symbol": 200
+      "unsupported": 662,
+      "callee_no_scip_symbol": 194
     },
     "same_file": {
-      "edges_total": 682,
-      "supported_any_ref": 655,
-      "supported_call_syntax": 655,
-      "unsupported": 27,
-      "callee_no_scip_symbol": 152
+      "edges_total": 636,
+      "supported_any_ref": 611,
+      "supported_call_syntax": 611,
+      "callee_no_scip_symbol": 152,
+      "unsupported": 25
     }
   },
   "unsupported_examples": [
     {
-      "caller": "error",
-      "caller_file": "packages/zod/src/v4/locales/uz.ts",
+      "caller": "build",
+      "caller_file": "packages/zod/src/v4/classic/tests/cyclic-data.test.ts",
       "caller_lines": [
-        5,
-        114
+        646,
+        654
       ],
-      "callee": "joinValues",
-      "callee_file": "packages/zod/src/v3/helpers/util.ts",
-      "callee_symbol": "scip-typescript npm zod 4.6.7 src/v3/helpers/`util.ts`/util/joinValues().",
-      "refs_in_repo_docs": 2
+      "callee": "array",
+      "callee_file": "packages/zod/src/v3/benchmarks/realworld.ts",
+      "callee_symbol": "scip-typescript npm zod 4.6.7 src/v3/benchmarks/`realworld.ts`/array().",
+      "refs_in_repo_docs": 1
     },
     {
-      "caller": "makeSchema",
-      "caller_file": "packages/bench/discriminated-union.ts",
+      "caller": "exactPartial",
+      "caller_file": "packages/zod/src/v4/mini/schemas.ts",
       "caller_lines": [
-        52,
-        96
+        1093,
+        1095
       ],
-      "callee": "union",
-      "callee_file": "packages/bench/memory/indent-leak.ts",
-      "callee_symbol": "scip-typescript npm @zod/benchmarks HEAD memory/`indent-leak.ts`/union.",
+      "callee": "partial",
+      "callee_file": "packages/zod/src/v4/mini/schemas.ts",
+      "callee_symbol": "scip-typescript npm zod 4.6.7 src/v4/mini/`schemas.ts`/partial().",
+      "refs_in_repo_docs": 3
+    },
+    {
+      "caller": "expectFirstStackFrameAtCallsite",
+      "caller_file": "packages/zod/src/v4/classic/tests/error.test.ts",
+      "caller_lines": [
+        30,
+        40
+      ],
+      "callee": "trim",
+      "callee_file": "packages/zod/src/v3/types.ts",
+      "callee_symbol": "scip-typescript npm zod 4.6.7 src/v3/`types.ts`/ZodString#trim().",
+      "refs_in_repo_docs": 1
+    },
+    {
+      "caller": "bad2",
+      "caller_file": "packages/zod/src/v4/classic/tests/pickomit.test.ts",
+      "caller_lines": [
+        73,
+        73
+      ],
+      "callee": "parse",
+      "callee_file": "packages/zod/src/v3/types.ts",
+      "callee_symbol": "scip-typescript npm zod 4.6.7 src/v3/`types.ts`/ZodType#parse().",
+      "refs_in_repo_docs": 57
+    },
+    {
+      "caller": "heapAfter",
+      "caller_file": "packages/bench/memory/leaks.ts",
+      "caller_lines": [
+        104,
+        108
+      ],
+      "callee": "run",
+      "callee_file": "packages/bench/index.ts",
+      "callee_symbol": "scip-typescript npm @zod/benchmarks HEAD `index.ts`/run().",
       "refs_in_repo_docs": 1
     },
     {
       "caller": "error",
-      "caller_file": "packages/zod/src/v4/locales/ka.ts",
+      "caller_file": "packages/zod/src/v4/locales/el.ts",
       "caller_lines": [
         5,
-        122
+        118
       ],
       "callee": "toString",
       "callee_file": "packages/zod/src/v3/ZodError.ts",
@@ -78,16 +114,28 @@
       "refs_in_repo_docs": 0
     },
     {
-      "caller": "bad3",
-      "caller_file": "packages/zod/src/v4/classic/tests/pickomit.test.ts",
+      "caller": "setCommonNumberChecks",
+      "caller_file": "packages/zod/src/v4/classic/tests/apply.test.ts",
       "caller_lines": [
-        74,
-        74
+        40,
+        42
       ],
-      "callee": "parse",
+      "callee": "min",
       "callee_file": "packages/zod/src/v3/types.ts",
-      "callee_symbol": "scip-typescript npm zod 4.6.7 src/v3/`types.ts`/ZodType#parse().",
-      "refs_in_repo_docs": 57
+      "callee_symbol": "scip-typescript npm zod 4.6.7 src/v3/`types.ts`/ZodString#min().",
+      "refs_in_repo_docs": 7
+    },
+    {
+      "caller": "error",
+      "caller_file": "packages/zod/src/v4/locales/ckb.ts",
+      "caller_lines": [
+        5,
+        134
+      ],
+      "callee": "endsWith",
+      "callee_file": "packages/zod/src/v3/types.ts",
+      "callee_symbol": "scip-typescript npm zod 4.6.7 src/v3/`types.ts`/ZodString#endsWith().",
+      "refs_in_repo_docs": 1
     },
     {
       "caller": "isNANOID",
@@ -108,29 +156,17 @@
         390,
         806
       ],
-      "callee": "lt",
+      "callee": "gt",
       "callee_file": "packages/zod/src/v3/types.ts",
-      "callee_symbol": "scip-typescript npm zod 4.6.7 src/v3/`types.ts`/ZodNumber#lt().",
+      "callee_symbol": "scip-typescript npm zod 4.6.7 src/v3/`types.ts`/ZodNumber#gt().",
       "refs_in_repo_docs": 1
     },
     {
-      "caller": "numberProcessor",
-      "caller_file": "packages/zod/src/v4/core/json-schema-processors.ts",
+      "caller": "refusedCases",
+      "caller_file": "packages/zod/src/v4/core/tests/compile.test.ts",
       "caller_lines": [
-        180,
-        231
-      ],
-      "callee": "map",
-      "callee_file": "packages/zod/src/v4/classic/schemas.ts",
-      "callee_symbol": "scip-typescript npm zod 4.6.7 src/v4/classic/`schemas.ts`/map().",
-      "refs_in_repo_docs": 26
-    },
-    {
-      "caller": "leaf",
-      "caller_file": "packages/zod/src/v4/core/tests/compile-generative.test.ts",
-      "caller_lines": [
-        42,
-        126
+        1729,
+        1748
       ],
       "callee": "min",
       "callee_file": "packages/zod/src/v3/types.ts",
@@ -138,58 +174,22 @@
       "refs_in_repo_docs": 7
     },
     {
-      "caller": "error",
-      "caller_file": "packages/zod/src/v4/locales/sk.ts",
+      "caller": "wrapped",
+      "caller_file": "packages/zod/src/v4/core/memoizer.ts",
       "caller_lines": [
-        5,
-        117
+        353,
+        463
       ],
-      "callee": "toString",
-      "callee_file": "packages/zod/src/v3/ZodError.ts",
-      "callee_symbol": "scip-typescript npm zod 4.6.7 src/v3/`ZodError.ts`/ZodError#toString().",
-      "refs_in_repo_docs": 0
-    },
-    {
-      "caller": "Platinum",
-      "caller_file": "packages/docs/components/platinum.tsx",
-      "caller_lines": [
-        1,
-        54
-      ],
-      "callee": "map",
-      "callee_file": "packages/zod/src/v4/classic/schemas.ts",
-      "callee_symbol": "scip-typescript npm zod 4.6.7 src/v4/classic/`schemas.ts`/map().",
-      "refs_in_repo_docs": 26
-    },
-    {
-      "caller": "mergeDefs",
-      "caller_file": "packages/zod/src/v4/core/util.ts",
-      "caller_lines": [
-        486,
-        502
-      ],
-      "callee": "create",
-      "callee_file": "packages/zod/src/v3/types.ts",
-      "callee_symbol": "scip-typescript npm zod 4.6.7 src/v3/`types.ts`/ZodRecord#create().",
-      "refs_in_repo_docs": 1
-    },
-    {
-      "caller": "helperFn",
-      "caller_file": "packages/zod/src/v4/core/compile.ts",
-      "caller_lines": [
-        2669,
-        2675
-      ],
-      "callee": "throwAsync",
-      "callee_file": "packages/zod/src/v4/core/compile.ts",
-      "callee_symbol": "scip-typescript npm zod 4.6.7 src/v4/core/`compile.ts`/throwAsync().",
+      "callee": "add",
+      "callee_file": "packages/bench/compile-matrix.ts",
+      "callee_symbol": "scip-typescript npm @zod/benchmarks HEAD `compile-matrix.ts`/add.",
       "refs_in_repo_docs": 1
     }
   ],
   "scip_call_recall_in_zod_src": {
     "scip_call_refs": 2214,
-    "matched_colmena_edge": 1911,
-    "missing_colmena_edge": 303
+    "matched_colmena_edge": 1832,
+    "missing_colmena_edge": 382
   },
   "recall_miss_examples": [
     {
@@ -277,6 +277,6 @@
       "callee_file": "packages/zod/src/v3/helpers/errorUtil.ts"
     }
   ],
-  "interpretation": "Single TS repo pilot (post-Round-3 receiver-aware/masking fixes). Colmena's named call edges still have false-positive risk from cross-file name collisions (map/trim/parse/has/toString/joinValues etc.); supported rate is 96.0% same-file but 54.2% cross-file (67.6% overall). Recall on SCIP call-syntax references is 86.3%. impact_analysis callers should be treated as candidate impact, not a type-resolved call graph.",
-  "measured_after": "round-2/3 receiver-aware call resolution + template-literal brace masking fix (HEAD 9bb9534 + fix)"
+  "interpretation": "Single TS repo pilot after hardening. Colmena's named call edges still have false-positive risk from cross-file name collisions (map/trim/parse/has/toString/joinValues etc.); supported rate is 96.1% same-file but 54.2% cross-file (67.0% overall). Recall on SCIP call-syntax references is 82.7%. impact_analysis callers should be treated as candidate impact, not a type-resolved call graph.",
+  "measured_after": "round-2/3/4 hardening: receiver-aware resolution, template/raw/verbatim masking, import-ghost filtering, C++ declaration guard"
 }

@@ -108,6 +108,8 @@ def _python_source_snapshot(root: Path) -> tuple[float | None, str]:
                 if not is_source_file(filename):
                     continue
                 path = os.path.join(dirpath, filename)
+                if _is_link_or_junction(path):
+                    continue
                 try:
                     st = os.stat(path)
                 except OSError:
@@ -758,12 +760,25 @@ def _mcp_launch() -> tuple[str, list[str]]:
     exe = Path(sys.executable)
     normalized = str(exe).replace("\\", "/").lower()
     # uv cache layouts: Windows %LOCALAPPDATA%/uv/cache/archive-v0/...,
-    # Linux ~/.cache/uv/archive-v0/..., macOS ~/Library/Caches/uv/...
+    # Linux ~/.cache/uv/archive-v0/..., custom UV_CACHE_DIR, or the
+    # __uv_cache__ placeholder used in tests. The archive-v0 segment is
+    # present even when UV_CACHE_DIR points elsewhere.
     parts = [p for p in normalized.split("/") if p]
-    is_uv_cache = "__uv_cache__" in normalized or any(
-        {a, b} in ({"uv", "cache"}, {"uv", "caches"}, {"uv", ".cache"})
-        for a, b in zip(parts, parts[1:])
+    is_uv_cache = (
+        "__uv_cache__" in normalized
+        or "archive-v0" in parts
+        or any(
+            {a, b} in ({"uv", "cache"}, {"uv", "caches"}, {"uv", ".cache"})
+            for a, b in zip(parts, parts[1:])
+        )
     )
+    if not is_uv_cache and os.environ.get("UV_CACHE_DIR"):
+        env_cache = (
+            os.path.normcase(os.path.abspath(os.environ["UV_CACHE_DIR"]))
+            .replace("\\", "/").lower().rstrip("/")
+        )
+        if env_cache and normalized.startswith(env_cache + "/"):
+            is_uv_cache = True
     if is_uv_cache:
         return "uvx", ["--from", "colmena-graph-mcp", "colmena-graph-mcp"]
     entry = exe.with_name("colmena-graph-mcp.exe" if os.name == "nt" else "colmena-graph-mcp")
@@ -805,13 +820,73 @@ def _mcp_config(root: Path, full: bool, client: str = "opencode") -> dict:
     }
 
 
+def _strip_jsonc(text: str) -> str:
+    """Strip // and /* */ comments from JSONC while respecting strings."""
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    quote: str | None = None
+    while i < n:
+        ch = text[i]
+        if quote is not None:
+            out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                out.append(text[i + 1])
+                i += 2
+                continue
+            if ch == quote:
+                quote = None
+            i += 1
+            continue
+        if ch in {'"', "'"}:
+            quote = ch
+            out.append(ch)
+            i += 1
+            continue
+        if text.startswith("//", i):
+            while i < n and text[i] not in "\r\n":
+                i += 1
+            continue
+        if text.startswith("/*", i):
+            i += 2
+            while i < n and not text.startswith("*/", i):
+                i += 1
+            i += 2
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
 def _read_json_mapping(path: Path) -> dict:
     if not path.is_file():
         return {}
-    data = json.loads(path.read_text(encoding="utf-8-sig"))
+    raw = path.read_text(encoding="utf-8-sig")
+    data = json.loads(_strip_jsonc(raw))
     if not isinstance(data, dict):
         raise ValueError(f"{path} is not a JSON object")
     return data
+
+
+def _safe_write_text(path: Path, root: Path, text: str) -> None:
+    """Write atomically and refuse symlink/hardlink escapes outside root."""
+    root_real = Path(os.path.realpath(str(root)))
+    target_real = Path(os.path.realpath(str(path)))
+    if not (target_real == root_real or root_real in target_real.parents):
+        raise ValueError(f"refusing to write outside project root: {path}")
+    parent_real = Path(os.path.realpath(str(path.parent)))
+    if not (parent_real == root_real or root_real in parent_real.parents):
+        raise ValueError(f"refusing to write outside project root: {path}")
+    tmp = path.with_name(f"{path.name}.tmp.{os.getpid()}")
+    try:
+        tmp.write_text(text, encoding="utf-8")
+        os.replace(tmp, path)
+    except Exception:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+        raise
 
 
 def cmd_mcp_install(args) -> int:
@@ -833,9 +908,15 @@ def cmd_mcp_install(args) -> int:
                 print(f"Cannot update {out}: mcpServers is not an object", file=sys.stderr)
                 return 1
             servers.update(config["mcpServers"])
-            out.write_text(json.dumps(existing, indent=2) + "\n", encoding="utf-8")
+            try:
+                _safe_write_text(out, root, json.dumps(existing, indent=2) + "\n")
+            except (OSError, ValueError) as exc:
+                print(f"Cannot write {out}: {exc}", file=sys.stderr)
+                return 1
         else:
-            out = root / "opencode.json"
+            json_path = root / "opencode.json"
+            jsonc_path = root / "opencode.jsonc"
+            out = json_path if json_path.exists() or not jsonc_path.exists() else jsonc_path
             try:
                 existing = _read_json_mapping(out)
             except (OSError, ValueError) as exc:
@@ -853,7 +934,11 @@ def cmd_mcp_install(args) -> int:
                 print(f"Cannot update {out}: 'mcp.servers' is not an object", file=sys.stderr)
                 return 1
             servers.update(config["mcp"]["servers"])
-            out.write_text(json.dumps(existing, indent=2) + "\n", encoding="utf-8")
+            try:
+                _safe_write_text(out, root, json.dumps(existing, indent=2) + "\n")
+            except (OSError, ValueError) as exc:
+                print(f"Cannot write {out}: {exc}", file=sys.stderr)
+                return 1
         print(f"Wrote {out}", file=sys.stderr)
     return 0
 

@@ -1,16 +1,29 @@
 """Circular dependency detector — standalone script."""
 import os
+from pathlib import Path
 import sys
 
 def find_circular_imports(root_dir):
     """Find circular import chains using DFS."""
+    def _is_link(path):
+        try:
+            return os.path.islink(path) or Path(path).is_junction()
+        except (OSError, RuntimeError):
+            return os.path.islink(path)
+
     # Build import graph
     graph = {}
     for dirpath, dirnames, filenames in os.walk(root_dir):
-        dirnames[:] = [d for d in dirnames if d not in {'.venv', '__pycache__', '.git', 'node_modules'}]
+        dirnames[:] = [
+            d for d in dirnames
+            if d not in {'.venv', '__pycache__', '.git', 'node_modules'}
+            and not _is_link(os.path.join(dirpath, d))
+        ]
         for f in filenames:
             if f.endswith('.py'):
                 path = os.path.join(dirpath, f)
+                if _is_link(path):
+                    continue
                 rel = os.path.relpath(path, root_dir).replace('\\', '/')
                 mod = rel.replace('.py', '').replace('/', '.')
                 if mod.endswith('.__init__'):

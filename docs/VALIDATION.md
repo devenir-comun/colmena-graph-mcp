@@ -1,7 +1,8 @@
 # Colmena MCP — Validation & Measured Results
 
-> Snapshot: **2026-12-17** (v0.2.0 clean-history public-release tree; validation
-> run on Windows Python 3.14.4 plus CI on Linux/Windows Python 3.12/3.13/3.14).
+> Snapshot: **2026-12-17** (v0.2.0 cleanup baseline + v0.2.1 hardening/validation
+> follow-up; validated on Windows Python 3.12/3.14 plus CI test suites on
+> Linux/Windows Python 3.12 and clean-install smoke on 3.12/3.13/3.14).
 > Historical lab records below are intentionally archived from the pre-release
 > validation campaign and are not part of the clean public git history.
 > These are observed validation numbers, not CI perf gates. Absolute timings
@@ -413,12 +414,12 @@ symbol has a reference inside the caller's line range in the caller's file.
 | Metric (`zod`) | Result |
 |---|---:|
 | Colmena function nodes / mapped to SCIP symbol | 1,696 / 1,318 (378 unmatched) |
-| Function→function `calls` edges | 2,480 |
-| Edges evaluated (callee mapped to SCIP symbol) | 2,128 |
-| Corroborated by SCIP reference | **1,439 / 2,128 = 67.6%** (call-syntax: 1,439 = 67.6%) |
-| Same-file edges corroborated | **655 / 682 = 96.0%** |
+| Function→function `calls` edges | 2,428 |
+| Edges evaluated (callee mapped to SCIP symbol) | 2,082 |
+| Corroborated by SCIP reference | **1,395 / 2,082 = 67.0%** (call-syntax: 1,395 = 67.0%) |
+| Same-file edges corroborated | **611 / 636 = 96.1%** |
 | Cross-file edges corroborated | **784 / 1,446 = 54.2%** |
-| SCIP call-syntax references in `packages/zod/src` matched by Colmena edge | **1,911 / 2,214 = 86.3%** |
+| SCIP call-syntax references in `packages/zod/src` matched by Colmena edge | **1,832 / 2,214 = 82.7%** |
 
 Concrete unsupported examples include `error()` in `v4/locales/pl.ts` linked
 to the `v3` helper `joinValues`, `makeSchema` linked to `union`, an `error`
@@ -580,9 +581,9 @@ Machine-readable record: [`validation/dogfood_2026-12-17.json`](validation/dogfo
   schemas; LSP precision vs Colmena requires a multi-language evaluation.
   codebase-memory-mcp was measured on Linux/WSL only because its Windows
   wrapper failed before tool work; its quality vs Colmena was not compared.
-- **SCIP call-edge ground truth (`zod` pilot):** 67.6% of mapped Colmena
+- **SCIP call-edge ground truth (`zod` pilot):** 67.0% of mapped Colmena
   function→function call edges are corroborated by a SCIP type-aware reference
-  inside the caller range (same-file 96.0%, cross-file 54.2%); 86.3% of SCIP
+  inside the caller range (same-file 96.1%, cross-file 54.2%); 82.7% of SCIP
   call-syntax references inside Colmena function ranges match a Colmena edge.
   Name collisions (`.map`, `.trim`, `.toString`, `.parse`, `.joinValues`, …)
   produce false-positive callers. Treat `impact_analysis` callers as

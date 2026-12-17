@@ -788,19 +788,32 @@ def _parse_rust(file_path: str, source: str) -> ParsedFile:
     return result
 
 
-def _parse_ts_imports(lines: list[str]) -> list[ParsedImport]:
+def _parse_ts_imports(
+    lines: list[str], code_lines: list[str] | None = None,
+) -> list[ParsedImport]:
     imports: list[ParsedImport] = []
     from_re = re.compile(
         r"^(?:import|export)\s+(?:type\s+)?.*?\s+from\s+['\"]([^'\"]+)['\"]"
     )
     side_effect_re = re.compile(r"^import\s+['\"]([^'\"]+)['\"]")
     require_re = re.compile(r"(?:require|import)\s*\(\s*['\"]([^'\"]+)['\"]\s*\)")
+
+    def _is_code(code_line: str, offset: int, pos: int, length: int) -> bool:
+        seg = code_line[offset + pos:offset + pos + length]
+        return bool(seg.strip())
+
     for line_no, line in enumerate(lines, 1):
         stripped = line.strip()
         if not stripped or stripped.startswith(("//", "/*", "*")):
             continue
+        offset = len(line) - len(line.lstrip())
+        code_line = (
+            code_lines[line_no - 1]
+            if code_lines is not None and line_no - 1 < len(code_lines)
+            else None
+        )
         from_match = from_re.match(stripped)
-        if from_match:
+        if from_match and (code_line is None or _is_code(code_line, offset, 0, from_match.start(1))):
             names: list[str] = []
             brace = re.search(r"\{([^}]*)\}", stripped)
             if brace:
@@ -815,10 +828,12 @@ def _parse_ts_imports(lines: list[str]) -> list[ParsedImport]:
             ))
             continue
         side_match = side_effect_re.match(stripped)
-        if side_match:
+        if side_match and (code_line is None or _is_code(code_line, offset, 0, side_match.start(1))):
             imports.append(ParsedImport(module=side_match.group(1), names=[], line=line_no))
             continue
         for req in require_re.finditer(stripped):
+            if code_line is not None and not _is_code(code_line, offset, req.start(), req.end() - req.start()):
+                continue
             imports.append(ParsedImport(module=req.group(1), names=[], line=line_no))
     return imports
 
@@ -943,7 +958,10 @@ def _parse_typescript(file_path: str, source: str, language: str) -> ParsedFile:
                 exported=bool(re.match(r"^\s*export\b", line)),
             ))
 
-    result.imports = _parse_ts_imports(_aligned_import_lines(source, language, lines))
+    result.imports = _parse_ts_imports(
+        _aligned_import_lines(source, language, lines),
+        _aligned_clean_lines(source, language, lines),
+    )
     refs: set[str] = set()
     for line in lines:
         stripped = line.strip()
@@ -1056,7 +1074,8 @@ def _scan_mask(source: str, language: str, blank_strings: bool) -> str:
     i = 0
     n = len(source)
     is_ts = language in {"typescript", "javascript"}
-    nested_comments = language == "kotlin"
+    is_rust = language == "rust"
+    nested_comments = language in {"kotlin", "rust"}
     quotes = {'"'}
     if language in {"typescript", "javascript", "go"}:
         quotes |= {"'", "`"}
@@ -1146,6 +1165,98 @@ def _scan_mask(source: str, language: str, blank_strings: bool) -> str:
             _blank(i)
             if ch == state:
                 state = None
+            i += 1
+            continue
+        # C# verbatim strings @"..." ("" escapes a quote; backslash is literal)
+        if language == "csharp":
+            vlen = 0
+            if source.startswith('$@"', i) or source.startswith('@$"', i):
+                vlen = 3
+            elif source.startswith('@"', i):
+                vlen = 2
+            if vlen:
+                for k in range(i, min(n, i + vlen)):
+                    _blank(k)
+                i += vlen
+                while i < n:
+                    if source[i] == '"':
+                        if i + 1 < n and source[i + 1] == '"':
+                            _blank(i)
+                            _blank(i + 1)
+                            i += 2
+                            continue
+                        _blank(i)
+                        i += 1
+                        break
+                    _blank(i)
+                    i += 1
+                continue
+        # Kotlin/Java raw triple-quoted strings ("""...""")
+        if language in {"kotlin", "java"} and source.startswith('"""', i):
+            _blank(i)
+            _blank(i + 1)
+            _blank(i + 2)
+            i += 3
+            while i < n:
+                if source.startswith('"""', i):
+                    _blank(i)
+                    _blank(i + 1)
+                    _blank(i + 2)
+                    i += 3
+                    break
+                _blank(i)
+                i += 1
+            continue
+        # Rust raw strings: r#"..."#, br#"..."#
+        if (
+            is_rust
+            and (i == 0 or not (source[i - 1].isalnum() or source[i - 1] == "_"))
+            and (ch == "r" or (ch == "b" and i + 1 < n and source[i + 1] == "r"))
+        ):
+            j = i + (2 if ch == "b" else 1)
+            k = j
+            while k < n and source[k] == "#":
+                k += 1
+            if k < n and source[k] == '"':
+                marker = '"' + "#" * (k - j)
+                close = source.find(marker, k + 1)
+                stop = n if close == -1 else close + len(marker)
+                for x in range(i, stop):
+                    _blank(x)
+                i = stop
+                continue
+        # C++ raw strings: R"delim(...)delim"
+        if language in {"c", "cpp"} and ch == "R" and i + 1 < n and source[i + 1] == '"':
+            paren = source.find("(", i + 2)
+            if paren != -1 and paren - (i + 2) <= 16 and "\n" not in source[i + 2:paren]:
+                delim = source[i + 2:paren]
+                marker = ")" + delim + '"'
+                close = source.find(marker, paren + 1)
+                stop = n if close == -1 else close + len(marker)
+                for x in range(i, stop):
+                    _blank(x)
+                i = stop
+                continue
+        # C++ digit separators: 1'000 is not a char literal
+        if (
+            language in {"c", "cpp"}
+            and ch == "'"
+            and i > 0
+            and i + 1 < n
+            and source[i - 1].isalnum()
+            and source[i + 1].isalnum()
+        ):
+            i += 1
+            continue
+        # TS/JSX apostrophe inside text ("it's") is not a string opener
+        if (
+            is_ts
+            and ch == "'"
+            and i > 0
+            and i + 1 < n
+            and source[i - 1].isalnum()
+            and source[i + 1].isalnum()
+        ):
             i += 1
             continue
         if ch == "{":
@@ -1244,7 +1355,8 @@ def _aligned_import_lines(source: str, language: str, original_lines: list[str])
     for cl, fl in zip(comment_lines, full_lines):
         # Pure-string lines right after `import (` are Go import specs,
         # not string interiors: keep them.
-        if cl.strip() and not fl.strip() and not prev_full.rstrip().endswith("("):
+        is_go_import_spec = language == "go" and prev_full.rstrip().endswith("(")
+        if cl.strip() and not fl.strip() and not is_go_import_spec:
             out.append(" " * len(cl))
         else:
             out.append(cl)
@@ -1522,13 +1634,10 @@ def _parse_cpp(file_path: str, source: str, language: str) -> ParsedFile:
 
     for match in _CPP_FUNC_RE.finditer(masked):
         full_name = match.group(1)
-        if full_name.isupper() or full_name in {"TEST", "TEST_F", "TEST_P", "BENCHMARK"}:
-            continue
         start_line = masked.count("\n", 0, match.start(1)) + 1
         name = full_name.split("::")[-1]
         if name in _CPP_KEYWORDS:
             continue
-        end = _find_block_end(lines, start_line - 1, "cpp")
         enclosing = next(
             (
                 cls_name for s, e, cls_name in class_ranges
@@ -1536,6 +1645,9 @@ def _parse_cpp(file_path: str, source: str, language: str) -> ParsedFile:
             ),
             None,
         )
+        if full_name.isupper() and not enclosing:
+            continue
+        end = _find_block_end(clean_lines, start_line - 1, "cpp")
         qualname = full_name
         if enclosing and "::" not in full_name:
             qualname = f"{enclosing}::{full_name}"
@@ -1605,7 +1717,7 @@ def _parse_cpp(file_path: str, source: str, language: str) -> ParsedFile:
                 None,
             )
             has_type_prefix = bool(seg_tokens)
-            if enclosing is None and not (has_type_prefix or "::" in full_name):
+            if not has_type_prefix and "::" not in full_name:
                 continue
             qualname = full_name
             if enclosing and "::" not in full_name:

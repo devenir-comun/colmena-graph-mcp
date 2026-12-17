@@ -16,9 +16,17 @@
   inline one-line methods (`class H { void Run() {} }`) are extracted for
   Java/Kotlin/C#/TS. Docs now state the non-Python scanners are regex-based,
   not AST/tree-sitter dispatch.
+- **Round-3/4 parser & security follow-ups:** verbatim/triple/raw strings
+  (Rust raw/nested comments, C# `@"..."`, Kotlin/Java `"""`), C++ digit
+  separators/raw strings, JSX apostrophes, import-ghost filtering on code
+  positions, inheritance-aware `self/this/cls/super/base` resolution, C++
+  call-vs-declaration guard; `query_code_graph` LIMIT clamping/rejection,
+  expanded case-insensitive `read_file` secret policy, JSONC/custom-uv-cache
+  installer handling with contained atomic writes, junction-safe coverage
+  hashing, and Windows `pytest_command` metachar quoting.
 - **Template-literal brace masking fix:** `${...}` openings are blanked with the
   expression delimiter so masked TS function ranges no longer extend to EOF;
-  found by SCIP call-edge validation (`zod` 2,480 call edges, 67.6%
+  found by SCIP call-edge validation (`zod` 2,428 call edges, 67.0%
   corroborated) and covered by a regression test.
 - **Windows junction containment:** the source scanner skips junctions, not
   just symlinks (`os.path.islink` misses junctions).

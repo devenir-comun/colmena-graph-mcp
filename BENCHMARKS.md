@@ -944,9 +944,9 @@ The original pending items are now measured and folded into the addendum:
   index, 27.5 MB peak RSS, 2.57 MiB persisted index, 17-tool MCP schema
   (6,364 `cl100k` tokens), 0.69 s MCP startup;
   `docs/validation/codebase_memory_mcp_wsl_2026-12-17.json`.
-- **SCIP ground truth (`zod` pilot):** 67.6% of mapped Colmena call edges are
-  corroborated by type-aware SCIP references (96.0% same-file, 54.2%
-  cross-file; 86.3% recall); `docs/validation/scip_call_precision_zod_2026-12-17.json`.
+- **SCIP ground truth (`zod` pilot):** 67.0% of mapped Colmena call edges are
+  corroborated by type-aware SCIP references (96.1% same-file, 54.2%
+  cross-file; 82.7% recall); `docs/validation/scip_call_precision_zod_2026-12-17.json`.
 - **Zod RTS depth curve:** depth 3 = 6/12 hits (78.1% reduction), depth 4 =
   12/12 (35.3% reduction); `docs/validation/rts_depth_curve_2026-12-17.json`.
 - **Bounded bulk-index memory:** click peak 545–561 MB → 133.5 MB, six-repo

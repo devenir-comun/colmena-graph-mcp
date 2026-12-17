@@ -1356,16 +1356,41 @@ def _resolve_call_target(
             # outermost class for `Alpha.caller.inner` nested functions.
             caller_class = caller_norm.split(".", 1)[0]
 
+        def _base_names(cls_name: str) -> list[str]:
+            node = class_nodes.get(cls_name)
+            if node is None:
+                node = next(
+                    (n for q, n in class_nodes.items() if q.rsplit(".", 1)[-1] == cls_name),
+                    None,
+                )
+            out: list[str] = []
+            for base in (node or {}).get("bases", []) or []:
+                simple = norm_qual(str(base)).split(".")[-1].split("[")[0].strip()
+                if simple and simple not in out:
+                    out.append(simple)
+            return out
+
+        def _class_hierarchy(cls_name: str) -> list[str]:
+            out: list[str] = []
+            queue = [cls_name] if cls_name else []
+            seen: set[str] = set()
+            while queue:
+                cur = queue.pop(0)
+                if not cur or cur in seen:
+                    continue
+                seen.add(cur)
+                out.append(cur)
+                queue.extend(_base_names(cur))
+            return out
+
+        strict_receiver = receiver in {"self", "cls", "this", "super", "base"}
         if receiver in {"self", "cls", "this"}:
-            want_classes = [caller_class] if caller_class else []
+            want_classes = _class_hierarchy(caller_class)
         elif receiver in {"super", "base"}:
             want_classes = []
-            class_node = class_nodes.get(caller_class)
-            if class_node:
-                for base in class_node.get("bases", []) or []:
-                    simple = norm_qual(str(base)).split(".")[-1].split("[")[0].strip()
-                    if simple:
-                        want_classes.append(simple)
+            if caller_class:
+                for base in _base_names(caller_class):
+                    want_classes.extend(_class_hierarchy(base))
         else:
             # Explicit receiver: Beta.target(), obj.m() (unknown type ->
             # no class match, falls back to bare-name resolution below).
@@ -1395,6 +1420,10 @@ def _resolve_call_target(
                 ]
                 if matches:
                     return ordered(matches)[0]
+        if strict_receiver and want_classes:
+            # Receiver-aware calls must resolve within the caller's hierarchy;
+            # never fall back to an unrelated same-named method elsewhere.
+            return None
 
     if local:
         # Preserve the legacy "last lexical definition wins" local behavior.

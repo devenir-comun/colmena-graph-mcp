@@ -42,18 +42,27 @@ _CONFIDENCE_BY_REASON = {
 _STALE_OBSERVED_CONFIDENCE_CAP = 0.60
 
 
+def _quote_windows_arg(arg: str) -> str:
+    quoted = subprocess.list2cmdline([arg])
+    if any(ch in arg for ch in "&|<>^()") and not (
+        len(quoted) >= 2 and quoted[0] == '"' and quoted[-1] == '"'
+    ):
+        quoted = '"' + quoted.replace('"', '\\"') + '"'
+    return quoted
+
+
 def format_pytest_command(test_files: list[str]) -> str:
     """Build a copy-pasteable pytest command for the host platform.
 
-    POSIX uses ``shlex`` quoting; Windows uses ``list2cmdline`` rules
-    (double quotes), since POSIX single quotes are literal in cmd.exe
-    and an unquoted ``&`` would split the command.
+    POSIX uses ``shlex`` quoting; Windows uses ``list2cmdline`` rules plus
+    conservative double-quoting for cmd.exe metacharacters (``& | < > ^ ( )``)
+    since POSIX single quotes are literal in cmd.exe.
     """
     files = [str(f) for f in test_files]
     if not files:
         return "pytest tests/"
     if os.name == "nt":
-        return subprocess.list2cmdline(["pytest", *files])
+        return " ".join(_quote_windows_arg(arg) for arg in ["pytest", *files])
     return "pytest " + shlex.join(files)
 
 _HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
