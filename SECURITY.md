@@ -13,11 +13,18 @@ Colmena MCP is designed to operate **local-first and read-only by default**:
 - **Read-only graph queries:** the optional `query_code_graph` tool (`--full`
   mode, LadybugDB `[storage]`) is validated by `core/cypher_guard.py` and blocks
   write/DDL/export clauses (including `COPY`) and multi-statement queries,
-  on top of a read-only database handle. The curated 13-tool default profile
+  on top of a read-only database handle. The curated 14-tool default profile
   does not require a database or optional extras.
 - **Git safety:** `select_tests`, `pr_risk_report`, and coverage-drift helpers
   run `git diff` with `--no-ext-diff --no-textconv` and validated commit
   references so a target repository cannot execute configured diff drivers.
+- **Optional semantic extra:** `[semantic]` lazily imports `fastembed` and may
+  download a local ONNX embedding model on first use; the base install never
+  imports it or opens network sockets. Embedding caches stay under the target
+  workspace `.colmena/data` directory.
+- **Snapshots are data, not code:** portable graph snapshots are schema/size
+  validated on read but contain indexed symbols/docstrings; only load snapshots
+  from trusted sources and remember `COLMENA_SNAPSHOT_TRUST=1` skips freshness.
 - **No required external services:** the base runtime deps are only `pydantic`
   and `structlog`; the base install opens no network sockets,
   sends no telemetry, and needs no LLM APIs. Optional storage is local-file

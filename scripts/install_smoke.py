@@ -35,6 +35,7 @@ EXPECTED_CURATED = {
     "get_system_health",
     "find_coverage_blindspots",
     "find_hidden_coupling",
+    "trace_route",
 }
 
 
@@ -192,7 +193,7 @@ def main() -> int:
         if curated != EXPECTED_CURATED:
             raise SystemExit(f"unexpected curated toolset: {sorted(curated)}")
         full = _mcp_tool_names(repo, full=True)
-        if not (EXPECTED_CURATED <= full and len(full) == 18):
+        if not (EXPECTED_CURATED <= full and len(full) == 19):
             raise SystemExit(f"unexpected full toolset: {sorted(full)}")
         if "get_memory_rules" in full:
             raise SystemExit("get_memory_rules must not be exposed")

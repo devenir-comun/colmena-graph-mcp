@@ -24,6 +24,7 @@ EXPECTED_CURATED = {
     "get_system_health",
     "find_coverage_blindspots",
     "find_hidden_coupling",
+    "trace_route",
 }
 EXPECTED_FULL_ONLY = {
     "find_circular_dependencies",
@@ -62,7 +63,7 @@ async def test_default_profile_exposes_only_curated_tools(tmp_path: Path):
 
     names = await _list_tools(repo, full=False)
     assert names == EXPECTED_CURATED
-    assert len(names) == 13
+    assert len(names) == 14
     assert "get_memory_rules" not in names
 
 
@@ -74,7 +75,7 @@ async def test_full_profile_exposes_extended_tools_without_memory_rules(tmp_path
 
     names = await _list_tools(repo, full=True)
     assert names == EXPECTED_CURATED | EXPECTED_FULL_ONLY
-    assert len(names) == 18
+    assert len(names) == 19
     assert "get_memory_rules" not in names
 
 

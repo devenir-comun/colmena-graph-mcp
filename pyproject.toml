@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "colmena-graph-mcp"
-version = "0.3.0"
+version = "0.4.0"
 description = "Colmena — local deterministic, $0-LLM code-intelligence MCP server for coding agents"
 requires-python = ">=3.12"
 authors = [{name = "devenir-comun contributors"}]
@@ -30,6 +30,9 @@ dependencies = [
 storage = [
     "real_ladybug>=0.15.0",
 ]
+semantic = [
+    "fastembed>=0.10.0",
+]
 bench = [
     "mcp>=2.3.0",
     "psutil>=7.0.0",
@@ -47,7 +50,7 @@ dev = [
     "real_ladybug>=0.15.0",
     "import-linter>=2.0",
 ]
-all = ["colmena-graph-mcp[storage,bench,dev]"]
+all = ["colmena-graph-mcp[storage,semantic,bench,dev]"]
 
 [project.urls]
 Homepage = "https://github.com/devenir-comun/colmena-graph-mcp"

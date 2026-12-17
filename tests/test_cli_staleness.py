@@ -120,6 +120,7 @@ def test_index_falls_back_to_in_memory_without_storage_extra(tmp_path, monkeypat
     assert "in-memory graph" in captured.out + captured.err
     assert cli.index_status(repo)["state"] == "fresh"
     assert (repo / ".colmena" / "index_meta.json").is_file()
+    assert (repo / ".colmena" / "graph.snapshot.json.gz").is_file()
 
 
 def test_run_tests_and_coverage_accept_path_option(tmp_path):

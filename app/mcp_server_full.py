@@ -21,6 +21,21 @@ import structlog
 from pydantic import Field
 
 from app.mcp_runtime import MCPServer
+from infra.code_intel.response_budget import render_json as _render_json
+
+CompactFlag = Annotated[
+    bool,
+    Field(description="Compact JSON without whitespace (default false)."),
+]
+MaxTokensBudget = Annotated[
+    int,
+    Field(
+        description=(
+            "Output token budget (ceil chars/4; 0=off, clamped 50-50000); "
+            "trims items/strings instead of cutting JSON."
+        )
+    ),
+]
 
 structlog.configure(
     logger_factory=structlog.PrintLoggerFactory(file=sys.stderr),
@@ -33,7 +48,7 @@ try:
 
     __version__ = _dist_version("colmena-graph-mcp")
 except Exception:  # source checkout without installed metadata
-    __version__ = "0.3.0"
+    __version__ = "0.4.0"
 
 _PROJECT_ROOT = os.path.abspath(os.environ.get("COLMENA_TARGET_REPO") or os.getcwd())
 
@@ -55,6 +70,7 @@ _CURATED_TOOLS = {
     "get_system_health",
     "find_coverage_blindspots",
     "find_hidden_coupling",
+    "trace_route",
 }
 
 
@@ -116,6 +132,7 @@ _TOOL_TITLES = {
     "find_hot_functions": "Find Hot Functions",
     "find_high_coupling_modules": "Find High-Coupling Modules",
     "get_dependency_chain": "Get Dependency Chain",
+    "trace_route": "Trace Route",
 }
 _TOOL_ANNOTATIONS = {
     "readOnlyHint": True,
@@ -219,6 +236,7 @@ _ONTOLOGY_TTL = 300.0
 _ONTOLOGY_FINGERPRINT: str | None = None
 _ONTOLOGY_FP_TS = 0.0
 _ONTOLOGY_ERROR: str | None = None
+_ONTOLOGY_SOURCE: str | None = None
 _ONTOLOGY_LOCK = threading.RLock()
 _SERVER_STARTED_AT = time.time()
 _SERVER_COMMIT: str | None = None
@@ -263,6 +281,7 @@ def _source_fingerprint() -> str:
 
 
 _COCHANGE_CACHE: dict[tuple[str, str, str, int, int], dict[str, dict[str, dict]]] = {}
+_ROUTE_PROFILE_CACHE: tuple[Any, str, dict[str, Any]] | None = None
 
 
 def _get_cochange_matrix(
@@ -290,9 +309,42 @@ def _get_cochange_matrix(
     return matrix
 
 
+def _load_fresh_snapshot_graph() -> Any | None:
+    """Load a prebuilt graph snapshot when it matches the current source tree."""
+    from infra.code_intel.snapshot import (
+        graph_from_snapshot,
+        read_snapshot,
+        source_fingerprint,
+    )
+
+    env_path = os.environ.get("COLMENA_GRAPH_SNAPSHOT", "").strip()
+    if env_path:
+        path = env_path if os.path.isabs(env_path) else os.path.join(_PROJECT_ROOT, env_path)
+    else:
+        candidate = os.path.join(_data_dir(), "graph.snapshot.json.gz")
+        safe = _safe_path(candidate)
+        if not safe:
+            return None
+        path = safe
+    if not os.path.isfile(path):
+        return None
+    try:
+        snapshot = read_snapshot(path)
+    except ValueError:
+        return None
+    source = snapshot.get("source") if isinstance(snapshot.get("source"), dict) else {}
+    trust = os.environ.get("COLMENA_SNAPSHOT_TRUST", "").strip().lower() in {
+        "1", "true", "yes", "on",
+    }
+    if not trust and source.get("source_signature") != source_fingerprint(_PROJECT_ROOT):
+        log.info("snapshot.stale_ignored", path=path)
+        return None
+    return graph_from_snapshot(snapshot, target_root=_PROJECT_ROOT)
+
+
 def _get_ontology(force: bool = False) -> Any:
     global _ONTOLOGY_CACHE, _ONTOLOGY_TS, _ONTOLOGY_FINGERPRINT, _ONTOLOGY_FP_TS
-    global _ONTOLOGY_ERROR
+    global _ONTOLOGY_ERROR, _ONTOLOGY_SOURCE
     now = time.time()
     with _ONTOLOGY_LOCK:
         if _ONTOLOGY_CACHE is not None and not force:
@@ -308,6 +360,15 @@ def _get_ontology(force: bool = False) -> Any:
             if not ttl_expired and not fingerprint_changed:
                 return _ONTOLOGY_CACHE
         try:
+            snapshot_graph = _load_fresh_snapshot_graph()
+            if snapshot_graph is not None:
+                _ONTOLOGY_CACHE = snapshot_graph
+                _ONTOLOGY_TS = time.time()
+                _ONTOLOGY_FP_TS = _ONTOLOGY_TS
+                _ONTOLOGY_FINGERPRINT = _source_fingerprint()
+                _ONTOLOGY_ERROR = None
+                _ONTOLOGY_SOURCE = "snapshot"
+                return _ONTOLOGY_CACHE
             from infra.code_intel import build_ontology
             graph = build_ontology(_PROJECT_ROOT)
             _ONTOLOGY_CACHE = graph
@@ -315,6 +376,7 @@ def _get_ontology(force: bool = False) -> Any:
             _ONTOLOGY_FP_TS = _ONTOLOGY_TS
             _ONTOLOGY_FINGERPRINT = _source_fingerprint()
             _ONTOLOGY_ERROR = None
+            _ONTOLOGY_SOURCE = "built"
             return _ONTOLOGY_CACHE
         except Exception as exc:
             _ONTOLOGY_ERROR = f"{type(exc).__name__}: {exc}"
@@ -536,29 +598,111 @@ def _maybe_auto_refresh_coverage(cov_path: str) -> dict[str, Any] | None:
 
 # ── Code intelligence ────────────────────────────────────────────────────────
 
+def _load_route_profiles(graph: Any) -> tuple[dict[str, Any], str]:
+    """Load cached profiles.json endpoints or extract FastAPI/OpenAPI profiles on demand."""
+    global _ROUTE_PROFILE_CACHE
+    from infra.code_intel.boundary_profiles import extract_profile_data, load_profile_artifact
+
+    artifact = load_profile_artifact(os.path.join(_data_dir(), "profiles.json"))
+    if isinstance(artifact, dict) and isinstance(artifact.get("boundaries"), list):
+        if any(
+            isinstance(item, dict) and item.get("kind") == "endpoint"
+            for item in artifact["boundaries"]
+        ):
+            return artifact, "artifact"
+    if (
+        _ROUTE_PROFILE_CACHE is not None
+        and _ROUTE_PROFILE_CACHE[0] is graph
+        and _ROUTE_PROFILE_CACHE[1] == _PROJECT_ROOT
+    ):
+        return _ROUTE_PROFILE_CACHE[2], "computed"
+    data = extract_profile_data(graph, _PROJECT_ROOT, ["fastapi", "openapi"])
+    _ROUTE_PROFILE_CACHE = (graph, _PROJECT_ROOT, data)
+    return data, "computed"
+
+
 @_tool
 async def search_code(
     query: Annotated[str, Field(description="Symbol name, partial name, docstring keyword, or natural query to search for.")],
     limit: Annotated[int, Field(description="Maximum number of ranked hits to return (1-100; default 10).")] = 10,
+    compact: CompactFlag = False,
+    max_tokens: MaxTokensBudget = 0,
+    mode: Annotated[str, Field(description="Search mode: 'lexical' (default), 'semantic' (local embeddings via [semantic] extra), or 'hybrid' (RRF lexical+semantic).")] = "lexical",
 ) -> str:
     """Search the indexed code graph for functions, classes and files by name, qualified name or docstring.
 
-    Returns a JSON array of ranked hits with name, type, file, line/module and docstring preview. If nothing matches, returns token-overlap and fuzzy suggestions annotated `suggested: true`. Use this to locate symbols or files; use read_file to inspect contents or explain_symbol for callers/callees. Read-only; requires an indexed repository.
+    Returns a JSON array of ranked hits with name, type, file, line/module and docstring preview. If nothing matches, returns token-overlap and fuzzy suggestions annotated `suggested: true`. Optional `mode='semantic'`/`'hybrid'` uses local embeddings when the [semantic] extra is installed. Use this to locate symbols or files; use read_file to inspect contents or explain_symbol for callers/callees. Read-only; requires an indexed repository.
     """
     graph = _get_ontology()
     if not graph:
-        return json.dumps({"error": "ontology not built"})
-    from infra.code_intel import search_symbols
+        return _render_json({"error": "ontology not built"}, compact=compact, max_tokens=max_tokens)
     try:
         safe_limit = max(1, min(int(limit), 100))
     except (TypeError, ValueError):
         safe_limit = 10
-    return json.dumps(search_symbols(graph, query, safe_limit), indent=2, default=str)
+    search_mode = (mode or "lexical").strip().lower()
+    if search_mode not in {"lexical", "semantic", "hybrid"}:
+        return _render_json(
+            {"error": "mode must be lexical, semantic or hybrid"},
+            compact=compact,
+            max_tokens=max_tokens,
+        )
+    if search_mode == "lexical":
+        from infra.code_intel import search_symbols
+        results = search_symbols(graph, query, safe_limit)
+        return _render_json(results, compact=compact, max_tokens=max_tokens)
+    from infra.code_intel.semantic_search import (
+        INSTALL_HINT,
+        SemanticSearchUnavailable,
+        default_model_cache_dir,
+        default_model_name,
+        hybrid_search_symbols,
+        semantic_search_symbols,
+    )
+    try:
+        kwargs = {
+            "model_name": default_model_name(),
+            "cache_dir": os.path.join(_data_dir(), "semantic"),
+            "model_cache_dir": default_model_cache_dir(),
+        }
+        if search_mode == "semantic":
+            results = semantic_search_symbols(
+                graph,
+                query,
+                safe_limit,
+                model_name=kwargs["model_name"],
+                cache_dir=kwargs["cache_dir"],
+                model_cache_dir=kwargs["model_cache_dir"],
+            )
+        else:
+            results = hybrid_search_symbols(
+                graph,
+                query,
+                safe_limit,
+                model_name=kwargs["model_name"],
+                cache_dir=kwargs["cache_dir"],
+                model_cache_dir=kwargs["model_cache_dir"],
+            )
+    except SemanticSearchUnavailable as exc:
+        return _render_json(
+            {"error": str(exc), "mode": search_mode, "install": INSTALL_HINT},
+            compact=compact,
+            max_tokens=max_tokens,
+        )
+    except Exception as exc:
+        return _render_json(
+            {"error": f"semantic search failed: {type(exc).__name__}: {exc}", "mode": search_mode},
+            compact=compact,
+            max_tokens=max_tokens,
+        )
+    return _render_json(results, compact=compact, max_tokens=max_tokens)
 
 
 @_tool
 async def explain_symbol(
     symbol: Annotated[str, Field(description="Exact or qualified symbol name to explain (e.g. Context or Alpha.run).")],
+    compact: CompactFlag = False,
+    max_tokens: MaxTokensBudget = 0,
 ) -> str:
     """Explain one indexed symbol: definition location, direct callers and callees, affected modules and ADR references.
 
@@ -568,13 +712,47 @@ async def explain_symbol(
     if not graph:
         return json.dumps({"error": "ontology not built"})
     from infra.code_intel import explain_symbol as _explain
-    return json.dumps(_explain(graph, symbol), indent=2, default=str)
+    return _render_json(_explain(graph, symbol), compact=compact, max_tokens=max_tokens)
+
+
+@_tool
+async def trace_route(
+    route: Annotated[str, Field(description="HTTP route such as 'GET /users/{id}' or a path like '/users/123'.")],
+    method: Annotated[str | None, Field(description="Optional HTTP method filter when route is a bare path.")] = None,
+    max_depth: Annotated[int, Field(description="Maximum downstream call hops from the handler (clamped 0-6; default 2).")] = 2,
+    compact: CompactFlag = False,
+    max_tokens: MaxTokensBudget = 0,
+) -> str:
+    """Trace an HTTP route from boundary profiles to its handler, callers and downstream call chain.
+
+    Matches FastAPI/OpenAPI endpoint boundaries (extracting profiles on demand if colmena profile was not run), resolves the handler function in the indexed graph, lists file/frontend callers from profile links, and follows call edges downstream up to max_depth. Returns boundary, handler, callers, downstream_calls and suggestions when not found. Read-only.
+    """
+    graph = _get_ontology()
+    if not graph:
+        return _render_json({"error": "ontology not built"}, compact=compact, max_tokens=max_tokens)
+    from infra.code_intel.route_tracer import trace_http_route
+    try:
+        profile_data, source = _load_route_profiles(graph)
+        result = trace_http_route(
+            graph,
+            _PROJECT_ROOT,
+            route,
+            method=method,
+            max_depth=max_depth,
+            profile_data=profile_data,
+            profile_source=source,
+        )
+    except ValueError as exc:
+        result = {"error": str(exc)}
+    return _render_json(result, compact=compact, max_tokens=max_tokens)
 
 
 @_tool
 async def impact_analysis(
     symbol: Annotated[str, Field(description="Symbol name to analyze; choose a precise name from search_code first.")],
     max_depth: Annotated[int, Field(description="Maximum hops for transitive callers (clamped 2-6; default 3).")] = 3,
+    compact: CompactFlag = False,
+    max_tokens: MaxTokensBudget = 0,
 ) -> str:
     """Compute a tiered blast radius for one symbol: L1 direct callers/callees, L2 transitive callers, L3 hot/fragile nodes, affected modules, risk level and recommended real test files.
 
@@ -584,13 +762,15 @@ async def impact_analysis(
     if not graph:
         return json.dumps({"error": "ontology not built"})
     from infra.code_intel import analyze_impact
-    return json.dumps(analyze_impact(graph, symbol, max_depth=max_depth).to_compact_dict(), indent=2, default=str)
+    return _render_json(analyze_impact(graph, symbol, max_depth=max_depth).to_compact_dict(), compact=compact, max_tokens=max_tokens)
 
 
 @_tool
 async def impact_analysis_batch(
     symbols: Annotated[list[str], Field(description="List of symbol names to analyze in one call.")],
     max_depth: Annotated[int, Field(description="Maximum hops for transitive callers per symbol (clamped 2-6; default 3).")] = 3,
+    compact: CompactFlag = False,
+    max_tokens: MaxTokensBudget = 0,
 ) -> str:
     """Compute tiered blast-radius summaries for several symbols in one call.
 
@@ -600,7 +780,7 @@ async def impact_analysis_batch(
     if not graph:
         return json.dumps({"error": "ontology not built"})
     from infra.code_intel.impact_analyzer import analyze_impact_batch
-    return json.dumps(analyze_impact_batch(graph, symbols, max_depth=max_depth), indent=2, default=str)
+    return _render_json(analyze_impact_batch(graph, symbols, max_depth=max_depth), compact=compact, max_tokens=max_tokens)
 
 
 @_tool
@@ -610,6 +790,8 @@ async def select_tests(
     changed_lines: Annotated[dict[str, list[int]] | None, Field(description="Optional map of repo-relative path to changed 1-based line numbers for hunk-level precision.")] = None,
     use_git_diff: Annotated[bool, Field(description="When true and changed_lines is empty, parse the current git diff for changed_files.")] = False,
     granularity: Annotated[str, Field(description="'hunk' (default, exact changed lines) or 'enclosing_symbol' (any line in the enclosing function/method).")] = "hunk",
+    compact: CompactFlag = False,
+    max_tokens: MaxTokensBudget = 0,
 ) -> str:
     """Select a minimal ranked set of existing regression tests covering changed files or lines.
 
@@ -705,13 +887,15 @@ async def select_tests(
     selected["granularity"] = granularity
     selected["coverage"] = coverage_info
     selected["repo_root"] = _PROJECT_ROOT
-    return json.dumps(selected, indent=2, default=str)
+    return _render_json(selected, compact=compact, max_tokens=max_tokens)
 
 
 @_tool
 async def verify_claim(
     claim_type: Annotated[str, Field(description="Claim type: no_callers, unused_symbol, has_callers, has_transitive_callers, no_transitive_callers, no_importers, symbol_exists, no_core_violation, or profile-backed endpoint_*/channel_*/schema_*.")],
     target: Annotated[str, Field(description="Symbol name, repo-relative file path, or profile target the claim refers to.")],
+    compact: CompactFlag = False,
+    max_tokens: MaxTokensBudget = 0,
 ) -> str:
     """Audit a claim against the deterministic indexed graph and return CONFIRMED or REFUTED with evidence.
 
@@ -724,9 +908,10 @@ async def verify_claim(
     from infra.code_intel.claim_verifier import verify_claim as _verify
 
     profile_data = load_profile_artifact(os.path.join(_data_dir(), "profiles.json"))
-    return json.dumps(
+    return _render_json(
         _verify(graph, claim_type, target, profile_data=profile_data),
-        indent=2, default=str,
+        compact=compact,
+        max_tokens=max_tokens,
     )
 
 
@@ -734,6 +919,8 @@ async def verify_claim(
 async def find_coverage_blindspots(
     min_importers: Annotated[int, Field(description="Minimum number of importing files for a file to be flagged (default 2).")] = 2,
     min_churn: Annotated[int, Field(description="Minimum git churn count in the last 100 commits (default 2).")] = 2,
+    compact: CompactFlag = False,
+    max_tokens: MaxTokensBudget = 0,
 ) -> str:
     """Find high-fan-in or high-churn files lacking in-process observed coverage, plus dead-code candidates.
 
@@ -762,10 +949,10 @@ async def find_coverage_blindspots(
             p = ln.strip().replace("\\", "/")
             if p.endswith(".py"):
                 churn[p] += 1
-    return json.dumps(
+    return _render_json(
         _find_blindspots(graph, observed_coverage=obs_cov, file_churn=dict(churn), min_importers=min_importers, min_churn=min_churn),
-        indent=2,
-        default=str,
+        compact=compact,
+        max_tokens=max_tokens,
     )
 
 
@@ -773,6 +960,8 @@ async def find_coverage_blindspots(
 async def find_hidden_coupling(
     min_count: Annotated[int, Field(description="Minimum co-change count for a file pair (default 2).")] = 2,
     min_weight: Annotated[float, Field(description="Minimum normalized co-change weight (0-1; default 0.25).")] = 0.25,
+    compact: CompactFlag = False,
+    max_tokens: MaxTokensBudget = 0,
 ) -> str:
     """Detect file pairs that co-change frequently in git history but have no AST/import edge between them.
 
@@ -784,10 +973,10 @@ async def find_hidden_coupling(
     from infra.code_intel.graph_diagnostics import find_hidden_coupling as _find_hidden
 
     cochange = _get_cochange_matrix(max_commits=120, min_count=min_count)
-    return json.dumps(
+    return _render_json(
         _find_hidden(graph, cochange, min_count=min_count, min_weight=min_weight),
-        indent=2,
-        default=str,
+        compact=compact,
+        max_tokens=max_tokens,
     )
 
 
@@ -797,6 +986,8 @@ async def pack_context(
     token_budget: Annotated[int, Field(description="Total token budget for seed plus neighbors (clamped 1-50000; default 3000).")] = 3000,
     top_k: Annotated[int, Field(description="Maximum ranked impacted neighbors to include (clamped 1-50; default 8).")] = 8,
     seed_token_budget: Annotated[int, Field(description="Optional token cap for the seed file itself; 0 uses half of token_budget.")] = 0,
+    compact: CompactFlag = False,
+    max_tokens: MaxTokensBudget = 0,
 ) -> str:
     """Build a token-budgeted context pack for one indexed file: seed content plus signatures/docstrings of top-K graph-impacted neighbors.
 
@@ -845,7 +1036,7 @@ async def pack_context(
     except (ValueError, OSError) as exc:
         return json.dumps({"error": str(exc)[:200], "repo_root": _PROJECT_ROOT})
     packed["repo_root"] = _PROJECT_ROOT
-    return json.dumps(packed, indent=2, default=str)
+    return _render_json(packed, compact=compact, max_tokens=max_tokens)
 
 
 @_tool
@@ -854,6 +1045,8 @@ async def pr_risk_report(
     use_git_diff: Annotated[bool, Field(description="When true, parse the current git diff for changed files instead of only names.")] = False,
     top_k: Annotated[int, Field(description="Number of impacted files/tests to rank (default 8).")] = 8,
     granularity: Annotated[str, Field(description="'hunk' (default) or 'enclosing_symbol' for line-level test selection.")] = "hunk",
+    compact: CompactFlag = False,
+    max_tokens: MaxTokensBudget = 0,
 ) -> str:
     """Generate a PR risk gate report for changed files: hub fan-in, blast radius, required tests and co-change candidates.
 
@@ -929,11 +1122,14 @@ async def pr_risk_report(
     report_data["repo_root"] = _PROJECT_ROOT
     report_data["granularity"] = granularity
     report_data["coverage"] = coverage_info
-    return json.dumps(report_data, indent=2, default=str)
+    return _render_json(report_data, compact=compact, max_tokens=max_tokens)
 
 
 @_tool
-async def get_code_stats() -> str:
+async def get_code_stats(
+    compact: CompactFlag = False,
+    max_tokens: MaxTokensBudget = 0,
+) -> str:
     """Return deterministic codebase statistics from the indexed ontology.
 
     Reports module, file, function and class totals plus per-module counts. Module identity is manifest-aware for Rust (Cargo.toml package.name), Go (go.mod module path) and TS/JS (nearest package.json name); Python keeps path-based modules. Use to orient yourself in a repository or verify indexing coverage. Read-only; takes no parameters.
@@ -944,15 +1140,17 @@ async def get_code_stats() -> str:
     modules = [{"name": m.name, "files": m.file_count,
                 "functions": m.function_count, "classes": m.class_count}
                for m in sorted(graph.modules, key=lambda x: x.file_count, reverse=True)]
-    return json.dumps({"repo_root": _PROJECT_ROOT,
+    return _render_json({"repo_root": _PROJECT_ROOT,
                        "total_files": sum(m.file_count for m in graph.modules),
                        "total_nodes": graph.node_count, "total_edges": graph.edge_count,
-                       "modules": modules}, indent=2, default=str)
+                       "modules": modules}, compact=compact, max_tokens=max_tokens)
 
 
 @_tool
 async def find_circular_dependencies(
     max_depth: Annotated[int, Field(description="Maximum cycle length to search (clamped 2-6; default 4).")] = 4,
+    compact: CompactFlag = False,
+    max_tokens: MaxTokensBudget = 0,
 ) -> str:
     """Find circular function call chains of length 2..max_depth in the indexed call graph.
 
@@ -970,9 +1168,9 @@ async def find_circular_dependencies(
             " RETURN DISTINCT a.name, a.module, b.name, b.module LIMIT 30"
         )
         rows = r.get_all() if hasattr(r, 'get_all') else []
-        return json.dumps({"circular_count": len(rows),
+        return _render_json({"circular_count": len(rows),
             "cycles": [{"fn_a": str(r[0]), "mod_a": str(r[1]), "fn_b": str(r[2]), "mod_b": str(r[3])} for r in rows]},
-            indent=2, default=str)
+            compact=compact, max_tokens=max_tokens)
     except Exception as e:
         return json.dumps({"error": str(e)[:200]})
     finally:
@@ -1032,6 +1230,8 @@ def _mask_cypher_for_limit_scan(query: str) -> str:
 async def query_code_graph(
     cypher: Annotated[str, Field(description="Read-only Cypher query against the LadybugDB code graph schema; write/DDL/COPY/EXPORT and multi-statement queries are rejected.")],
     limit: Annotated[int, Field(description="Maximum rows/materialization bound (clamped 1-500; default 50); an existing numeric LIMIT is clamped.")] = 50,
+    compact: CompactFlag = False,
+    max_tokens: MaxTokensBudget = 0,
 ) -> str:
     """Run a read-only Cypher query against the optional LadybugDB code graph.
 
@@ -1076,7 +1276,7 @@ async def query_code_graph(
         r = conn.execute(exec_cypher)
         rows = r.get_all() if hasattr(r, 'get_all') else []
         clean = [[str(c) if not isinstance(c, (int, float, bool)) else c for c in row] for row in rows[:safe_limit]]
-        return json.dumps({"data": clean}, indent=2, default=str)
+        return _render_json({"data": clean}, compact=compact, max_tokens=max_tokens)
     except Exception as e:
         return json.dumps({"error": str(e)[:300]})
     finally:
@@ -1087,6 +1287,8 @@ async def query_code_graph(
 async def find_hot_functions(
     threshold: Annotated[int, Field(description="Minimum cyclomatic complexity to report (default 10).")] = 10,
     limit: Annotated[int, Field(description="Maximum functions to return (clamped 1-500; default 20).")] = 20,
+    compact: CompactFlag = False,
+    max_tokens: MaxTokensBudget = 0,
 ) -> str:
     """Find indexed functions whose cyclomatic complexity exceeds threshold, ordered by complexity descending.
 
@@ -1104,7 +1306,7 @@ async def find_hot_functions(
                          " RETURN f.name, f.module, f.complexity ORDER BY f.complexity DESC LIMIT $limit",
                          {"threshold": threshold, "limit": safe_limit})
         rows = r.get_all() if hasattr(r, 'get_all') else []
-        return json.dumps([{"name": str(r[0]), "module": str(r[1]), "complexity": r[2]} for r in rows], indent=2)
+        return _render_json([{"name": str(r[0]), "module": str(r[1]), "complexity": r[2]} for r in rows], compact=compact, max_tokens=max_tokens)
     except Exception as e:
         return json.dumps({"error": str(e)[:200]})
     finally:
@@ -1114,6 +1316,8 @@ async def find_hot_functions(
 @_tool
 async def find_high_coupling_modules(
     min_files: Annotated[int, Field(description="Minimum number of dependent files for a module to be reported (default 5).")] = 5,
+    compact: CompactFlag = False,
+    max_tokens: MaxTokensBudget = 0,
 ) -> str:
     """List indexed code modules with at least min_files files depending on them, ordered by dependent-file count.
 
@@ -1128,7 +1332,7 @@ async def find_high_coupling_modules(
                          " RETURN m.name, files ORDER BY files DESC",
                          {"min_files": min_files})
         rows = r.get_all() if hasattr(r, 'get_all') else []
-        return json.dumps([{"module": str(r[0]), "dependent_files": r[1]} for r in rows], indent=2)
+        return _render_json([{"module": str(r[0]), "dependent_files": r[1]} for r in rows], compact=compact, max_tokens=max_tokens)
     except Exception as e:
         return json.dumps({"error": str(e)[:200]})
     finally:
@@ -1140,6 +1344,8 @@ async def get_dependency_chain(
     symbol: Annotated[str, Field(description="Symbol name substring to trace in direct caller/callee edges.")],
     direction: Annotated[str, Field(description="'upstream' (callers) or 'downstream' (callees); default upstream.")] = "upstream",
     limit: Annotated[int, Field(description="Maximum rows to return (clamped 1-200; default 20).")] = 20,
+    compact: CompactFlag = False,
+    max_tokens: MaxTokensBudget = 0,
 ) -> str:
     """Trace direct caller->callee function edges involving symbol, upstream (callers) or downstream (callees).
 
@@ -1162,9 +1368,10 @@ async def get_dependency_chain(
             )
         r = conn.execute(q, {"symbol": symbol})
         rows = r.get_all() if hasattr(r, 'get_all') else []
-        return json.dumps(
+        return _render_json(
             [{"from": str(row[0]), "to": str(row[1]), "module": str(row[2])} for row in rows],
-            indent=2,
+            compact=compact,
+            max_tokens=max_tokens,
         )
     except Exception as e:
         return json.dumps({"error": str(e)[:200]})
@@ -1175,7 +1382,10 @@ async def get_dependency_chain(
 # GG SYSTEM (3) GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
 
 @_tool
-async def get_system_health() -> str:
+async def get_system_health(
+    compact: CompactFlag = False,
+    max_tokens: MaxTokensBudget = 0,
+) -> str:
     """Report server and repository health: Python version, server pid/commit, target repo/data dir, ontology counts, LadybugDB availability and optional dependency/coverage status.
 
     Use first to verify that indexing, storage and optional extras are healthy before trusting other tool results. Returns a JSON object with clear availability flags and errors. Read-only; takes no parameters.
@@ -1189,6 +1399,7 @@ async def get_system_health() -> str:
             "%Y-%m-%dT%H:%M:%S%z", time.localtime(_SERVER_STARTED_AT)
         ),
         "server_commit": _server_commit(),
+        "ontology_source": _ONTOLOGY_SOURCE,
     }
     try:
         from infra.ladybug.blue_green import resolve_active_db
@@ -1217,7 +1428,7 @@ async def get_system_health() -> str:
         result["ontology_error"] = _ONTOLOGY_ERROR or "unknown"
     if graph and isinstance(result.get("ladybug_nodes"), int):
         result["ladybug_matches_ontology"] = result["ladybug_nodes"] == graph.node_count
-    return json.dumps(result, indent=2, default=str)
+    return _render_json(result, compact=compact, max_tokens=max_tokens)
 
 
 _READ_MAX_BYTES = 10 * 1024 * 1024
@@ -1366,7 +1577,7 @@ def main() -> None:
             "Usage: colmena-graph-mcp [--full]\n\n"
             "Colmena MCP server (stdio). Clients launch this command; "
             "it waits for MCP messages on stdin.\n"
-            "  --full       expose the full 18-tool profile (LadybugDB tools)\n"
+            "  --full       expose the full 19-tool profile (LadybugDB tools)\n"
             "  --version    print version and exit\n"
             "  --help       print this help and exit"
         )

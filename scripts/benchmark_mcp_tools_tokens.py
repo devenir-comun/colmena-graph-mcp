@@ -1,8 +1,8 @@
 """Measure the MCP tool-definition token overhead of each server profile.
 
 Connects to the real stdio MCP server, calls `tools/list`, and reports the
-serialized schema size and token counts for the curated (13-tool) and full
-(18-tool) profiles. Uses tiktoken when available (`cl100k_base` / `o200k_base`)
+serialized schema size and token counts for the curated (14-tool) and full
+(19-tool) profiles. Uses tiktoken when available (`cl100k_base` / `o200k_base`)
 and always reports a portable `chars // 4` proxy plus raw UTF-8 bytes.
 """
 from __future__ import annotations
