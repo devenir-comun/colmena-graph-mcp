@@ -51,6 +51,13 @@ def _quote_windows_arg(arg: str) -> str:
     return quoted
 
 
+def _quote_argv(argv: list[str]) -> str:
+    """Quote an argv list for the host shell (cmd.exe-safe on Windows)."""
+    if os.name == "nt":
+        return " ".join(_quote_windows_arg(arg) for arg in argv)
+    return shlex.join(argv)
+
+
 def format_pytest_command(test_files: list[str]) -> str:
     """Build a copy-pasteable pytest command for the host platform.
 
@@ -61,9 +68,73 @@ def format_pytest_command(test_files: list[str]) -> str:
     files = [str(f) for f in test_files]
     if not files:
         return "pytest tests/"
-    if os.name == "nt":
-        return " ".join(_quote_windows_arg(arg) for arg in ["pytest", *files])
-    return "pytest " + shlex.join(files)
+    return _quote_argv(["pytest", *files])
+
+
+_RUST_EXTS = {".rs"}
+_GO_EXTS = {".go"}
+_TS_EXTS = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"}
+
+
+def _dominant_ext(files: list[str]) -> str:
+    counts: dict[str, int] = {}
+    for f in files:
+        ext = Path(f.replace("\\", "/")).suffix.lower()
+        counts[ext] = counts.get(ext, 0) + 1
+    if not counts:
+        return ""
+    return max(counts, key=lambda e: counts[e])
+
+
+def build_test_command(
+    test_files: list[str],
+    file_modules: dict[str, str] | None = None,
+    fallback_files: list[str] | None = None,
+) -> str:
+    """Build a runnable test command for the selected tests' ecosystem.
+
+    The dominant test-file extension picks the runner: Rust via
+    ``cargo test -p <crate> --test <stem>`` (crate from the graph module,
+    populated manifest-aware), Go via ``go test ./<dir>/...``, TS/JS via
+    vitest, everything else via pytest. Platform quoting is preserved.
+    """
+    files = [str(f).replace("\\", "/") for f in test_files]
+    modules = file_modules or {}
+    if not files:
+        ext = _dominant_ext([str(f) for f in (fallback_files or [])])
+        if ext in _RUST_EXTS:
+            return "cargo test"
+        if ext in _GO_EXTS:
+            return "go test ./..."
+        if ext in _TS_EXTS:
+            return "npx vitest run"
+        return "pytest tests/"
+
+    ext = _dominant_ext(files)
+    if ext in _RUST_EXTS:
+        by_crate: dict[str | None, list[str]] = {}
+        for f in files:
+            by_crate.setdefault(modules.get(f) or None, []).append(f)
+        parts: list[str] = []
+        for crate in sorted(by_crate, key=lambda c: c or ""):
+            argv = ["cargo", "test"]
+            if crate:
+                argv += ["-p", crate]
+            for f in by_crate[crate]:
+                argv += ["--test", Path(f).stem]
+            parts.append(_quote_argv(argv))
+        return " && ".join(parts)
+    if ext in _GO_EXTS:
+        dirs = sorted({str(Path(f).parent).replace("\\", "/") for f in files})
+        parts = []
+        for d in dirs:
+            pkg = "./..." if d in ("", ".") else f"./{d}/..."
+            parts.append(_quote_argv(["go", "test", pkg]))
+        return " && ".join(parts)
+    if ext in _TS_EXTS:
+        return _quote_argv(["npx", "vitest", "run", *files])
+    return format_pytest_command(files)
+>>>>>>> 64392e3 (feat(tests): runner-aware test commands and graph-real recommended tests)
 
 _HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
 
@@ -354,11 +425,16 @@ def select_tests_for_changes(
     selected_count = len(ranked)
     reduction_pct = round((1.0 - (selected_count / total)) * 100.0, 1) if total > 0 and selected_count > 0 else 0.0
     fallback = selected_count == 0
-    pytest_cmd = (
-        format_pytest_command([item["test_file"] for item in ranked])
-        if not fallback
-        else "pytest tests/"
-    )
+    file_modules = {
+        str(n.get("name", "")).replace("\\", "/"): str(n.get("module", ""))
+        for n in graph.nodes.values()
+        if n.get("type") == "file"
+    }
+    pytest_cmd = build_test_command(
+        [item["test_file"] for item in ranked],
+        file_modules=file_modules,
+        fallback_files=[str(f) for f in changed_files],
+    ) if not fallback else build_test_command([], fallback_files=[str(f) for f in changed_files])
 
     return {
         "changed_files": [f.replace("\\", "/") for f in changed_files],
