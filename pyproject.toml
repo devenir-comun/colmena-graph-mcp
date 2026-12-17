@@ -4,21 +4,23 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "colmena-workflow"
-version = "0.1.0"
-description = "Colmena — local deterministic code intelligence MCP server (AST blast radius, context packing, test selection)"
+version = "0.2.0"
+description = "Colmena — local deterministic, $0-LLM code-intelligence MCP server for coding agents"
 requires-python = ">=3.12"
-authors = [{name = "Colmena Team"}]
-license = {text = "MIT"}
+authors = [{name = "devenir-comun contributors"}]
+license = {text = "GPL-3.0-or-later"}
 readme = "README.md"
-keywords = ["code-intelligence", "mcp", "static-analysis", "test-selection"]
+keywords = ["code-intelligence", "mcp", "static-analysis", "test-selection", "code-graph"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
     "Topic :: Software Development :: Quality Assurance",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
 ]
+
 dependencies = [
     "mcp>=2.3.0",
     "structlog>=24.1.0",
@@ -57,6 +59,13 @@ dev = [
     "import-linter>=2.0",
 ]
 all = ["colmena-workflow[storage,analytics,polyglot,memory,bench,dev]"]
+
+[project.urls]
+Homepage = "https://github.com/devenir-comun/colmena-workflow"
+Repository = "https://github.com/devenir-comun/colmena-workflow"
+Issues = "https://github.com/devenir-comun/colmena-workflow/issues"
+Documentation = "https://github.com/devenir-comun/colmena-workflow/tree/main/docs"
+Changelog = "https://github.com/devenir-comun/colmena-workflow/blob/main/CHANGELOG.md"
 
 [project.scripts]
 colmena = "scripts.colmena_cli:main"
