@@ -139,13 +139,13 @@ def test_bench_quick_json_parsing_skips_progress_lines(monkeypatch):
 
 
 def test_server_main_version_and_help_do_not_start_stdio(capsys, monkeypatch):
-    monkeypatch.setattr(sys, "argv", ["colmena-mcp", "--version"])
+    monkeypatch.setattr(sys, "argv", ["colmena-graph-mcp", "--version"])
     srv.main()
     out = capsys.readouterr().out
-    assert out.startswith("colmena-mcp ")
+    assert out.startswith("colmena-graph-mcp ")
     assert srv.__version__ in out
 
-    monkeypatch.setattr(sys, "argv", ["colmena-mcp", "--help"])
+    monkeypatch.setattr(sys, "argv", ["colmena-graph-mcp", "--help"])
     srv.main()
     help_out = capsys.readouterr().out
-    assert "Usage: colmena-mcp" in help_out
+    assert "Usage: colmena-graph-mcp" in help_out

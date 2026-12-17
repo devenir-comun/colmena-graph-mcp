@@ -750,7 +750,7 @@ def _mcp_launch() -> tuple[str, list[str]]:
     Under ``uvx`` the interpreter lives in an ephemeral cache archive that
     can be deleted at any time, so emitting ``sys.executable`` there
     produces a config that dies with the cache. Emit ``uvx`` instead.
-    In a pip/pipx/``uv tool`` install the ``colmena-mcp`` console entry
+    In a pip/pipx/``uv tool`` install the ``colmena-graph-mcp`` console entry
     point next to the interpreter is stable. Only a bare source checkout
     falls back to ``python -m app.mcp_server_full`` (``-P`` prevents the
     target repo from shadowing the installed packages via sys.path[0]).
@@ -758,8 +758,8 @@ def _mcp_launch() -> tuple[str, list[str]]:
     exe = Path(sys.executable)
     normalized = str(exe).replace("\\", "/").lower()
     if "/uv/cache/" in normalized or "__uv_cache__" in normalized:
-        return "uvx", ["--from", "colmena-mcp", "colmena-mcp"]
-    entry = exe.with_name("colmena-mcp.exe" if os.name == "nt" else "colmena-mcp")
+        return "uvx", ["--from", "colmena-graph-mcp", "colmena-graph-mcp"]
+    entry = exe.with_name("colmena-graph-mcp.exe" if os.name == "nt" else "colmena-graph-mcp")
     if entry.is_file():
         return str(entry), []
     return str(exe), ["-P", "-m", "app.mcp_server_full"]

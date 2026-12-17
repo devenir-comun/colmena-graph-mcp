@@ -391,7 +391,7 @@ records.
 
 Machine-readable record: [`validation/dogfood_2026-12-17.json`](validation/dogfood_2026-12-17.json).
 
-- **Self dogfooding on `colmena-mcp`** (v0.2.0 clean-release tree):
+- **Self dogfooding on `colmena-graph-mcp`** (v0.2.0 clean-release tree):
   89 source files, 846 nodes / 2,490 edges, 5 modules;
   `coverage-contexts --mode safe` passed the repo's full suite (260 passed,
   3 skipped) and produced fresh dynamic contexts; MCP curated profile

@@ -11,6 +11,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import sys
 import threading
 import time
@@ -28,7 +29,7 @@ log = structlog.get_logger()
 try:
     from importlib.metadata import version as _dist_version
 
-    __version__ = _dist_version("colmena-mcp")
+    __version__ = _dist_version("colmena-graph-mcp")
 except Exception:  # source checkout without installed metadata
     __version__ = "0.2.0"
 
@@ -81,7 +82,7 @@ def _safe_path(path: str) -> str | None:
     return None
 
 
-mcp = MCPServer("Colmena-MCP", version=__version__)
+mcp = MCPServer("Colmena-Graph-MCP", version=__version__)
 
 
 def _tool(fn):
@@ -625,7 +626,7 @@ async def select_tests(
         )
         selected["fallback_full_suite"] = len(existing_tests) == 0
         selected["pytest_command"] = (
-            "pytest " + " ".join(item["test_file"] for item in existing_tests)
+            "pytest " + shlex.join(item["test_file"] for item in existing_tests)
             if existing_tests
             else "pytest tests/"
         )
@@ -742,6 +743,12 @@ async def pack_context(seed_file: str, token_budget: int = 3000, top_k: int = 8,
         }, indent=2)
     from infra.code_intel.context_packer import pack_context as _pack
 
+    try:
+        safe_budget = max(1, min(int(token_budget), 50_000))
+        safe_seed_budget = max(0, min(int(seed_token_budget), 50_000))
+        safe_top_k = max(1, min(int(top_k), 50))
+    except (TypeError, ValueError):
+        return json.dumps({"error": "token_budget/top_k must be integers"})
     cochange = _get_cochange_matrix(max_commits=120, min_count=2)
     try:
         packed = _pack(
@@ -749,9 +756,9 @@ async def pack_context(seed_file: str, token_budget: int = 3000, top_k: int = 8,
             rel_seed,
             root_dir=_PROJECT_ROOT,
             cochange_matrix=cochange,
-            token_budget=token_budget,
-            top_k=top_k,
-            seed_token_budget=seed_token_budget if seed_token_budget > 0 else None,
+            token_budget=safe_budget,
+            top_k=safe_top_k,
+            seed_token_budget=safe_seed_budget if safe_seed_budget > 0 else None,
         )
     except (ValueError, OSError) as exc:
         return json.dumps({"error": str(exc)[:200], "repo_root": _PROJECT_ROOT})
@@ -897,9 +904,13 @@ async def query_code_graph(cypher: str, limit: int = 50) -> str:
     if not conn:
         return json.dumps({"error": "LadybugDB not available"})
     try:
+        safe_limit = max(1, min(int(limit), 500))
+    except (TypeError, ValueError):
+        safe_limit = 50
+    try:
         r = conn.execute(cypher)
         rows = r.get_all() if hasattr(r, 'get_all') else []
-        clean = [[str(c) if not isinstance(c, (int, float, bool)) else c for c in row] for row in rows[:limit]]
+        clean = [[str(c) if not isinstance(c, (int, float, bool)) else c for c in row] for row in rows[:safe_limit]]
         return json.dumps({"data": clean}, indent=2, default=str)
     except Exception as e:
         return json.dumps({"error": str(e)[:300]})
@@ -1121,11 +1132,11 @@ async def read_file(path: str, offset: int = 0, limit: int = 100) -> str:
 
 def main() -> None:
     if any(arg in sys.argv for arg in ("--version", "-V")):
-        print(f"colmena-mcp {__version__}")
+        print(f"colmena-graph-mcp {__version__}")
         return
     if any(arg in sys.argv for arg in ("--help", "-h")):
         print(
-            "Usage: colmena-mcp [--full]\n\n"
+            "Usage: colmena-graph-mcp [--full]\n\n"
             "Colmena MCP server (stdio). Clients launch this command; "
             "it waits for MCP messages on stdin.\n"
             "  --full       expose the full 18-tool profile (LadybugDB tools)\n"
@@ -1135,7 +1146,7 @@ def main() -> None:
         return
     if "--full" in sys.argv:
         sys.argv = [arg for arg in sys.argv if arg != "--full"]
-    log.info("colmena-mcp.starting", profile="full" if _FULL_MODE else "curated")
+    log.info("colmena-graph-mcp.starting", profile="full" if _FULL_MODE else "curated")
     mcp.run()
 
 

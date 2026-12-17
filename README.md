@@ -1,18 +1,18 @@
-# Colmena MCP
+# Colmena Graph MCP
 
 [![CI](https://github.com/devenir-comun/colmena-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/devenir-comun/colmena-mcp/actions/workflows/ci.yml)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![PyPI](https://img.shields.io/badge/PyPI-v0.2.0-blue.svg)](https://pypi.org/project/colmena-mcp/)
+[![PyPI](https://img.shields.io/pypi/v/colmena-graph-mcp)](https://pypi.org/project/colmena-graph-mcp/)
 
 **Local, deterministic, $0-LLM code intelligence MCP server for coding agents** — Python, TypeScript/JavaScript, Go, Rust, C/C++, Java, Kotlin, and C#.
 
 Colmena indexes a repository into a reconstructible structural graph (Python AST; comment/string-masked regex scanners for the other languages) + imports + calls + git co-change, then answers blast-radius, context-packing, PR-risk, and test-selection questions locally. No LLM calls, no telemetry, no external services required by the base install.
 
-<!-- mcp-name: io.github.devenir-comun/colmena-mcp -->
+<!-- mcp-name: io.github.devenir-comun/colmena-graph-mcp -->
 
 <p align="center">
-  <img src="docs/assets/colmena-mcp-hero.jpg" alt="Colmena MCP — Local Code Intelligence for AI Agents by devenir-comun" width="100%">
+  <img src="docs/assets/colmena-mcp-hero.jpg" alt="Colmena Graph MCP — Local Code Intelligence for AI Agents by devenir-comun" width="100%">
 </p>
 
 ## Architecture
@@ -24,7 +24,7 @@ Structural parsers cover Python (built-in `ast`), TypeScript/JavaScript, Go, Rus
 ## Quick Start
 
 ```bash
-pip install colmena-mcp   # or: uv tool install colmena-mcp
+pip install colmena-graph-mcp   # or: uv tool install colmena-graph-mcp
 colmena init --path /path/to/repo
 colmena index --path /path/to/repo
 colmena mcp install --path /path/to/repo --client opencode --write
@@ -33,7 +33,7 @@ colmena mcp install --path /path/to/repo --client opencode --write
 - `mcp install` prints the client config; `--write` merges it into the
   file the client actually reads (OpenCode: `opencode.json` →
   `mcp.servers.colmena`; Claude Code: `.mcp.json` → `mcpServers.colmena`).
-  The emitted command is the stable `colmena-mcp` entry point (or `uvx`
+  The emitted command is the stable `colmena-graph-mcp` entry point (or `uvx`
   when running under `uvx`), never a cache interpreter path.
 - `--full` / `COLMENA_MCP_FULL=1` exposes the 18-tool full profile (requires
   `[storage]` for the 5 LadybugDB-backed tools).

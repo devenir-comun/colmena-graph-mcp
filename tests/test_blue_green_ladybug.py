@@ -22,7 +22,7 @@ def test_blue_green_publish_succeeds_while_readonly_reader_holds_active_db(tmp_p
     initial_db = str(data_dir / "core.lbug")
     full_index(db_path=initial_db, root_dir=str(repo))
 
-    # Simulate Antigravity's colmena-mcp holding initial_db open in READ_ONLY mode
+    # Simulate Antigravity's colmena-graph-mcp holding initial_db open in READ_ONLY mode
     ro_reader = lb.Database(initial_db, read_only=True)
     ro_conn = lb.Connection(ro_reader)
     try:

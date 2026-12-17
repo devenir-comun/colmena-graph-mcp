@@ -5,8 +5,8 @@
 - **Installer fix (P0):** `colmena mcp install --client opencode --write` now
   merges into `opencode.json` under `mcp.servers.colmena` (the shape OpenCode
   loads) instead of `.colmena/mcp.opencode.json` (never read); the emitted
-  launch command is the stable `colmena-mcp` entry point or `uvx`, never an
-  ephemeral uv-cache interpreter. `colmena-mcp --help`/`--version` work and
+  launch command is the stable `colmena-graph-mcp` entry point or `uvx`, never an
+  ephemeral uv-cache interpreter. `colmena-graph-mcp --help`/`--version` work and
   the handshake reports the package version.
 - **Parser honesty + masking:** TS/JS and Rust structural scans now run over
   comment/string-masked source (no ghost functions from comments/strings);
@@ -25,6 +25,17 @@
   `scripts/bench_quick.py` reproduces the MCP `tools/list` token counts and
   the grep/PageRank localization comparison in one command. Added
   `server.json` for the official MCP Registry.
+- **Round-2 hardening:** receiver-aware call resolution (`self.`/`cls.`/
+  `this.` tokens prefer the caller's own class), C++ header declarations,
+  tsconfig/go.mod/Cargo cache invalidation by mtime+size, clamped
+  `query_code_graph`/`pack_context` limits, `shlex`-quoted `pytest_command`,
+  deterministic graph invariants, DuckDB script external access disabled.
+- **Distribution rename:** PyPI distribution and console entry point renamed
+  `colmena-mcp` → `colmena-graph-mcp` to avoid colliding with unrelated
+  `colmena-mcp` projects (crates.io, Glama/Node). Internal packages
+  (`app`/`core`/`infra`/`scripts`), the `colmena` CLI name, brand assets, and
+  the GitHub repository URL are unchanged. The 0.2.0 release below remains
+  published as `colmena-mcp` on PyPI.
 
 ## 0.2.0 — 2026-12-17
 

@@ -7,6 +7,8 @@ Public API:
     parse_file(path) → ParsedFile
 """
 
+import zlib
+
 from infra.code_intel.ast_parser import parse_file as parse_file, find_all_py_files as find_all_py_files, find_all_source_files as find_all_source_files, detect_language as detect_language
 from infra.code_intel.ontology_builder import build_ontology as build_ontology, OntologyGraph as OntologyGraph, OntologyModule as OntologyModule, module_dependency_matrix as module_dependency_matrix
 from infra.code_intel.impact_analyzer import analyze_impact as analyze_impact, analyze_module_impact as analyze_module_impact, ImpactResult as ImpactResult
@@ -72,6 +74,8 @@ def compute_invariants(graph: OntologyGraph) -> dict:
             degree_out[f] = degree_out.get(f, 0) + 1
             degree_in[t] = degree_in.get(t, 0) + 1
 
+    # NOTE: stored under the historical "pagerank" key, but this is a
+    # one-pass in-degree centrality proxy, not iterative PageRank.
     page_rank = {}
     for i, nid in enumerate(node_ids):
         pr = (degree_in.get(i, 0) + 1) / (sum(degree_in.values()) + n) if sum(degree_in.values()) > 0 else 1.0 / n
@@ -86,11 +90,12 @@ def compute_invariants(graph: OntologyGraph) -> dict:
     sorted_degrees = sorted(degree_cent.values(), reverse=True)
     hub_spoke = sum(sorted_degrees[:top_k]) / sum(sorted_degrees) if sum(sorted_degrees) > 0 else 0.0  # noqa: F841
 
-    # Simple community detection by module
+    # Simple community detection by module. crc32 keeps this
+    # deterministic across processes (unlike the salted builtin hash()).
     communities = {}
     for nid, node in nodes.items():
         mod = node.get("module", "unknown")
-        comm = hash(mod) % 100
+        comm = zlib.crc32(str(mod).encode("utf-8")) % 100
         communities[nid] = comm
     n_communities = len(set(communities.values()))
 

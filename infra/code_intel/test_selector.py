@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import re
+import shlex
 from pathlib import Path
 
 from infra.code_intel.impact_analyzer import analyze_file_impact, analyze_impact
@@ -328,7 +329,7 @@ def select_tests_for_changes(
     reduction_pct = round((1.0 - (selected_count / total)) * 100.0, 1) if total > 0 and selected_count > 0 else 0.0
     fallback = selected_count == 0
     pytest_cmd = (
-        "pytest " + " ".join(item["test_file"] for item in ranked)
+        "pytest " + shlex.join(item["test_file"] for item in ranked)
         if not fallback
         else "pytest tests/"
     )

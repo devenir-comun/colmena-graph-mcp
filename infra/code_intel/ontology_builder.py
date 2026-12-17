@@ -547,6 +547,15 @@ _GO_MOD_CACHE: dict[str, str] = {}
 _CARGO_NAMES_CACHE: dict[str, tuple[str, ...]] = {}
 
 
+def _cache_stamp(path: Path) -> str:
+    """mtime+size stamp so long-lived MCP servers do not serve stale config."""
+    try:
+        st = path.stat()
+        return f"{st.st_mtime_ns}:{st.st_size}"
+    except OSError:
+        return "missing"
+
+
 def _strip_jsonc(text: str) -> str:
     out: list[str] = []
     i = 0
@@ -592,14 +601,17 @@ def _norm_join(base: str, tail: str) -> str:
 
 
 def _load_ts_config(root_dir: str, config_rel: str, seen: set[str] | None = None) -> dict[str, Any]:
-    key = os.path.normcase(os.path.abspath(os.path.join(root_dir, config_rel)))
+    config_path = Path(root_dir) / config_rel
+    key = (
+        os.path.normcase(os.path.abspath(str(config_path)))
+        + "@" + _cache_stamp(config_path)
+    )
     if key in _TS_CONFIG_CACHE:
         return _TS_CONFIG_CACHE[key]
     active_seen = seen or set()
     if config_rel in active_seen:
         return {"base_url": None, "paths": {}}
     active_seen.add(config_rel)
-    config_path = Path(root_dir) / config_rel
     try:
         data = json.loads(_strip_jsonc(config_path.read_text(encoding="utf-8", errors="replace")))
     except (OSError, ValueError):
@@ -828,7 +840,7 @@ def _find_go_module(root_dir: str, src_rel: str) -> tuple[str, str]:
         rel = posixpath.join(current, "go.mod") if current else "go.mod"
         path = Path(root_dir) / rel
         if path.is_file():
-            key = os.path.normcase(os.path.abspath(str(path)))
+            key = os.path.normcase(os.path.abspath(str(path))) + "@" + _cache_stamp(path)
             cached = _GO_MOD_CACHE.get(key)
             if cached is None:
                 text = path.read_text(encoding="utf-8", errors="replace")
@@ -842,7 +854,7 @@ def _find_go_module(root_dir: str, src_rel: str) -> tuple[str, str]:
 
 
 def _read_cargo_names(cargo_path: Path) -> tuple[str, ...]:
-    key = os.path.normcase(os.path.abspath(str(cargo_path)))
+    key = os.path.normcase(os.path.abspath(str(cargo_path))) + "@" + _cache_stamp(cargo_path)
     if key in _CARGO_NAMES_CACHE:
         return _CARGO_NAMES_CACHE[key]
     names: set[str] = set()
@@ -1265,16 +1277,44 @@ def _resolve_call_target(
     fn_lookup: dict[str, list[str]],
     nodes: dict[str, dict],
 ) -> str | None:
-    """Resolve calls deterministically, preferring lexical/local and same-module candidates."""
+    """Resolve calls deterministically, preferring lexical/local and same-module candidates.
+
+    ``self.X`` / ``cls.X`` / ``this.X`` call tokens prefer methods defined
+    on the caller's own class before falling back to bare-name resolution.
+    """
     def ordered(candidates: list[str]) -> list[str]:
         return list(dict.fromkeys(candidates))
 
-    local = [cid for cid in file_fn_lookup.get(caller_file_key, {}).get(call_name, []) if cid != fid]
+    def class_prefix(qualname: str) -> str:
+        sep = "::" if "::" in qualname else "."
+        return qualname.rsplit(sep, 1)[0] if sep in qualname else ""
+
+    receiver = None
+    target_name = call_name
+    for prefix in ("self.", "cls.", "this."):
+        if call_name.startswith(prefix):
+            receiver = prefix[:-1]
+            target_name = call_name[len(prefix):]
+            break
+
+    local = [cid for cid in file_fn_lookup.get(caller_file_key, {}).get(target_name, []) if cid != fid]
+    candidates = [cid for cid in fn_lookup.get(target_name, []) if cid != fid]
+
+    if receiver:
+        caller_class = class_prefix(str(nodes.get(fid, {}).get("qualname", "")))
+        if caller_class:
+            for pool in (local, candidates):
+                matches = [
+                    cid for cid in pool
+                    if class_prefix(str(nodes.get(cid, {}).get("qualname", ""))) == caller_class
+                ]
+                if matches:
+                    return ordered(matches)[0]
+
     if local:
         # Preserve the legacy "last lexical definition wins" local behavior.
         return ordered(local)[-1]
 
-    candidates = [cid for cid in fn_lookup.get(call_name, []) if cid != fid]
     if not candidates:
         return None
     same_module = [cid for cid in candidates if nodes.get(cid, {}).get("module") == mod_name]

@@ -184,8 +184,8 @@ cat /path/to/repo/.mcp.json
 ```
 
 `--client opencode` (default) prints the current OpenCode config shape
-(`mcp.servers.*`) using the stable `colmena-mcp` entry point — or `uvx
---from colmena-mcp colmena-mcp` when running under `uvx`, whose cache
+(`mcp.servers.*`) using the stable `colmena-graph-mcp` entry point — or `uvx
+--from colmena-graph-mcp colmena-graph-mcp` when running under `uvx`, whose cache
 interpreter path must never be written into a config — with `cwd` set to
 the target repository and `COLMENA_TARGET_REPO`:
 
@@ -195,7 +195,7 @@ the target repository and `COLMENA_TARGET_REPO`:
     "servers": {
       "colmena": {
         "type": "local",
-        "command": ["colmena-mcp"],
+        "command": ["colmena-graph-mcp"],
         "cwd": "/path/to/repo",
         "environment": {
           "COLMENA_TARGET_REPO": "/path/to/repo"
@@ -222,7 +222,7 @@ packages from shadowing Colmena.
 ```bash
 colmena serve --path /path/to/repo            # curated 13-tool profile
 colmena serve --path /path/to/repo --full     # all 18 tools
-colmena-mcp                                    # equivalent entrypoint; respects env/cwd
+colmena-graph-mcp                                    # equivalent entrypoint; respects env/cwd
 ```
 
 Environment variables:
@@ -268,7 +268,7 @@ It is intended to run after installing the package, ideally in a clean venv.
 
 | Symptom | Fix |
 |---|---|
-| `colmena` shows old commands or wrong package | Reinstall this checkout in the active Python: `python -m pip install -e ".[all]"`; check `python -m pip show colmena-mcp` and use the same interpreter/venv. |
+| `colmena` shows old commands or wrong package | Reinstall this checkout in the active Python: `python -m pip install -e ".[all]"`; check `python -m pip show colmena-graph-mcp` and use the same interpreter/venv. |
 | `ModuleNotFoundError: app` when starting MCP | Install Colmena in the interpreter used by the client and reference its Python path; use `-P` and `COLMENA_TARGET_REPO`, not cwd `PYTHONPATH` tricks. |
 | `doctor` says `Index: NOT INDEXED` | Run `colmena index --path <repo>`. |
 | `doctor` says `Index: STALE` | Source files changed after indexing; re-run `colmena index --path <repo>`. |

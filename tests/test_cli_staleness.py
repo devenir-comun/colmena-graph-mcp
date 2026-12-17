@@ -182,7 +182,7 @@ def test_mcp_install_prints_target_repo_and_full_profile(tmp_path, capsys):
     assert server["command"][1:] in (
         [],
         ["-P", "-m", "app.mcp_server_full"],
-        ["--from", "colmena-mcp", "colmena-mcp"],
+        ["--from", "colmena-graph-mcp", "colmena-graph-mcp"],
     )
     assert server["environment"]["COLMENA_TARGET_REPO"] == str(repo.resolve())
     assert server["environment"]["COLMENA_MCP_FULL"] == "1"
@@ -202,7 +202,7 @@ def test_mcp_install_claude_client_prints_and_writes_config(tmp_path, capsys):
     assert server["args"] in (
         [],
         ["-P", "-m", "app.mcp_server_full"],
-        ["--from", "colmena-mcp", "colmena-mcp"],
+        ["--from", "colmena-graph-mcp", "colmena-graph-mcp"],
     )
     assert server["env"]["COLMENA_TARGET_REPO"] == str(repo.resolve())
     out = repo / ".mcp.json"

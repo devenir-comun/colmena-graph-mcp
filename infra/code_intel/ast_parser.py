@@ -160,7 +160,13 @@ def _extract_function_calls(node: ast.AST) -> list[str]:
             if isinstance(child.func, ast.Name):
                 calls.append(child.func.id)
             elif isinstance(child.func, ast.Attribute):
-                calls.append(child.func.attr)
+                # Preserve self/cls receivers so resolution can prefer
+                # methods of the caller's own class over bare-name matches.
+                recv = child.func.value
+                if isinstance(recv, ast.Name) and recv.id in {"self", "cls"}:
+                    calls.append(f"{recv.id}.{child.func.attr}")
+                else:
+                    calls.append(child.func.attr)
     return sorted(set(calls))
 
 
@@ -450,6 +456,7 @@ def _walk_ts_tree(cursor: Any, result: ParsedFile) -> None:
 
 
 _CALL_RE = re.compile(r"(?<![A-Za-z0-9_$])([A-Za-z_$][A-Za-z0-9_$]*)\s*\(")
+_RECV_CALL_RE = re.compile(r"\b(this|self|cls)\.([A-Za-z_$][A-Za-z0-9_$]*)\s*\(")
 _RUST_KEYWORDS = {
     "if", "else", "for", "while", "loop", "match", "return", "break", "continue",
     "unsafe", "async", "await", "move", "let", "const", "static", "mut", "ref",
@@ -585,7 +592,16 @@ def _extract_range_calls(
         "csharp": _CS_KEYWORDS,
     }.get(language, _TS_KEYWORDS)
     calls: set[str] = set()
+    recv_name_starts: set[int] = set()
+    for match in _RECV_CALL_RE.finditer(text):
+        recv, name = match.group(1), match.group(2)
+        recv_name_starts.add(match.start(2))
+        if name in keywords or name == own_name:
+            continue
+        calls.add(f"{recv}.{name}")
     for match in _CALL_RE.finditer(text):
+        if match.start(1) in recv_name_starts:
+            continue  # already recorded with its receiver prefix
         name = match.group(1)
         if name in keywords or name == own_name:
             continue
@@ -977,6 +993,13 @@ _CPP_FUNC_RE = re.compile(
     r"(?:(?:const|volatile|noexcept|override|final|mutable)\s*)*"
     r"(?::\s*[^{;]*)?(?:->\s*[^{;]+)?\s*\{"
 )
+_CPP_DECL_RE = re.compile(
+    r"^[ \t]*(?!(?:if|else|for|while|switch|catch|return|case|do|throw|delete|new|"
+    r"namespace|class|struct|union|enum|typedef|using|template|static_assert|requires)\b)"
+    r"[^;{}\n]*?(?<![A-Za-z0-9_:])([~A-Za-z_]\w*(?:::\w+)*)\s*\([^;{}]*\)\s*"
+    r"(?:(?:const|volatile|noexcept|override|final|mutable)\s*)*"
+    r"(?:(?::\s*[^;=]*)?(?:->\s*[^;=]+)?\s*(?:=\s*(?:default|delete|0)\s*)?;)"
+)
 _CPP_INCLUDE_RE = re.compile(r'^\s*#\s*include\s*(["<])([^">]+)[">]')
 
 
@@ -1322,6 +1345,48 @@ def _parse_cpp(file_path: str, source: str, language: str) -> ParsedFile:
             docstring=_collect_line_doc(lines, start_line - 1) or _collect_ts_doc(lines, start_line - 1),
             complexity=_estimate_complexity(body, "cpp"),
             calls=_extract_range_calls(clean_lines, start_line - 1, end, "cpp", name),
+            qualname=qualname,
+        ))
+
+    # Header-style declarations without a body (`int f();`,
+    # `virtual void g() = 0;`). Guard against call statements masquerading
+    # as declarations: require an enclosing class, a type-ish prefix
+    # before the name, or a qualified ``Class::name``.
+    defined_qualnames = {fn.qualname for fn in result.functions}
+    for idx, line in enumerate(clean_lines):
+        decl = _CPP_DECL_RE.match(line)
+        if not decl:
+            continue
+        full_name = decl.group(1)
+        if full_name.isupper():
+            continue
+        name = full_name.split("::")[-1]
+        if name in _CPP_KEYWORDS:
+            continue
+        prefix = line[: decl.start(1)]
+        if "=" in prefix or prefix.rstrip().endswith(".") or "->" in prefix:
+            continue
+        enclosing = next(
+            (cls_name for s, e, cls_name in class_ranges if s <= idx + 1 <= e),
+            None,
+        )
+        has_type_prefix = bool(re.search(r"[A-Za-z_]\w*", prefix))
+        if enclosing is None and not (has_type_prefix or "::" in full_name):
+            continue
+        qualname = full_name
+        if enclosing and "::" not in full_name:
+            qualname = f"{enclosing}::{full_name}"
+        if qualname in defined_qualnames:
+            continue
+        defined_qualnames.add(qualname)
+        result.functions.append(ParsedFunction(
+            name=name,
+            file_path=file_path,
+            line_start=idx + 1,
+            line_end=idx + 1,
+            docstring=_collect_line_doc(lines, idx) or _collect_ts_doc(lines, idx),
+            complexity=0.0,
+            calls=[],
             qualname=qualname,
         ))
 
