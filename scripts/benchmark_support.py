@@ -202,7 +202,6 @@ _COPY_IGNORE = shutil.ignore_patterns(
     "*.lbug",
     "*.lbug.wal",
     "*.lbus",
-    "*.duckdb",
     "*.wal",
     "*.shadow",
     "data",
@@ -277,7 +276,7 @@ def git_metadata(repo_dir: str | Path) -> dict[str, Any]:
 
 def environment_metadata() -> dict[str, Any]:
     """Return a compact environment fingerprint for benchmark artifacts."""
-    packages = ("real_ladybug", "psutil", "pytest", "coverage", "tree-sitter", "pytest-xdist")
+    packages = ("pydantic", "real_ladybug", "psutil", "pytest", "coverage", "pytest-xdist")
     versions: dict[str, str] = {}
     for package in packages:
         try:

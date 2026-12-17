@@ -20,7 +20,7 @@ Colmena indexes a repository into a reconstructible structural graph (Python AST
 
 ![Colmena MCP architecture](docs/assets/colmena-architecture.jpg)
 
-Structural parsers cover Python (built-in `ast`), TypeScript/JavaScript, Go, Rust, C/C++, Java, Kotlin, and C# (regex-based scanners over comment/string-masked source — not full ASTs; the `[polyglot]` tree-sitter grammars are not wired into the default dispatch). `[storage]` optionally adds LadybugDB persistence and Blue-Green snapshots. The default install runs fully in memory with zero required external services.
+Structural parsers cover Python (built-in `ast`), TypeScript/JavaScript, Go, Rust, C/C++, Java, Kotlin, and C# (regex-based scanners over comment/string-masked source - not full ASTs). `[storage]` optionally adds LadybugDB persistence and Blue-Green snapshots. The default install runs fully in memory with zero required external services.
 
 ## Quick Start
 
@@ -40,7 +40,18 @@ colmena mcp install --path /path/to/repo --client opencode --write
   `[storage]` for the 5 LadybugDB-backed tools).
 - From a source checkout: `python -m pip install -e ".[dev]"` (or `"./all"`).
 
-Requirements: Python `>=3.12` (full test suite on Linux/Windows 3.12; clean-install smoke matrix on Linux/Windows 3.12, 3.13 and 3.14).
+Requirements: Python `>=3.12` (full test suite on Linux/Windows 3.12; clean-install smoke matrix on Linux/Windows 3.12, 3.13 and 3.14). Base runtime dependencies are only `pydantic` and `structlog` (6 dependency packages installed including transitive deps; no MCP SDK HTTP/OAuth stack).
+
+### Docker
+
+```bash
+docker build -t colmena-graph-mcp .
+docker run --rm -i -v /path/to/repo:/workspace colmena-graph-mcp
+```
+
+The image uses the base runtime only (no LadybugDB); pass
+`--build-arg EXTRAS=storage` to include the optional persistence extra.
+Mount the target repository at `/workspace` or set `COLMENA_TARGET_REPO`.
 
 ### Typical agent workflow
 
@@ -77,7 +88,7 @@ Requirements: Python `>=3.12` (full test suite on Linux/Windows 3.12; clean-inst
 
 **`--full` adds (LadybugDB `[storage]`):** `find_circular_dependencies`, `query_code_graph`, `find_hot_functions`, `find_high_coupling_modules`, `get_dependency_chain`.
 
-All 13 curated tools work in a base install without `[storage]` or `[analytics]`. Basic grep/glob/directory-tree helpers are intentionally left to the client's native tools. See [`docs/TOOLS.md`](docs/TOOLS.md) for the full inventory and safety notes.
+All 13 curated tools work in a base install without `[storage]` or optional extras. Basic grep/glob/directory-tree helpers are intentionally left to the client's native tools. See [`docs/TOOLS.md`](docs/TOOLS.md) for the full inventory and safety notes.
 
 ## Benchmarks (honest summary)
 
@@ -90,8 +101,9 @@ python scripts/bench_quick.py --repo click=/path/to/full-clone-of-click
 
 | Check | Result |
 |---|---|
-| Correctness | **317 passed, 3 skipped** Windows; **320 passed** Linux CI (skips are symlink tests on Windows); ruff/mypy/import-linter clean |
-| MCP context cost | `tools/list` schemas with richer 0.2.3 descriptions/params: **3,378 tokens curated** (13 tools, 15.4 KB) vs **4,476 tokens full** (18 tools, 20.4 KB) with `cl100k_base` (Python 3.14; serialization varies slightly by interpreter/SDK) |
+| Correctness | **277 passed, 3 skipped** Windows; **280 passed** Linux CI (skips are symlink tests on Windows); ruff/mypy/import-linter clean |
+| Runtime footprint | Base dependency tree: **6 packages** (`pydantic`, `structlog` + 4 transitive) vs 29 dependency packages with the previous full MCP SDK stack (30 installed including the project); no cryptography/HTTP/OAuth deps |
+| MCP context cost | `tools/list` schemas with enriched 0.2.3+ descriptions/params (unchanged in 0.3.0): **3,378 tokens curated** (13 tools, 15.4 KB) vs **4,476 tokens full** (18 tools, 20.4 KB) with `cl100k_base` (Python 3.14; serialization varies slightly by interpreter/SDK) |
 | Memory (optional LadybugDB bulk index) | click peak RSS **133.5 MB** (was 545?561 MB); 133?166 MB end-to-end across six repos with a 64 MiB pool + 1 writer thread |
 | Serena 2.1 (LSP MCP) pilot | click project index 4.3 s, 427.6 MB peak RSS, 5.0 MB cache; MCP startup 1.5 s, 3 tools / 952 `cl100k` tokens (REPL interface) |
 | codebase-memory-mcp 0.13.0 (WSL2/Linux) | click cold index 2.11 s, 27.5 MB peak RSS, 2.57 MiB index; 17-tool schema 6,364 `cl100k` tokens; Windows wrapper still fails (`could not load saved runtime settings`) |
@@ -119,14 +131,13 @@ python scripts/bench_quick.py --repo click=/path/to/full-clone-of-click
 
 ## Optional Extras
 
+Base install ships only the two runtime dependencies (`pydantic`, `structlog`); extras are opt-in.
+
 | Extra | What it adds |
 |---|---|
 | `storage` | `real_ladybug` persistent graph, Blue-Green snapshots, `--full` graph tools |
-| `analytics` | `duckdb` optional ontology export via `scripts/build_code_ontology.py` (no SQL MCP tool) |
-| `polyglot` | optional tree-sitter grammars |
-| `memory` | optional verifiable rule store (`colmena memory`) |
-| `bench` | `psutil` process sampling + `tiktoken` token counting for benchmark harnesses |
-| `dev` | pytest, ruff, mypy, import-linter, storage, analytics |
+| `bench` | MCP client (`mcp`), `psutil` process sampling and `tiktoken` token counting for benchmark harnesses |
+| `dev` | MCP client, pytest, ruff, mypy, import-linter, `psutil`, `real_ladybug` (LadybugDB tests) |
 
 ```bash
 python -m pip install -e ".[all]"

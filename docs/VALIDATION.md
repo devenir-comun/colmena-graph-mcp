@@ -1,7 +1,7 @@
 # Colmena MCP — Validation & Measured Results
 
-> Snapshot: **2026-12-17** (v0.2.0 cleanup baseline + v0.2.1/v0.2.2 hardening and
-> validation follow-ups; validated on Windows Python 3.12/3.14 plus CI test
+> Snapshot: **2026-12-17** (v0.2.x cleanup/hardening plus v0.3.0 lean runtime
+> and dependency cleanup; validated on Windows Python 3.12/3.14 plus CI test
 > suites on Linux/Windows Python 3.12 and clean-install smoke on 3.12/3.13/3.14).
 > Historical lab records below are intentionally archived from the pre-release
 > validation campaign and are not part of the clean public git history.
@@ -12,8 +12,8 @@
 
 ## 1. Correctness, tests and CI
 
-- Unit/integration suite: **317 passed, 3 skipped** on Windows Python 3.12
-  (`320 passed` on Linux CI). The 3 Windows skips are the symlink-creation
+- Unit/integration suite: **277 passed, 3 skipped** on Windows Python 3.12
+  (`280 passed` on Linux CI). The 3 Windows skips are the symlink-creation
   tests (`tests/test_symlink_safety.py` ×2 and `tests/test_mcp_hardening.py`
   ×1) where symlink creation is unavailable; all three run and pass on Linux.
 - `ruff check .`, `mypy app core infra`, `lint-imports --config .importlinter`:
@@ -243,6 +243,27 @@ after adding parameter descriptions, usage guidance and failure/limits notes for
 tool-definition quality; pre-enrichment it was 1,708. The heaviest schemas are
 `select_tests` (405), `pack_context` (335), `pr_risk_report` (334),
 `verify_claim` (300) and `read_file` (273).
+
+### 3.1c Lean runtime and dependency footprint (0.3.0)
+
+Raw JSON: [`validation/lean_runtime_2026-12-17.json`](validation/lean_runtime_2026-12-17.json).
+
+- **Base install (clean Python 3.14 venv, `pip install .`):** **6 runtime
+  dependency packages** (`annotated-types`, `pydantic`, `pydantic-core`,
+  `structlog`, `typing-extensions`, `typing-inspection`) versus 29 dependency
+  packages previously pulled by the full `mcp` SDK (30 installed including the
+  project; cryptography, pyjwt, starlette, uvicorn, sse-starlette, httpx2,
+  jsonschema, opentelemetry-api, python-multipart and their transitive deps
+  are no longer installed).
+- **Wire compatibility:** `tools/list` output for 13 curated and 18 full tools
+  is identical to 0.2.3; token counts remain 3,378 / 4,476 `cl100k_base`.
+  The stdlib raw JSON-RPC clean-install smoke passes (`curated=13 full=18`)
+  with `mcp` absent; the official `mcp` client remains in `[dev]`/`[bench]`
+  for interoperability tests.
+- **Docker:** `python:3.12-alpine` image builds to **116 MB**, runs as UID
+  10001, includes git, installs the same 6 base packages, and passes an MCP
+  `initialize` / `tools/list` / `search_code` handshake on a mounted repo.
+  `--build-arg EXTRAS=storage` adds LadybugDB (musllinux cp312 wheel).
 
 ### 3.2 `pack_context` vs real Aider `RepoMap` baseline (pilot)
 

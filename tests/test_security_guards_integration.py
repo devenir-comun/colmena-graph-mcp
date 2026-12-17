@@ -14,47 +14,6 @@ import pytest
 import app.mcp_server_full as srv
 
 
-def test_duckdb_helper_blocks_file_reads_and_engine_blocks_external_access(
-    tmp_path: Path, monkeypatch
-):
-    duckdb = pytest.importorskip("duckdb")
-    repo = tmp_path / "repo"
-    (repo / "data").mkdir(parents=True)
-    db_path = repo / "data" / "code_ontology.duckdb"
-    con = duckdb.connect(str(db_path))
-    con.execute("CREATE TABLE t AS SELECT 1 AS n")
-    con.close()
-    secret_txt = tmp_path / "secret.txt"
-    secret_txt.write_text("TOPSECRET", encoding="utf-8")
-    secret_csv = tmp_path / "secret.csv"
-    secret_csv.write_text("a,b\n1,2\n", encoding="utf-8")
-    monkeypatch.setattr(srv, "_PROJECT_ROOT", str(repo))
-
-    from core.sql_guard import validate_readonly_sql
-
-    blocked_queries = [
-        f"SELECT * FROM read_text('{secret_txt.as_posix()}')",
-        f"SELECT * FROM '{secret_csv.as_posix()}'",
-        f'SELECT * FROM "{secret_csv.as_posix()}"',
-        f"WITH x AS (SELECT E'\\'' AS s) SELECT * FROM read_text('{secret_txt.as_posix()}')",
-        f"SELECT 1; COPY (SELECT 'x') TO '{tmp_path / 'pwn.txt'}'",
-    ]
-    for sql in blocked_queries:
-        assert validate_readonly_sql(sql), sql
-    assert not (tmp_path / "pwn.txt").exists()
-
-    # The engine connection itself must refuse filesystem/network access even
-    # if a read-only SELECT were evaluated without the SQL guard.
-    raw = srv._get_duckdb()
-    assert raw is not None
-    try:
-        assert raw.execute("SELECT n FROM t").fetchall() == [(1,)]
-        with pytest.raises(Exception):
-            raw.execute(f"SELECT * FROM read_text('{secret_txt.as_posix()}')")
-    finally:
-        raw.close()
-
-
 @pytest.mark.asyncio
 async def test_query_code_graph_blocks_multi_statement_export(tmp_path: Path):
     lb = pytest.importorskip("real_ladybug")

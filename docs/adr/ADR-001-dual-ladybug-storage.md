@@ -33,4 +33,4 @@ Separate persistence into two distinct LadybugDB databases with different operat
 ## Consequences
 - Zero cross-process RW/RO lock collisions on Windows (Blue-Green for `core.active`, NATS single-writer bus for distributed workers).
 - Clean separation between rebuildable projections and auditable history.
-- Enforced hexagonal boundaries via `.importlinter` (`core` isolated from `infra/config/app`; `infra` isolated from `app`), with pure read-only guards (`core/cypher_guard.py`, `core/sql_guard.py`) protecting MCP/ACP entry points.
+- Enforced hexagonal boundaries via `.importlinter` (`core` isolated from `infra/config/app`; `infra` isolated from `app`), with a pure read-only guard (`core/cypher_guard.py`) protecting MCP/ACP entry points.

@@ -10,7 +10,7 @@ archives, branches, tags, or local artifacts into it.
 - [ ] `.env`, `.env.local`, and other local secrets are untracked and ignored
       (`.env.*` is ignored; only `.env.example` is tracked).
 - [ ] Runtime artifacts are untracked/ignored: `.colmena/`, `data/*.lbug`,
-      `*.duckdb`, `coverage_contexts*.json`, `benchmark-results/`, caches.
+      `coverage_contexts*.json`, `benchmark-results/`, caches.
 - [ ] No private workstation paths or usernames in tracked files, including
       `.json` reports. The CI public-hygiene check scans code, docs and JSON.
 - [ ] `git log --all -- .env` returns empty and `git log --all --oneline` shows
@@ -40,12 +40,12 @@ cd /tmp && /tmp/colmena-clean/bin/python -m scripts.install_smoke
 
 Verify MCP handshakes expose exactly **13 curated** tools by default and
 **18 full** tools with `--full` / `COLMENA_MCP_FULL=1`, and that the curated
-profile works without `[storage]` or `[analytics]`.
+profile works without `[storage]` or optional extras.
 
 ## 3. Version and release commit
 
 - [ ] `pyproject.toml` version matches the release tag (next release is
-      `v0.2.3`; `v0.2.1`/`v0.2.2` were previous `colmena-graph-mcp` releases and
+      `v0.3.0`; `v0.2.1`-`v0.2.3` were previous `colmena-graph-mcp` releases and
       `v0.2.0` was consumed by the legacy `colmena-mcp` distribution ? do not
       move or reuse those tags).
 - [ ] `README.md`, `CHANGELOG.md`, `docs/VALIDATION.md`, and
@@ -71,8 +71,8 @@ No PyPI API token is stored in GitHub Secrets; the workflow uses
 ## 5. Publish
 
 ```bash
-git tag -a v0.2.3 -m "v0.2.3 ? Multi-language local code intelligence MCP"
-git push origin v0.2.3
+git tag -a v0.3.0 -m "v0.3.0 - lean MCP runtime and dependency cleanup"
+git push origin v0.3.0
 ```
 
 The release workflow builds the wheel/sdist, runs `twine check`, installs the
@@ -81,7 +81,7 @@ publishes to PyPI, and creates the GitHub Release with the built artifacts.
 
 After the workflow succeeds:
 
-- [ ] `python -m pip install colmena-graph-mcp==0.2.3` works in a clean venv.
+- [ ] `python -m pip install colmena-graph-mcp==0.3.0` works in a clean venv.
 - [ ] `colmena --help`, `colmena doctor --path <repo>`, and
       `colmena mcp install --path <repo> --client opencode` work from the wheel.
 - [ ] Verify the PyPI page links to the new repository and Apache-2.0

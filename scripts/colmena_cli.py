@@ -292,18 +292,18 @@ def cmd_doctor(args) -> int:
     data_dir = _data_dir(root)
     print(f"  [OK] Data dir: {data_dir} ({'exists' if data_dir.exists() else 'will be created on index'})")
     try:
-        import mcp  # noqa: F401
-        print("  [OK] mcp installed")
+        import app.mcp_runtime  # noqa: F401
+        print("  [OK] MCP stdio runtime importable")
     except Exception as exc:
         ok = False
-        print(f"  [FAIL] mcp import failed: {exc}")
+        print(f"  [FAIL] MCP runtime import failed: {exc}")
     try:
         import infra.code_intel  # noqa: F401
         print("  [OK] core code intelligence importable")
     except Exception as exc:
         ok = False
         print(f"  [FAIL] infra.code_intel import failed: {exc}")
-    for module, label in (("real_ladybug", "storage (LadybugDB)"), ("duckdb", "analytics (DuckDB)")):
+    for module, label in (("real_ladybug", "storage (LadybugDB)"),):
         try:
             __import__(module)
             print(f"  [OK] {label} optional dep installed")
@@ -333,10 +333,10 @@ def cmd_health(args) -> int:
     print("=" * 40)
     ok = True
     checks = (
-        ("mcp", "mcp importable"),
+        ("app.mcp_runtime", "MCP stdio runtime importable"),
         ("infra.code_intel", "code intelligence importable"),
         ("core.cypher_guard", "Cypher guard importable"),
-        ("core.sql_guard", "SQL guard importable"),
+        ("infra.memory.verifiable_store", "verifiable memory store importable"),
     )
     for module, label in checks:
         try:
@@ -967,7 +967,7 @@ def build_parser() -> argparse.ArgumentParser:
 
         _cli_version = _dist_version("colmena-graph-mcp")
     except Exception:  # source checkout without installed metadata
-        _cli_version = "0.2.3"
+        _cli_version = "0.3.0"
     parser.add_argument(
         "--version", action="version", version=f"colmena-graph-mcp {_cli_version}"
     )

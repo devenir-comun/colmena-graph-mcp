@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "colmena-graph-mcp"
-version = "0.2.3"
+version = "0.3.0"
 description = "Colmena — local deterministic, $0-LLM code-intelligence MCP server for coding agents"
 requires-python = ">=3.12"
 authors = [{name = "devenir-comun contributors"}]
@@ -22,7 +22,7 @@ classifiers = [
 ]
 
 dependencies = [
-    "mcp>=2.3.0",
+    "pydantic>=2.12.0",
     "structlog>=24.1.0",
 ]
 
@@ -30,24 +30,13 @@ dependencies = [
 storage = [
     "real_ladybug>=0.15.0",
 ]
-analytics = [
-    "duckdb>=2.0.0",
-]
-polyglot = [
-    "tree-sitter>=0.22.0",
-    "tree-sitter-javascript",
-    "tree-sitter-typescript",
-    "tree-sitter-rust",
-    "tree-sitter-go",
-]
 bench = [
+    "mcp>=2.3.0",
     "psutil>=7.0.0",
     "tiktoken>=0.7.0",
 ]
-memory = [
-    "pydantic>=2.0.0",
-]
 dev = [
+    "mcp>=2.3.0",
     "pytest>=8.0.0",
     "pytest-asyncio>=0.23.0",
     "pytest-cov>=6.0.0",
@@ -56,10 +45,9 @@ dev = [
     "mypy>=1.8.0",
     "psutil>=7.0.0",
     "real_ladybug>=0.15.0",
-    "duckdb>=2.0.0",
     "import-linter>=2.0",
 ]
-all = ["colmena-graph-mcp[storage,analytics,polyglot,memory,bench,dev]"]
+all = ["colmena-graph-mcp[storage,bench,dev]"]
 
 [project.urls]
 Homepage = "https://github.com/devenir-comun/colmena-graph-mcp"
@@ -81,7 +69,7 @@ asyncio_mode = "auto"
 testpaths = ["tests"]
 addopts = "-p no:warnings"
 markers = [
-    "integration: tests that require external services (LadybugDB, DuckDB)",
+    "integration: tests that require external services (LadybugDB)",
 ]
 
 [tool.coverage.run]

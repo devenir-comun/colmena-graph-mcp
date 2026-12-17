@@ -15,15 +15,11 @@ Colmena MCP is designed to operate **local-first and read-only by default**:
   write/DDL/export clauses (including `COPY`) and multi-statement queries,
   on top of a read-only database handle. The curated 13-tool default profile
   does not require a database or optional extras.
-- **Optional analytics (not an MCP tool):** the optional DuckDB export script
-  (`scripts/build_code_ontology.py`) runs only fixed internal statements with
-  parameterized inserts and opens DuckDB with external access disabled
-  (`enable_external_access=false`). `core/sql_guard.py` exists for validating
-  any future read-only SQL surface; no SQL tool is exposed over MCP today.
 - **Git safety:** `select_tests`, `pr_risk_report`, and coverage-drift helpers
   run `git diff` with `--no-ext-diff --no-textconv` and validated commit
   references so a target repository cannot execute configured diff drivers.
-- **No required external services:** the base install opens no network sockets,
+- **No required external services:** the base runtime deps are only `pydantic`
+  and `structlog`; the base install opens no network sockets,
   sends no telemetry, and needs no LLM APIs. Optional storage is local-file
   only (`<data-dir>/*.lbug` inside the target repository: `.colmena/` after
   `colmena init`, otherwise `data/`).

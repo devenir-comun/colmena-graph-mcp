@@ -2,14 +2,11 @@
 
 Python uses the built-in ``ast`` module. The other indexed languages
 (JS/TS, Rust, Go, C/C++, Java, Kotlin, C#) use regex-based structural
-scanners over comment/string-masked source; they are not full AST
-parsers. A tree-sitter walker exists in this module but is not wired
-into ``parse_file`` dispatch for the indexed languages.
+scanners over comment/string-masked source; they are not full AST parsers.
 """
 
 from __future__ import annotations
 import ast
-import importlib.util
 import os
 import re
 import structlog
@@ -102,7 +99,7 @@ _LANG_BY_EXT = {
     ".php": "php",
 }
 
-# Extensions indexed by the default scanner (tree-sitter optional; regex fallback used).
+# Extensions indexed by the default scanner (regex-based structural parsers).
 SOURCE_EXTENSIONS = frozenset({
     ".py", ".rs", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs",
     ".go", ".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh", ".hxx", ".cu", ".cuh",
@@ -291,37 +288,7 @@ def _parse_python(file_path: str) -> ParsedFile:
     return result
 
 
-# ── Tree-sitter multi-language parser ──────────────────────────────
-
-_TS_PARSERS: dict[str, Any] = {}
-
-
-def _get_ts_parser(language: str) -> Any:
-    if language in _TS_PARSERS:
-        return _TS_PARSERS[language]
-    try:
-        import tree_sitter as ts
-        lang_map = {
-            "javascript": ("tree_sitter_javascript", "Language", "javascript"),
-            "typescript": ("tree_sitter_typescript", "Language", "typescript"),
-            "rust": ("tree_sitter_rust", "Language", "rust"),
-            "go": ("tree_sitter_go", "Language", "go"),
-        }
-        lang_info = lang_map.get(language)
-        if not lang_info:
-            return None
-        mod_name, lang_attr, _ = lang_info
-        mod = importlib.import_module(mod_name)
-        lang_cls = getattr(mod, lang_attr)
-        parser = ts.Parser(lang_cls)
-        _TS_PARSERS[language] = parser
-        return parser
-    except Exception:
-        log.debug("ts_parser_unavailable", language=language)
-        return None
-
-
-# ── Regex-based import scanner (fallback for all languages) ─────────
+# Regex-based import scanner
 
 _IMPORT_PATTERNS: dict[str, list[tuple[str, str, int, bool]]] = {
     "python": [
@@ -410,59 +377,8 @@ def parse_file(file_path: str) -> ParsedFile:
         return _parse_typescript(file_path, source, lang)
 
     result = ParsedFile(path=file_path, language=lang, loc=source.count("\n"))
-
-    # Try tree-sitter for other supported languages
-    ts_parser = _get_ts_parser(lang)
-    if ts_parser:
-        try:
-            tree = ts_parser.parse(bytes(source, "utf-8"))
-            result.docstring = ""
-            root = tree.root_node
-            cursor = root.walk()
-            _walk_ts_tree(cursor, result)
-        except Exception as e:
-            log.debug("ts_parse_fallback", file=file_path, error=str(e))
-
-    # Fallback: regex imports
     result.imports = _scan_imports_regex(file_path, lang)
-
     return result
-
-
-def _walk_ts_tree(cursor: Any, result: ParsedFile) -> None:
-    """Walk tree-sitter CST extracting functions, classes, exports."""
-    visited = set()
-    while True:
-        node = cursor.node
-        if node.id not in visited:
-            visited.add(node.id)
-            node_type = node.type
-
-            if node_type in ("function_declaration", "function_definition",
-                             "method_definition", "async_function_declaration"):
-                name_node = node.child_by_field_name("name")
-                if name_node:
-                    result.functions.append(ParsedFunction(
-                        name=name_node.text.decode("utf-8", errors="replace"),
-                        file_path=result.path,
-                        line_start=node.start_point[0] + 1,
-                        line_end=node.end_point[0] + 1,
-                    ))
-
-            elif node_type in ("class_declaration", "class_definition"):
-                name_node = node.child_by_field_name("name")
-                if name_node:
-                    result.classes.append(ParsedClass(
-                        name=name_node.text.decode("utf-8", errors="replace"),
-                        file_path=result.path,
-                        line_start=node.start_point[0] + 1,
-                        line_end=node.end_point[0] + 1,
-                    ))
-
-        if not cursor.goto_first_child():
-            while not cursor.goto_next_sibling():
-                if not cursor.goto_parent():
-                    return
 
 
 _CALL_RE = re.compile(r"(?<![A-Za-z0-9_$])([A-Za-z_$][A-Za-z0-9_$]*)\s*\(")
