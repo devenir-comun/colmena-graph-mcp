@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.3 ? 2026-12-17
+
+- **Tool-definition quality (Glama TDQS):** all 18 MCP tools (13 curated) now
+  have clearer purpose/behavior/returns/usage-limit descriptions, per-parameter
+  `Field` descriptions, human titles and read-only annotations, improving
+  tool discovery/selection in MCP clients and directory scoring.
+- **Context cost tradeoff:** the richer schemas increase `tools/list` from
+  1,692?1,708 to **3,378 `cl100k` tokens** curated (15.4 KB; full 4,476 / 20.4 KB)
+  measured on Python 3.14.
+- **Docs/listing:** README adds the compact Glama quality badge; token-cost
+  tables and PUBLISHING checklist updated for 0.2.3.
+
 ## 0.2.2 ? 2026-12-17
 
 - **Manifest-driven modules:** Rust files use the nearest `Cargo.toml`

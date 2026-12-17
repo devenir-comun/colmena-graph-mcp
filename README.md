@@ -4,6 +4,7 @@
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![PyPI](https://img.shields.io/pypi/v/colmena-graph-mcp)](https://pypi.org/project/colmena-graph-mcp/)
+[![Glama](https://glama.ai/mcp/servers/devenir-comun/colmena-graph-mcp/badges/score.svg)](https://glama.ai/mcp/servers/devenir-comun/colmena-graph-mcp)
 
 **Local, deterministic, $0-LLM code intelligence MCP server for coding agents** — Python, TypeScript/JavaScript, Go, Rust, C/C++, Java, Kotlin, and C#.
 
@@ -90,7 +91,7 @@ python scripts/bench_quick.py --repo click=/path/to/full-clone-of-click
 | Check | Result |
 |---|---|
 | Correctness | **317 passed, 3 skipped** Windows; **320 passed** Linux CI (skips are symlink tests on Windows); ruff/mypy/import-linter clean |
-| MCP context cost | `tools/list` schemas: **1,708 tokens curated** (13 tools, 7.7 KB) vs **2,204 tokens full** (18 tools, 10.0 KB) with `cl100k_base` (Python 3.12; 1,692/2,188 on 3.13 ? serialization varies slightly by interpreter/SDK) |
+| MCP context cost | `tools/list` schemas with richer 0.2.3 descriptions/params: **3,378 tokens curated** (13 tools, 15.4 KB) vs **4,476 tokens full** (18 tools, 20.4 KB) with `cl100k_base` (Python 3.14; serialization varies slightly by interpreter/SDK) |
 | Memory (optional LadybugDB bulk index) | click peak RSS **133.5 MB** (was 545?561 MB); 133?166 MB end-to-end across six repos with a 64 MiB pool + 1 writer thread |
 | Serena 2.1 (LSP MCP) pilot | click project index 4.3 s, 427.6 MB peak RSS, 5.0 MB cache; MCP startup 1.5 s, 3 tools / 952 `cl100k` tokens (REPL interface) |
 | codebase-memory-mcp 0.13.0 (WSL2/Linux) | click cold index 2.11 s, 27.5 MB peak RSS, 2.57 MiB index; 17-tool schema 6,364 `cl100k` tokens; Windows wrapper still fails (`could not load saved runtime settings`) |

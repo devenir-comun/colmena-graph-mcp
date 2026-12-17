@@ -2,181 +2,181 @@
   "curated": {
     "profile": "curated",
     "tool_count": 13,
-    "json_bytes": 7649,
-    "json_chars": 7649,
-    "proxy_chars_div4": 1912,
+    "json_bytes": 15416,
+    "json_chars": 15416,
+    "proxy_chars_div4": 3854,
     "tokens": {
-      "cl100k_base": 1692,
-      "o200k_base": 1759
+      "cl100k_base": 3378,
+      "o200k_base": 3471
     },
     "tools": [
       {
         "name": "search_code",
-        "bytes": 430,
-        "tokens_cl100k": 95
-      },
-      {
-        "name": "explain_symbol",
-        "bytes": 393,
-        "tokens_cl100k": 85
-      },
-      {
-        "name": "impact_analysis",
-        "bytes": 470,
-        "tokens_cl100k": 110
-      },
-      {
-        "name": "impact_analysis_batch",
-        "bytes": 506,
-        "tokens_cl100k": 107
-      },
-      {
-        "name": "select_tests",
-        "bytes": 1139,
+        "bytes": 1122,
         "tokens_cl100k": 247
       },
       {
+        "name": "explain_symbol",
+        "bytes": 927,
+        "tokens_cl100k": 200
+      },
+      {
+        "name": "impact_analysis",
+        "bytes": 1151,
+        "tokens_cl100k": 259
+      },
+      {
+        "name": "impact_analysis_batch",
+        "bytes": 1039,
+        "tokens_cl100k": 226
+      },
+      {
+        "name": "select_tests",
+        "bytes": 1877,
+        "tokens_cl100k": 405
+      },
+      {
         "name": "verify_claim",
-        "bytes": 689,
-        "tokens_cl100k": 157
+        "bytes": 1343,
+        "tokens_cl100k": 300
       },
       {
         "name": "find_coverage_blindspots",
-        "bytes": 530,
-        "tokens_cl100k": 122
+        "bytes": 1130,
+        "tokens_cl100k": 247
       },
       {
         "name": "find_hidden_coupling",
-        "bytes": 509,
-        "tokens_cl100k": 114
+        "bytes": 1039,
+        "tokens_cl100k": 234
       },
       {
         "name": "pack_context",
-        "bytes": 906,
-        "tokens_cl100k": 199
+        "bytes": 1504,
+        "tokens_cl100k": 335
       },
       {
         "name": "pr_risk_report",
-        "bytes": 924,
-        "tokens_cl100k": 220
+        "bytes": 1486,
+        "tokens_cl100k": 334
       },
       {
         "name": "get_code_stats",
-        "bytes": 327,
-        "tokens_cl100k": 72
+        "bytes": 810,
+        "tokens_cl100k": 176
       },
       {
         "name": "get_system_health",
-        "bytes": 367,
-        "tokens_cl100k": 81
+        "bytes": 798,
+        "tokens_cl100k": 166
       },
       {
         "name": "read_file",
-        "bytes": 471,
-        "tokens_cl100k": 107
+        "bytes": 1202,
+        "tokens_cl100k": 273
       }
     ]
   },
   "full": {
     "profile": "full",
     "tool_count": 18,
-    "json_bytes": 9957,
-    "json_chars": 9957,
-    "proxy_chars_div4": 2489,
+    "json_bytes": 20431,
+    "json_chars": 20431,
+    "proxy_chars_div4": 5107,
     "tokens": {
-      "cl100k_base": 2188,
-      "o200k_base": 2274
+      "cl100k_base": 4476,
+      "o200k_base": 4595
     },
     "tools": [
       {
         "name": "search_code",
-        "bytes": 430,
-        "tokens_cl100k": 95
-      },
-      {
-        "name": "explain_symbol",
-        "bytes": 393,
-        "tokens_cl100k": 85
-      },
-      {
-        "name": "impact_analysis",
-        "bytes": 470,
-        "tokens_cl100k": 110
-      },
-      {
-        "name": "impact_analysis_batch",
-        "bytes": 506,
-        "tokens_cl100k": 107
-      },
-      {
-        "name": "select_tests",
-        "bytes": 1139,
+        "bytes": 1122,
         "tokens_cl100k": 247
       },
       {
+        "name": "explain_symbol",
+        "bytes": 927,
+        "tokens_cl100k": 200
+      },
+      {
+        "name": "impact_analysis",
+        "bytes": 1151,
+        "tokens_cl100k": 259
+      },
+      {
+        "name": "impact_analysis_batch",
+        "bytes": 1039,
+        "tokens_cl100k": 226
+      },
+      {
+        "name": "select_tests",
+        "bytes": 1877,
+        "tokens_cl100k": 405
+      },
+      {
         "name": "verify_claim",
-        "bytes": 689,
-        "tokens_cl100k": 157
+        "bytes": 1343,
+        "tokens_cl100k": 300
       },
       {
         "name": "find_coverage_blindspots",
-        "bytes": 530,
-        "tokens_cl100k": 122
+        "bytes": 1130,
+        "tokens_cl100k": 247
       },
       {
         "name": "find_hidden_coupling",
-        "bytes": 509,
-        "tokens_cl100k": 114
+        "bytes": 1039,
+        "tokens_cl100k": 234
       },
       {
         "name": "pack_context",
-        "bytes": 906,
-        "tokens_cl100k": 199
+        "bytes": 1504,
+        "tokens_cl100k": 335
       },
       {
         "name": "pr_risk_report",
-        "bytes": 924,
-        "tokens_cl100k": 220
+        "bytes": 1486,
+        "tokens_cl100k": 334
       },
       {
         "name": "get_code_stats",
-        "bytes": 327,
-        "tokens_cl100k": 72
+        "bytes": 810,
+        "tokens_cl100k": 176
       },
       {
         "name": "find_circular_dependencies",
-        "bytes": 427,
-        "tokens_cl100k": 93
+        "bytes": 867,
+        "tokens_cl100k": 189
       },
       {
         "name": "query_code_graph",
-        "bytes": 463,
-        "tokens_cl100k": 106
+        "bytes": 1141,
+        "tokens_cl100k": 257
       },
       {
         "name": "find_hot_functions",
-        "bytes": 449,
-        "tokens_cl100k": 94
+        "bytes": 964,
+        "tokens_cl100k": 210
       },
       {
         "name": "find_high_coupling_modules",
-        "bytes": 432,
-        "tokens_cl100k": 94
+        "bytes": 897,
+        "tokens_cl100k": 197
       },
       {
         "name": "get_dependency_chain",
-        "bytes": 542,
-        "tokens_cl100k": 119
+        "bytes": 1151,
+        "tokens_cl100k": 255
       },
       {
         "name": "get_system_health",
-        "bytes": 367,
-        "tokens_cl100k": 81
+        "bytes": 798,
+        "tokens_cl100k": 166
       },
       {
         "name": "read_file",
-        "bytes": 471,
-        "tokens_cl100k": 107
+        "bytes": 1202,
+        "tokens_cl100k": 273
       }
     ]
   }

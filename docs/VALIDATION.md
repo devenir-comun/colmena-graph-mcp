@@ -229,18 +229,20 @@ JSON: [`validation/page_rank_6repos_2026-12-17.json`](validation/page_rank_6repo
 
 Measured from the real stdio MCP handshake (`scripts/benchmark_mcp_tools_tokens.py`);
 raw JSON: [`validation/mcp_tools_tokens_2026-12-17.json`](validation/mcp_tools_tokens_2026-12-17.json).
-Re-measured 2026-12-17 on Python 3.12 + `mcp==2.3.0` + pydantic 2.14.4
-(the 3.13 measurement is 1,692/2,188 — schema serialization varies
-slightly by interpreter/SDK):
+Re-measured after 0.2.3 tool-description enrichment on Python 3.14
+(pre-enrichment 0.2.1/0.2.2 was 1,692?1,708 / 2,188?2,204; schema
+serialization also varies slightly by interpreter/SDK):
 
 | Profile | Tools | JSON bytes | `cl100k_base` tokens | `o200k_base` tokens | chars/4 proxy |
 |---|---:|---:|---:|---:|---:|
-| Curated | 13 | 7,717 | **1,708** | 1,776 | 1,929 |
-| Full | 18 | 10,025 | **2,204** | 2,291 | 2,506 |
+| Curated | 13 | 15,416 | **3,378** | 3,471 | 3,854 |
+| Full | 18 | 20,431 | **4,476** | 4,595 | 5,107 |
 
-The 13-tool curated profile stays under 3,000 tokens (1,708 with `cl100k_base` on Python 3.12).
-The heaviest schemas are `select_tests` (247), `pr_risk_report` (220),
-`pack_context` (199), and `verify_claim` (157).
+The 13-tool curated profile is ~3.4k tokens (`cl100k_base`, Python 3.14)
+after adding parameter descriptions, usage guidance and failure/limits notes for
+tool-definition quality; pre-enrichment it was 1,708. The heaviest schemas are
+`select_tests` (405), `pack_context` (335), `pr_risk_report` (334),
+`verify_claim` (300) and `read_file` (273).
 
 ### 3.2 `pack_context` vs real Aider `RepoMap` baseline (pilot)
 
@@ -308,7 +310,7 @@ harness but was not completed in this session. GitNexus's likely strengths
 | Peak RSS during project index | 427.6 MB | 133.5 MB end-to-end bulk LadybugDB index (bounded); 74.1 MB in-memory peak |
 | Persisted cache / index size | 5.04 MB | 8.2 MiB optional `.lbug` (in-memory default needs no DB) |
 | MCP startup to `tools/list` | 1.49 s | ~2 s Python process startup including ontology |
-| MCP tools/list schema | 3 tools (REPL interface), 952 `cl100k` tokens | 13 curated tools, 1,708 `cl100k` tokens (Python 3.12) |
+| MCP tools/list schema | 3 tools (REPL interface), 952 `cl100k` tokens | 13 curated tools, 3,378 `cl100k` tokens (Python 3.14) |
 
 Serena's REPL interface is not directly comparable to Colmena's per-tool
 surface; the useful trade-off is semantic LSP precision (type-aware references)
@@ -329,7 +331,7 @@ normally, so the baseline was measured on Linux instead.
 | Persisted per-repo index | 2.57 MiB `.codebase-memory/graph.db.zst` | 8.2 MiB optional `.lbug` (in-memory default needs no DB) |
 | Graph extracted | 3,214 nodes / 14,016 edges (165 files) | 2,152 nodes / 6,166 edges (91 source files) |
 | MCP startup to `tools/list` | 0.69 s | ~2 s Python process startup including ontology |
-| MCP `tools/list` schema | 17 tools, **6,364** `cl100k` tokens (23.4 KB) | 13 curated tools, **1,692** `cl100k` tokens (7.6 KB) |
+| MCP `tools/list` schema | 17 tools, **6,364** `cl100k` tokens (23.4 KB) | 13 curated tools, **3,378** `cl100k` tokens (15.4 KB) |
 | Tool latency (search / trace) | 14 ms / 12 ms | `impact_analysis` ~4–26 ms, `select_tests` ~5–16 ms (per repo) |
 
 The 352 MB cache under `~/.cache/codebase-memory-mcp` is the one-time shared

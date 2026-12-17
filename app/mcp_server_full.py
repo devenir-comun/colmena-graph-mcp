@@ -15,10 +15,12 @@ import sys
 import threading
 import time
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
 import structlog
 from mcp.server.mcpserver import MCPServer
+from mcp.types import ToolAnnotations
+from pydantic import Field
 
 structlog.configure(
     logger_factory=structlog.PrintLoggerFactory(file=sys.stderr),
@@ -31,7 +33,7 @@ try:
 
     __version__ = _dist_version("colmena-graph-mcp")
 except Exception:  # source checkout without installed metadata
-    __version__ = "0.2.2"
+    __version__ = "0.2.3"
 
 _PROJECT_ROOT = os.path.abspath(os.environ.get("COLMENA_TARGET_REPO") or os.getcwd())
 
@@ -95,10 +97,41 @@ def _safe_path(path: str) -> str | None:
 mcp = MCPServer("Colmena-Graph-MCP", version=__version__)
 
 
+_TOOL_TITLES = {
+    "impact_analysis": "Impact Analysis",
+    "impact_analysis_batch": "Impact Analysis (Batch)",
+    "pack_context": "Pack Context",
+    "pr_risk_report": "PR Risk Report",
+    "select_tests": "Select Tests",
+    "explain_symbol": "Explain Symbol",
+    "verify_claim": "Verify Claim",
+    "search_code": "Search Code",
+    "read_file": "Read File",
+    "get_code_stats": "Get Code Stats",
+    "get_system_health": "Get System Health",
+    "find_coverage_blindspots": "Find Coverage Blindspots",
+    "find_hidden_coupling": "Find Hidden Coupling",
+    "find_circular_dependencies": "Find Circular Dependencies",
+    "query_code_graph": "Query Code Graph",
+    "find_hot_functions": "Find Hot Functions",
+    "find_high_coupling_modules": "Find High-Coupling Modules",
+    "get_dependency_chain": "Get Dependency Chain",
+}
+_TOOL_ANNOTATIONS = ToolAnnotations(
+    read_only_hint=True,
+    destructive_hint=False,
+    idempotent_hint=True,
+    open_world_hint=False,
+)
+
+
 def _tool(fn):
     """Register a tool only when it belongs to the active MCP profile."""
     if _FULL_MODE or fn.__name__ in _CURATED_TOOLS:
-        return mcp.tool()(fn)
+        return mcp.tool(
+            title=_TOOL_TITLES.get(fn.__name__),
+            annotations=_TOOL_ANNOTATIONS,
+        )(fn)
     return fn
 
 
@@ -523,8 +556,14 @@ def _get_duckdb(path: str = "data/code_ontology.duckdb") -> Any:
 # ── Code intelligence ────────────────────────────────────────────────────────
 
 @_tool
-async def search_code(query: str, limit: int = 10) -> str:
-    """Search codebase for functions, classes, and files."""
+async def search_code(
+    query: Annotated[str, Field(description="Symbol name, partial name, docstring keyword, or natural query to search for.")],
+    limit: Annotated[int, Field(description="Maximum number of ranked hits to return (1-100; default 10).")] = 10,
+) -> str:
+    """Search the indexed code graph for functions, classes and files by name, qualified name or docstring.
+
+    Returns a JSON array of ranked hits with name, type, file, line/module and docstring preview. If nothing matches, returns token-overlap and fuzzy suggestions annotated `suggested: true`. Use this to locate symbols or files; use read_file to inspect contents or explain_symbol for callers/callees. Read-only; requires an indexed repository.
+    """
     graph = _get_ontology()
     if not graph:
         return json.dumps({"error": "ontology not built"})
@@ -537,8 +576,13 @@ async def search_code(query: str, limit: int = 10) -> str:
 
 
 @_tool
-async def explain_symbol(symbol: str) -> str:
-    """Get full explanation: definition, callers, callees, ADRs."""
+async def explain_symbol(
+    symbol: Annotated[str, Field(description="Exact or qualified symbol name to explain (e.g. Context or Alpha.run).")],
+) -> str:
+    """Explain one indexed symbol: definition location, direct callers and callees, affected modules and ADR references.
+
+    Returns a JSON object for a quick 360-degree summary of a function or class. Use after search_code when you need context around one symbol; use impact_analysis for deeper tiered blast radius. Read-only; returns an error object if the symbol is not indexed.
+    """
     graph = _get_ontology()
     if not graph:
         return json.dumps({"error": "ontology not built"})
@@ -547,8 +591,14 @@ async def explain_symbol(symbol: str) -> str:
 
 
 @_tool
-async def impact_analysis(symbol: str, max_depth: int = 3) -> str:
-    """Tiered Blast Radius v2 (L1 Direct / L2 Transitive / L3 Hot-Fragile)."""
+async def impact_analysis(
+    symbol: Annotated[str, Field(description="Symbol name to analyze; choose a precise name from search_code first.")],
+    max_depth: Annotated[int, Field(description="Maximum hops for transitive callers (clamped 2-6; default 3).")] = 3,
+) -> str:
+    """Compute a tiered blast radius for one symbol: L1 direct callers/callees, L2 transitive callers, L3 hot/fragile nodes, affected modules, risk level and recommended real test files.
+
+    Use before changing or deleting a function or class. Call edges are static heuristic candidates (name based, not a type-resolved oracle), so treat callers as candidates. Returns compact JSON with l1_direct, l2_transitive, l3_hot_fragile and recommended_tests. Read-only.
+    """
     graph = _get_ontology()
     if not graph:
         return json.dumps({"error": "ontology not built"})
@@ -557,8 +607,14 @@ async def impact_analysis(symbol: str, max_depth: int = 3) -> str:
 
 
 @_tool
-async def impact_analysis_batch(symbols: list[str], max_depth: int = 3) -> str:
-    """Batch Blast Radius v2 across multiple symbols in one call."""
+async def impact_analysis_batch(
+    symbols: Annotated[list[str], Field(description="List of symbol names to analyze in one call.")],
+    max_depth: Annotated[int, Field(description="Maximum hops for transitive callers per symbol (clamped 2-6; default 3).")] = 3,
+) -> str:
+    """Compute tiered blast-radius summaries for several symbols in one call.
+
+    Use for multi-symbol refactors or PRs instead of calling impact_analysis repeatedly; semantics and the heuristic call-graph caveat are identical. Returns JSON keyed by symbol with L1/L2/L3 data and recommended tests. Read-only.
+    """
     graph = _get_ontology()
     if not graph:
         return json.dumps({"error": "ontology not built"})
@@ -568,18 +624,15 @@ async def impact_analysis_batch(symbols: list[str], max_depth: int = 3) -> str:
 
 @_tool
 async def select_tests(
-    changed_files: list[str],
-    max_depth: int = 2,
-    changed_lines: dict[str, list[int]] | None = None,
-    use_git_diff: bool = False,
-    granularity: str = "hunk",
+    changed_files: Annotated[list[str], Field(description="Repo-relative changed file paths, e.g. ['src/app.py'].")],
+    max_depth: Annotated[int, Field(description="Maximum graph hops from changed files to tests (clamped 1-6; default 2).")] = 2,
+    changed_lines: Annotated[dict[str, list[int]] | None, Field(description="Optional map of repo-relative path to changed 1-based line numbers for hunk-level precision.")] = None,
+    use_git_diff: Annotated[bool, Field(description="When true and changed_lines is empty, parse the current git diff for changed_files.")] = False,
+    granularity: Annotated[str, Field(description="'hunk' (default, exact changed lines) or 'enclosing_symbol' (any line in the enclosing function/method).")] = "hunk",
 ) -> str:
-    """Select the minimal ranked set of regression tests covering changed_files (or changed_lines).
+    """Select a minimal ranked set of existing regression tests covering changed files or lines.
 
-    Combines static imports/call graph/convention with dynamic coverage contexts when
-    available, reports coverage freshness (fresh/partial/stale/missing), and supports
-    granularity="hunk" (exact changed lines) or granularity="enclosing_symbol" (any line
-    of the enclosing function/method).
+    Combines static imports, call graph, naming conventions and fresh dynamic coverage contexts; returns selected tests with reasons/confidence, suite reduction, a runner-aware command (pytest, cargo grouped by crate, go test or vitest), fallback flag, coverage freshness and missing/unindexed diagnostics. Use before running tests for a change. It never invents test files and fails closed on stale graphs. Read-only.
     """
     if granularity not in {"hunk", "enclosing_symbol"}:
         return json.dumps({"error": "granularity must be hunk or enclosing_symbol"})
@@ -675,12 +728,13 @@ async def select_tests(
 
 
 @_tool
-async def verify_claim(claim_type: str, target: str) -> str:
-    """Audit an LLM claim against the deterministic graph with evidence.
+async def verify_claim(
+    claim_type: Annotated[str, Field(description="Claim type: no_callers, unused_symbol, has_callers, has_transitive_callers, no_transitive_callers, no_importers, symbol_exists, no_core_violation, or profile-backed endpoint_*/channel_*/schema_*.")],
+    target: Annotated[str, Field(description="Symbol name, repo-relative file path, or profile target the claim refers to.")],
+) -> str:
+    """Audit a claim against the deterministic indexed graph and return CONFIRMED or REFUTED with evidence.
 
-    Supported claim types: no_callers, unused_symbol, has_callers,
-    has_transitive_callers, no_transitive_callers, no_importers, symbol_exists,
-    no_core_violation, plus profile-backed endpoint_*, channel_*, and schema_* claims.
+    Supported claim types: no_callers, unused_symbol, has_callers, has_transitive_callers, no_transitive_callers, no_importers, symbol_exists, no_core_violation, plus profile-backed endpoint_*, channel_* and schema_* claims. Use to check caller/importer/liveness assertions; this tests internal consistency with the indexed graph, not independent semantic truth, and depends on parsed call/import edges. Read-only.
     """
     graph = _get_ontology()
     if not graph:
@@ -696,8 +750,14 @@ async def verify_claim(claim_type: str, target: str) -> str:
 
 
 @_tool
-async def find_coverage_blindspots(min_importers: int = 2, min_churn: int = 2) -> str:
-    """Find high-fan-in / high-churn files lacking in-process test coverage, plus dead-code candidates."""
+async def find_coverage_blindspots(
+    min_importers: Annotated[int, Field(description="Minimum number of importing files for a file to be flagged (default 2).")] = 2,
+    min_churn: Annotated[int, Field(description="Minimum git churn count in the last 100 commits (default 2).")] = 2,
+) -> str:
+    """Find high-fan-in or high-churn files lacking in-process observed coverage, plus dead-code candidates.
+
+    Uses the indexed graph, recent git churn and optional dynamic coverage contexts; returns a JSON report with blindspots and dead-code candidates. Use to prioritize test coverage work; dead-code findings are conservative and are not proof under reflection or dynamic dispatch. Read-only.
+    """
     graph = _get_ontology()
     if not graph:
         return json.dumps({"error": "ontology not built"})
@@ -729,8 +789,14 @@ async def find_coverage_blindspots(min_importers: int = 2, min_churn: int = 2) -
 
 
 @_tool
-async def find_hidden_coupling(min_count: int = 2, min_weight: float = 0.25) -> str:
-    """Detect file pairs with strong git co-change but zero AST edges (hidden architectural debt)."""
+async def find_hidden_coupling(
+    min_count: Annotated[int, Field(description="Minimum co-change count for a file pair (default 2).")] = 2,
+    min_weight: Annotated[float, Field(description="Minimum normalized co-change weight (0-1; default 0.25).")] = 0.25,
+) -> str:
+    """Detect file pairs that co-change frequently in git history but have no AST/import edge between them.
+
+    Scans the last 120 commits and returns ranked pairs with co-change count/weight and confidence for architectural review. Co-change is correlation, not proof of a dependency. Use during architecture audits or PR-risk deep dives. Read-only.
+    """
     graph = _get_ontology()
     if not graph:
         return json.dumps({"error": "ontology not built"})
@@ -745,12 +811,15 @@ async def find_hidden_coupling(min_count: int = 2, min_weight: float = 0.25) -> 
 
 
 @_tool
-async def pack_context(seed_file: str, token_budget: int = 3000, top_k: int = 8, seed_token_budget: int = 0) -> str:
-    """Pack seed_file plus AST signatures/docstrings of top-K impacted neighbors within token_budget.
+async def pack_context(
+    seed_file: Annotated[str, Field(description="Repo-relative path of the seed file to pack context for; it must be indexed.")],
+    token_budget: Annotated[int, Field(description="Total token budget for seed plus neighbors (clamped 1-50000; default 3000).")] = 3000,
+    top_k: Annotated[int, Field(description="Maximum ranked impacted neighbors to include (clamped 1-50; default 8).")] = 8,
+    seed_token_budget: Annotated[int, Field(description="Optional token cap for the seed file itself; 0 uses half of token_budget.")] = 0,
+) -> str:
+    """Build a token-budgeted context pack for one indexed file: seed content plus signatures/docstrings of top-K graph-impacted neighbors.
 
-    The seed is capped at half of token_budget unless seed_token_budget is provided.
-    A relative-score guard (0.12 by default) drops low-signal neighbor fill; output includes
-    neighbor_tokens, neighbor_token_share, neighbors_filtered_by_score and score_guard_ratio.
+    Low-signal neighbors below 0.12 of the top candidate score are filtered by default. Use before reading many files manually; returns text plus token accounting (tokens_used, neighbor_tokens, neighbor_token_share, neighbors_filtered_by_score). Discovery aid, not a change oracle; seed_file must stay inside the repository. Read-only.
     """
     graph = _get_ontology()
     if not graph:
@@ -800,16 +869,14 @@ async def pack_context(seed_file: str, token_budget: int = 3000, top_k: int = 8,
 
 @_tool
 async def pr_risk_report(
-    changed_files: list[str],
-    use_git_diff: bool = False,
-    top_k: int = 8,
-    granularity: str = "hunk",
+    changed_files: Annotated[list[str], Field(description="Repo-relative changed file paths to assess for PR risk.")],
+    use_git_diff: Annotated[bool, Field(description="When true, parse the current git diff for changed files instead of only names.")] = False,
+    top_k: Annotated[int, Field(description="Number of impacted files/tests to rank (default 8).")] = 8,
+    granularity: Annotated[str, Field(description="'hunk' (default) or 'enclosing_symbol' for line-level test selection.")] = "hunk",
 ) -> str:
-    """Generate a PR risk gate report (hub fan-in, blast radius, tests, co-changes).
+    """Generate a PR risk gate report for changed files: hub fan-in, blast radius, required tests and co-change candidates.
 
-    Returns risk_level/risk_score/risk_factors, impacted_files, probable_cochanges
-    (strong co-change weight >= 0.6), suggested_cochanges (weight >= 0.25 with confidence),
-    and required_tests. Coverage freshness and unindexed changed files are reported explicitly.
+    Returns risk_level/risk_score/risk_factors, impacted_files, probable_cochanges (weight >= 0.6), suggested_cochanges (weight >= 0.25 with confidence), required_tests, test reduction and explicit coverage freshness/unindexed-file diagnostics. Use before opening or merging a PR; risk is heuristic and callers are candidates. Read-only.
     """
     if granularity not in {"hunk", "enclosing_symbol"}:
         return json.dumps({"error": "granularity must be hunk or enclosing_symbol"})
@@ -886,7 +953,10 @@ async def pr_risk_report(
 
 @_tool
 async def get_code_stats() -> str:
-    """Codebase statistics: modules, files, functions, classes."""
+    """Return deterministic codebase statistics from the indexed ontology.
+
+    Reports module, file, function and class totals plus per-module counts. Module identity is manifest-aware for Rust (Cargo.toml package.name), Go (go.mod module path) and TS/JS (nearest package.json name); Python keeps path-based modules. Use to orient yourself in a repository or verify indexing coverage. Read-only; takes no parameters.
+    """
     graph = _get_ontology()
     if not graph:
         return json.dumps({"error": "ontology not built", "repo_root": _PROJECT_ROOT})
@@ -900,8 +970,13 @@ async def get_code_stats() -> str:
 
 
 @_tool
-async def find_circular_dependencies(max_depth: int = 4) -> str:
-    """Find circular function call chains (lengths 2..max_depth)."""
+async def find_circular_dependencies(
+    max_depth: Annotated[int, Field(description="Maximum cycle length to search (clamped 2-6; default 4).")] = 4,
+) -> str:
+    """Find circular function call chains of length 2..max_depth in the indexed call graph.
+
+    Requires the optional [storage] LadybugDB index; returns a bounded JSON list of cycles with functions/modules. Use for architecture audits; call edges are static heuristic candidates. Read-only.
+    """
     conn = _get_ladybug()
     if not conn:
         return json.dumps({"error": "LadybugDB not available"})
@@ -973,8 +1048,14 @@ def _mask_cypher_for_limit_scan(query: str) -> str:
 
 
 @_tool
-async def query_code_graph(cypher: str, limit: int = 50) -> str:
-    """Execute Cypher against LadybugDB code graph (strictly read-only)."""
+async def query_code_graph(
+    cypher: Annotated[str, Field(description="Read-only Cypher query against the LadybugDB code graph schema; write/DDL/COPY/EXPORT and multi-statement queries are rejected.")],
+    limit: Annotated[int, Field(description="Maximum rows/materialization bound (clamped 1-500; default 50); an existing numeric LIMIT is clamped.")] = 50,
+) -> str:
+    """Run a read-only Cypher query against the optional LadybugDB code graph.
+
+    Requires --full and [storage]. The guard rejects write/DDL/COPY/EXPORT/multi-statement queries; LIMIT is injected/clamped to bound materialization and rows are returned as JSON data. Use for advanced custom graph queries; prefer dedicated tools for common tasks. Read-only.
+    """
     from core.cypher_guard import validate_readonly_cypher
     err = validate_readonly_cypher(cypher)
     if err:
@@ -1022,8 +1103,14 @@ async def query_code_graph(cypher: str, limit: int = 50) -> str:
 
 
 @_tool
-async def find_hot_functions(threshold: int = 10, limit: int = 20) -> str:
-    """Find functions with complexity above threshold."""
+async def find_hot_functions(
+    threshold: Annotated[int, Field(description="Minimum cyclomatic complexity to report (default 10).")] = 10,
+    limit: Annotated[int, Field(description="Maximum functions to return (clamped 1-500; default 20).")] = 20,
+) -> str:
+    """Find indexed functions whose cyclomatic complexity exceeds threshold, ordered by complexity descending.
+
+    Requires the optional [storage] LadybugDB index and returns name/module/complexity rows. Use to spot refactoring hotspots; complexity is not a coverage or risk score. Read-only.
+    """
     conn = _get_ladybug()
     if not conn:
         return json.dumps({"error": "LadybugDB not available"})
@@ -1044,8 +1131,13 @@ async def find_hot_functions(threshold: int = 10, limit: int = 20) -> str:
 
 
 @_tool
-async def find_high_coupling_modules(min_files: int = 5) -> str:
-    """Find modules with high coupling (many files depending on them)."""
+async def find_high_coupling_modules(
+    min_files: Annotated[int, Field(description="Minimum number of dependent files for a module to be reported (default 5).")] = 5,
+) -> str:
+    """List indexed code modules with at least min_files files depending on them, ordered by dependent-file count.
+
+    Requires the optional [storage] LadybugDB index. Module identity follows repository manifests for Rust/Go/TS-JS. Use to find highly coupled modules for architecture review. Read-only.
+    """
     conn = _get_ladybug()
     if not conn:
         return json.dumps({"error": "LadybugDB not available"})
@@ -1063,8 +1155,15 @@ async def find_high_coupling_modules(min_files: int = 5) -> str:
 
 
 @_tool
-async def get_dependency_chain(symbol: str, direction: str = "upstream", limit: int = 20) -> str:
-    """Trace callers (upstream) or callees (downstream) of a symbol."""
+async def get_dependency_chain(
+    symbol: Annotated[str, Field(description="Symbol name substring to trace in direct caller/callee edges.")],
+    direction: Annotated[str, Field(description="'upstream' (callers) or 'downstream' (callees); default upstream.")] = "upstream",
+    limit: Annotated[int, Field(description="Maximum rows to return (clamped 1-200; default 20).")] = 20,
+) -> str:
+    """Trace direct caller->callee function edges involving symbol, upstream (callers) or downstream (callees).
+
+    Requires the optional [storage] LadybugDB index; returns from/to/module triples as JSON. Use as a lightweight chain locator; call resolution is heuristic and only direct edges are shown. Read-only.
+    """
     conn = _get_ladybug()
     if not conn:
         return json.dumps({"error": "LadybugDB not available"})
@@ -1096,7 +1195,10 @@ async def get_dependency_chain(symbol: str, direction: str = "upstream", limit: 
 
 @_tool
 async def get_system_health() -> str:
-    """Check health: Python, server pid/commit, LadybugDB, ontology, available deps, coverage."""
+    """Report server and repository health: Python version, server pid/commit, target repo/data dir, ontology counts, LadybugDB availability and optional dependency/coverage status.
+
+    Use first to verify that indexing, storage and optional extras are healthy before trusting other tool results. Returns a JSON object with clear availability flags and errors. Read-only; takes no parameters.
+    """
     result: dict[str, Any] = {
         "python": sys.version.split()[0] if hasattr(sys, 'version') else "?",
         "repo_root": _PROJECT_ROOT,
@@ -1237,8 +1339,15 @@ def _read_denied(safe: str, requested: str | None = None) -> bool:
 
 
 @_tool
-async def read_file(path: str, offset: int = 0, limit: int = 100) -> str:
-    """Read lines from a file within the project."""
+async def read_file(
+    path: Annotated[str, Field(description="Repo-relative file path; absolute paths are accepted only if they stay inside the repository.")],
+    offset: Annotated[int, Field(description="0-based line offset at which to start reading (>=0; default 0).")] = 0,
+    limit: Annotated[int, Field(description="Maximum number of lines to return (clamped 1-500; default 100).")] = 100,
+) -> str:
+    """Read numbered lines from a file inside the target repository.
+
+    Paths are resolved against the repo root; traversal and symlink escapes are rejected. Secret-shaped files (.env*, .git/**, keys/credentials) are denied by default unless COLMENA_ALLOW_SECRET_FILES=1, and files over 10 MiB are rejected. Returns numbered lines; use search_code first to locate the path. Read-only.
+    """
     safe = _safe_path(path)
     if not safe:
         return json.dumps({"error": "path outside project root"})
