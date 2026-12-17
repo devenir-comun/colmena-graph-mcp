@@ -12,10 +12,12 @@
 
 ## 1. Correctness, tests and CI
 
-- Unit/integration suite: **277 passed, 3 skipped** on Windows Python 3.12
-  (`280 passed` on Linux CI). The 3 Windows skips are the symlink-creation
-  tests (`tests/test_symlink_safety.py` ×2 and `tests/test_mcp_hardening.py`
-  ×1) where symlink creation is unavailable; all three run and pass on Linux.
+- Unit/integration suite: **280 passed** on Windows CI and **279 passed,
+  1 skipped** on Linux CI (Python 3.12; the Linux skip is the Windows-junction-only
+  test in `tests/test_p0_hardening.py`). A local Windows checkout without
+  symlink creation reports 277 passed, 3 skipped (the symlink-creation tests
+  in `tests/test_symlink_safety.py` and `tests/test_mcp_hardening.py`); those
+  3 pass on both CI runners.
 - `ruff check .`, `mypy app core infra`, `lint-imports --config .importlinter`:
   clean.
 - GitHub Actions CI: lint (ruff/mypy/import-linter/public hygiene), full

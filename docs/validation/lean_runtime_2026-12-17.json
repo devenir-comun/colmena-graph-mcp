@@ -42,8 +42,9 @@
     "o200k_base_full": 4595
   },
   "tests": {
-    "windows_python_3_12": {"passed": 277, "skipped": 3},
-    "linux_ci_python_3_12": {"passed": 280, "note": "the 3 Windows symlink skips run on Linux"},
+    "windows_ci_python_3_12": {"passed": 280, "skipped": 0},
+    "linux_ci_python_3_12": {"passed": 279, "skipped": 1, "skip": "Windows junction test (os.name != nt)"},
+    "local_windows_python_3_14": {"passed": 277, "skipped": 3, "skip": "symlink creation unavailable in local shell"},
     "lint": "ruff, mypy, import-linter, ci_import_check clean"
   },
   "clean_install_smoke": {
@@ -58,6 +59,8 @@
     "uid": 10001,
     "git_included": true,
     "installed_runtime_packages_excluding_project": 6,
-    "handshake": "initialize + tools/list + search_code OK on mounted /workspace"
+    "handshake": "initialize + tools/list + search_code OK on mounted /workspace",
+    "storage_build_arg_image_size": "152MB",
+    "storage_import": "real_ladybug OK (musllinux cp312 wheel)"
   }
 }
