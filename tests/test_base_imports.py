@@ -11,7 +11,7 @@ def test_import_check_passes_without_optional_dependencies():
     repo_root = Path(__file__).resolve().parents[1]
     code = (
         "import runpy, sys\n"
-        "for name in ('real_ladybug', 'duckdb', 'tree_sitter', 'psutil'):\n"
+        "for name in ('mcp', 'real_ladybug', 'psutil'):\n"
         "    sys.modules[name] = None\n"
         "runpy.run_path('scripts/ci_import_check.py', run_name='__main__')\n"
     )

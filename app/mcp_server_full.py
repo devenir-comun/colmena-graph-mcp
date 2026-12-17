@@ -18,9 +18,9 @@ from pathlib import Path
 from typing import Annotated, Any
 
 import structlog
-from mcp.server.mcpserver import MCPServer
-from mcp.types import ToolAnnotations
 from pydantic import Field
+
+from app.mcp_runtime import MCPServer
 
 structlog.configure(
     logger_factory=structlog.PrintLoggerFactory(file=sys.stderr),
@@ -33,7 +33,7 @@ try:
 
     __version__ = _dist_version("colmena-graph-mcp")
 except Exception:  # source checkout without installed metadata
-    __version__ = "0.2.3"
+    __version__ = "0.3.0"
 
 _PROJECT_ROOT = os.path.abspath(os.environ.get("COLMENA_TARGET_REPO") or os.getcwd())
 
@@ -117,12 +117,12 @@ _TOOL_TITLES = {
     "find_high_coupling_modules": "Find High-Coupling Modules",
     "get_dependency_chain": "Get Dependency Chain",
 }
-_TOOL_ANNOTATIONS = ToolAnnotations(
-    read_only_hint=True,
-    destructive_hint=False,
-    idempotent_hint=True,
-    open_world_hint=False,
-)
+_TOOL_ANNOTATIONS = {
+    "readOnlyHint": True,
+    "destructiveHint": False,
+    "idempotentHint": True,
+    "openWorldHint": False,
+}
 
 
 def _tool(fn):
@@ -530,25 +530,6 @@ def _maybe_auto_refresh_coverage(cov_path: str) -> dict[str, Any] | None:
             "reason": "error",
             "error": f"{type(exc).__name__}: {exc}",
         }
-
-
-def _get_duckdb(path: str = "data/code_ontology.duckdb") -> Any:
-    resolved = _safe_path(path)
-    if not resolved:
-        return None
-    if os.path.exists(resolved):
-        try:
-            import duckdb
-            # Defense in depth: even if the SQL guard missed a pattern, the engine
-            # itself must not read/write host files or perform network access.
-            return duckdb.connect(
-                resolved,
-                read_only=True,
-                config={"enable_external_access": "false"},
-            )
-        except Exception:
-            pass
-    return None
 
 
 # ── Tools ────────────────────────────────────────────────────────────────────
@@ -1236,20 +1217,6 @@ async def get_system_health() -> str:
         result["ontology_error"] = _ONTOLOGY_ERROR or "unknown"
     if graph and isinstance(result.get("ladybug_nodes"), int):
         result["ladybug_matches_ontology"] = result["ladybug_nodes"] == graph.node_count
-    duck = _get_duckdb()
-    if duck is not None:
-        try:
-            duck.close()
-        except Exception:
-            pass
-        result["duckdb"] = "available"
-    else:
-        result["duckdb"] = "not found"
-    try:
-        import tree_sitter  # noqa: F401
-        result["tree_sitter"] = "available"
-    except Exception:
-        result["tree_sitter"] = "not installed"
     return json.dumps(result, indent=2, default=str)
 
 

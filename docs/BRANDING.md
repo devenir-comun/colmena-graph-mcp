@@ -12,7 +12,7 @@
 | Social preview | [`assets/social-preview.jpg`](assets/social-preview.jpg) | GitHub repository social preview (1280×640) |
 | Organization mark | [`assets/devenir-comun-logo.jpg`](assets/devenir-comun-logo.jpg) | Devenir Común organization identity |
 
-The architecture diagram labels `[storage]` (LadybugDB) as optional and the parser layer as built-in AST parsers with optional tree-sitter support. The brand sheet shows the project license as **Apache-2.0** and does not display unmeasured star counts.
+The architecture diagram labels `[storage]` (LadybugDB) as optional and the parser layer as built-in AST/regex parsers. The brand sheet shows the project license as **Apache-2.0** and does not display unmeasured star counts.
 
 ## Palette (approximate)
 

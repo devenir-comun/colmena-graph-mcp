@@ -3,8 +3,7 @@
 The server (`app/mcp_server_full.py`) exposes two profiles:
 
 - **Curated (default): 13 high-signal tools** — optimized for reliable agent
-  selection; every tool works in the base install without optional storage or
-  analytics extras.
+  selection; every tool works in the base install without optional storage.
 - **Full (`--full` / `COLMENA_MCP_FULL=1`): 18 tools** — adds 5 LadybugDB-backed
   graph/architecture tools for power users who install the `[storage]` extra and
   have an indexed graph.
@@ -31,7 +30,7 @@ that those clients lack.
 | 8 | `search_code` | `query`, `limit=10` | Search functions, classes and files by name/docstring; JSON results with file/line/module; empty results return token/fuzzy `suggested: true` matches. |
 | 9 | `read_file` | `path`, `offset=0`, `limit=100` | Read file lines; path is resolved relative to `COLMENA_TARGET_REPO` and must remain inside it (symlink/traversal safe). |
 | 10 | `get_code_stats` | none | Node/edge/module/file totals and per-module counts (module identity from nearest Cargo.toml/go.mod/package.json for Rust/Go/TS). |
-| 11 | `get_system_health` | none | Python version, server pid/start/commit, repo/data dir, ontology build status/counts, LadybugDB active path/node match/error, optional DuckDB/tree-sitter availability. |
+| 11 | `get_system_health` | none | Python version, server pid/start/commit, repo/data dir, ontology build status/counts, LadybugDB active path/node match/error. |
 | 12 | `find_coverage_blindspots` | `min_importers=2`, `min_churn=2` | High-fan-in/high-churn files lacking in-process coverage, plus dead-code candidates; works in-memory from the graph + git history. |
 | 13 | `find_hidden_coupling` | `min_count=2`, `min_weight=0.25` | Git co-change pairs with no AST edges (implicit coupling/architectural debt). |
 
@@ -60,13 +59,12 @@ indexed database; in a base install they return a clean error):
   - **Change safely:** `select_tests`, `pr_risk_report`, `verify_claim`.
   - **Architecture/test audit:** `find_coverage_blindspots`,
     `find_hidden_coupling`.
-- All 13 work in the base install without `[storage]` or `[analytics]`.
+- All 13 work in the base install without `[storage]` or optional extras.
 - Removed from the MCP surface in the profile trim: `grep_code` and
   `find_files` (use native client grep/glob), `get_file_info`, `dir_tree`,
   `get_project_tree` (native filesystem tools), `parse_file`,
   `get_graph_invariants`, `search_code_fulltext` (overlap/diagnostics), and
-  `duckdb_query` (optional analytics export artifact; use
-  `scripts/build_code_ontology.py` + DuckDB directly if you need it).
+  `duckdb_query` (legacy analytics tool removed from the MCP surface).
 - If you need `get_dependency_chain` or `query_code_graph` in a daily flow,
   start the server with `--full`.
 
@@ -75,8 +73,7 @@ indexed database; in a base install they return a clean error):
 - All filesystem paths are resolved against `COLMENA_TARGET_REPO` and rejected
   if they escape the repo root.
 - `query_code_graph` validates Cypher read-only clauses via
-  `core/cypher_guard.py`. The optional DuckDB analytics script keeps
-  `core/sql_guard.py` available; no SQL MCP tool is exposed.
+  `core/cypher_guard.py`.
 - Static call resolution is approximate in cross-file TypeScript cases: the
   SCIP `zod` pilot found 67.0% of mapped call edges corroborated by type-aware
   references (96.1% same-file, 54.2% cross-file). Treat `impact_analysis`

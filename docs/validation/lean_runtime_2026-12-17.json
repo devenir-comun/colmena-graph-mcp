@@ -1,0 +1,63 @@
+{
+  "schema": "colmena.validation.lean_runtime.v1",
+  "version": "0.3.0",
+  "date": "2026-12-17",
+  "base_install": {
+    "measurement": "clean venv, Python 3.14, pip install .",
+    "direct_runtime_dependencies": ["pydantic>=2.12.0", "structlog>=24.1.0"],
+    "installed_packages": [
+      "annotated-types==0.8.0",
+      "colmena-graph-mcp==0.3.0",
+      "pydantic==2.14.4",
+      "pydantic_core==2.50.5",
+      "structlog==26.1.0",
+      "typing_extensions==4.16.0",
+      "typing-inspection==0.4.5"
+    ],
+    "runtime_package_count_excluding_project": 6,
+    "previous_runtime_package_count_excluding_project": 29,
+    "previous_install_total_including_project": 30,
+    "removed_examples": [
+      "mcp",
+      "mcp-types",
+      "cryptography",
+      "pyjwt",
+      "starlette",
+      "uvicorn",
+      "sse-starlette",
+      "httpx2",
+      "httpcore2",
+      "jsonschema",
+      "opentelemetry-api",
+      "python-multipart"
+    ]
+  },
+  "wire_schema_parity": {
+    "curated_tools": 13,
+    "full_tools": 18,
+    "identical_to_0_2_3_baseline": true,
+    "cl100k_base_curated": 3378,
+    "cl100k_base_full": 4476,
+    "o200k_base_curated": 3471,
+    "o200k_base_full": 4595
+  },
+  "tests": {
+    "windows_python_3_12": {"passed": 277, "skipped": 3},
+    "linux_ci_python_3_12": {"passed": 280, "note": "the 3 Windows symlink skips run on Linux"},
+    "lint": "ruff, mypy, import-linter, ci_import_check clean"
+  },
+  "clean_install_smoke": {
+    "curated": 13,
+    "full": 18,
+    "stdio_handshake": "raw stdlib JSON-RPC lines; base venv has no mcp package"
+  },
+  "docker": {
+    "base_image": "python:3.12-alpine",
+    "tag": "colmena-graph-mcp:0.3.0-alpine",
+    "image_size": "116MB",
+    "uid": 10001,
+    "git_included": true,
+    "installed_runtime_packages_excluding_project": 6,
+    "handshake": "initialize + tools/list + search_code OK on mounted /workspace"
+  }
+}

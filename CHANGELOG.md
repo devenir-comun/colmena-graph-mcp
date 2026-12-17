@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.3.0 — 2026-12-17
+
+- **Dependency-light MCP runtime:** replaced the runtime `mcp` SDK dependency
+  with a small stdio JSON-RPC 2.0 runtime (`app/mcp_runtime.py`) that uses
+  pydantic for tool schemas/validation. The base dependency tree drops from 29
+  packages (30 installed including the project) to **6** (`pydantic`,
+  `structlog` + 4 small transitive deps), removing
+  cryptography, pyjwt, starlette, uvicorn, sse-starlette, httpx2, jsonschema,
+  opentelemetry-api and python-multipart from the default runtime. Wire
+  behavior, 13 curated / 18 full tool schemas, descriptions, titles and
+  annotations are unchanged (verified byte-for-byte against 0.2.3).
+- **Extras cleanup (breaking for optional extras):** removed `[analytics]`
+  (legacy DuckDB export script + SQL guard), `[polyglot]` (unused tree-sitter
+  placeholder) and `[memory]` (pydantic is now a base dependency); `mcp` moved
+  to `[dev]`/`[bench]` for official-client tests and benchmark harnesses.
+- **Lean Docker image:** added `Dockerfile` + `.dockerignore` based on
+  `python:3.12-alpine` (non-root user, git included, base runtime only,
+  optional `EXTRAS=storage` build arg). Container handshake verified,
+  image ~116 MB.
+- **CLI/smoke hardening:** `doctor`/`health` check the built-in runtime; the
+  clean-install smoke test now performs a raw stdlib JSON-RPC handshake so the
+  base install no longer needs `mcp`; base-only import checks block `mcp`.
+- **Dependabot:** added Docker ecosystem tracking.
+
 ## 0.2.3 ? 2026-12-17
 
 - **Tool-definition quality (Glama TDQS):** all 18 MCP tools (13 curated) now

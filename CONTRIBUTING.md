@@ -1,6 +1,6 @@
 # Contributing to Colmena MCP
 
-Thank you for contributing to **Colmena MCP**, the local deterministic code-intelligence MCP server. The MVP favors a small, installable core over laboratory breadth: base dependencies are only `mcp` and `structlog`, and all external services/storage/analytics are optional extras.
+Thank you for contributing to **Colmena MCP**, the local deterministic code-intelligence MCP server. The MVP favors a small, installable core over laboratory breadth: base runtime dependencies are only `pydantic` and `structlog`; external storage and benchmark/test tooling are optional extras.
 
 ## Local Setup
 
@@ -16,10 +16,10 @@ python -m pytest tests/ -q
 
 ## Architecture Rules (Enforced in CI)
 
-- **Base install stays minimal:** `mcp>=2.3.0` and `structlog>=24.1.0` only. Optional imports (`real_ladybug`, `duckdb`, `tree_sitter`, `psutil`) must be guarded or lazy; `python scripts/ci_import_check.py` must pass in a bare install.
+- **Base install stays minimal:** `pydantic>=2.12.0` and `structlog>=24.1.0` only. The MCP stdio runtime (`app/mcp_runtime.py`) uses only the standard library + pydantic; `mcp` is a dev/bench client dependency and must not be imported by the server. Optional imports (`real_ladybug`, `psutil`) must be guarded or lazy; `python scripts/ci_import_check.py` must pass in a bare install.
 - `core/` is pure domain: it **must never** import `infra` or `app` (enforced by [`.importlinter`](.importlinter)).
 - `infra/` **must never** import `app`.
-- **MCP profile:** the default toolset is the curated 13-tool profile in `app/mcp_server_full.py`; `--full` / `COLMENA_MCP_FULL=1` opts into the extended 18-tool surface. Keep curated tools base-install safe (no storage/analytics dependency). Do not add default tools casually — every default tool costs agent selection accuracy.
+- **MCP profile:** the default toolset is the curated 13-tool profile in `app/mcp_server_full.py`; `--full` / `COLMENA_MCP_FULL=1` opts into the extended 18-tool surface. Keep curated tools base-install safe (no storage dependency). Do not add default tools casually — every default tool costs agent selection accuracy.
 - **Benchmarks and experiments** (mutation/coverage/scale/e2e harnesses, RSPM, platform experiments) are preserved in the historical lab archive (not shipped in this product tree). Keep their evidence documented in `BENCHMARKS.md` and `docs/adr/`.
 
 ## Verification Checklist Before Opening a PR

@@ -6,7 +6,8 @@ and troubleshooting for local or CI use.
 ## Requirements
 
 - Python **3.12+** (CI covers 3.12 and 3.14 on Linux and Windows).
-- Base runtime dependencies are only `mcp` and `structlog`.
+- Base runtime dependencies are only `pydantic` and `structlog`
+  (no MCP SDK HTTP/OAuth stack; 6 dependency packages installed including transitive deps).
 - No external services, LLM keys, vector database, Redis, NATS, or network
   access are required for the core.
 
@@ -21,22 +22,19 @@ python -m pip install -e .
 ```
 
 The base package builds the ontology in memory. Optional persistence and
-analysis extras are lazy-loaded:
+benchmark/test extras are lazy-loaded:
 
 ```bash
-python -m pip install -e ".[storage,analytics,memory,dev]"
-# all extras: storage, analytics, polyglot, memory, bench, dev
+python -m pip install -e ".[storage,bench,dev]"
+# all extras: storage, bench, dev
 python -m pip install -e ".[all]"
 ```
 
 | Extra | Adds | Use |
 |---|---|---|
 | `storage` | `real_ladybug` | Persistent graph (`core.lbug`), Blue-Green swaps, Cypher queries |
-| `analytics` | `duckdb` | Optional DuckDB ontology export (`scripts/build_code_ontology.py`); no SQL MCP tool |
-| `polyglot` | `tree-sitter` grammars | Optional grammar-backed parsing paths |
-| `memory` | `pydantic` | Optional verifiable rule store (`colmena memory`) |
-| `bench` | `psutil` | Windows/Linux process sampling in benchmark harnesses |
-| `dev` | pytest, ruff, mypy, import-linter, storage, analytics | Development and CI checks |
+| `bench` | `mcp` client, `psutil`, `tiktoken` | Benchmark harnesses (official MCP client + process sampling + token counting) |
+| `dev` | `mcp` client, pytest, ruff, mypy, import-linter, `psutil`, `real_ladybug` | Development and CI checks |
 
 > Use the virtualenv/interpreters's `python -m pip`, and invoke `colmena` from
 > the same environment (or `python -m scripts.colmena_cli`). If an older
@@ -62,6 +60,16 @@ python -m pip install -e ".[all]"
 colmena --help
 colmena doctor --path .
 ```
+
+### Docker
+
+```bash
+docker build -t colmena-graph-mcp .
+docker run --rm -i -v /path/to/repo:/workspace colmena-graph-mcp
+```
+
+Mount the repository at `/workspace` or set `COLMENA_TARGET_REPO`; build with
+`--build-arg EXTRAS=storage` to include LadybugDB.
 
 ## Quick Start
 
@@ -98,7 +106,7 @@ commands fall back to `<repo>/data/`.
 | `opencode.json` (`mcp.servers.colmena`) | generated/merged OpenCode MCP config (`colmena mcp install --client opencode --write`) |
 | `.mcp.json` | generated/merged Claude Code MCP config (`colmena mcp install --client claude --write`) |
 
-All runtime files under `.colmena/`, `data/*.lbug`, `data/*.duckdb`, and
+All runtime files under `.colmena/`, `data/*.lbug`, and
 coverage context artifacts are gitignored; never commit them.
 
 ## CLI reference
@@ -122,7 +130,7 @@ Run `colmena <command> --help` for full options.
 | `colmena coverage-refresh [--path P] [--mode fast\|safe] [--background] [--force]` | Refresh stale coverage contexts when drift thresholds are crossed |
 | `colmena profile [--path P] [--profile fastapi\|openapi\|event-bus]... [--persist] [--json]` | Extract cross-language boundary profiles (routes, channels, schemas) |
 | `colmena audit [--path P] [--format md\|json]` | Dead symbols, hidden coupling, blindspots, dead files |
-| `colmena memory ingest\|lookup\|apply\|prune\|list ...` | Optional verifiable rule store (requires `[memory]`) |
+| `colmena memory ingest\|lookup\|apply\|prune\|list ...` | Verifiable rule store (built in) |
 | `colmena serve [--path P] [--full]` | Start MCP stdio server |
 | `colmena mcp install [--path P] [--full] [--client opencode\|claude] [--write]` | Print/write MCP client config |
 
@@ -156,13 +164,13 @@ selection (`changed_lines` / `use_git_diff=True`) is the precise mode;
 function/method. `COLMENA_AUTO_COVERAGE_REFRESH=1` enables background fast
 refresh when tools see missing/stale coverage.
 
-### Profiles and memory (optional)
+### Profiles and verifiable memory
 
 ```bash
 # Boundary profiles: FastAPI routes, OpenAPI schemas, event-bus channels
 colmena profile --path /path/to/repo --profile fastapi --profile openapi --persist --json
 
-# Verifiable rule store (requires [memory])
+# Verifiable rule store (built in; pydantic is a base dependency)
 colmena memory list --path /path/to/repo
 ```
 
@@ -273,7 +281,7 @@ It is intended to run after installing the package, ideally in a clean venv.
 | `doctor` says `Index: NOT INDEXED` | Run `colmena index --path <repo>`. |
 | `doctor` says `Index: STALE` | Source files changed after indexing; re-run `colmena index --path <repo>`. |
 | `select_tests` says coverage `missing`/`stale` | Run `colmena coverage-contexts --path <repo>` or `colmena coverage-refresh --path <repo> --force`. |
-| `storage`/`analytics` optional warnings | Install the relevant extra: `python -m pip install -e ".[storage,analytics]"`; the base profile works without them. |
+| `storage` optional warnings | Install the storage extra: `python -m pip install -e ".[storage]"`; the base profile works without it. |
 | MCP server still reports an old commit after edits | Restart/reload the MCP server process in your client; check `get_system_health.server_commit`. |
 
 For a public release checklist see [`PUBLISHING.md`](PUBLISHING.md); for
