@@ -1087,6 +1087,10 @@ def _scan_mask(source: str, language: str, blank_strings: bool) -> str:
                 i += 1
                 continue
             if ch == "$" and i + 1 < n and source[i + 1] == "{":
+                # Blank the `${` delimiter in masked output so its `{` is
+                # not counted as a code block brace by `_find_block_end`.
+                _blank(i)
+                _blank(i + 1)
                 stack.append(["code", 0, True])
                 i += 2
                 continue

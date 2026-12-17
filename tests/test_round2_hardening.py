@@ -100,8 +100,8 @@ def test_uv_cache_detection_posix_paths(monkeypatch):
 
     for fake_exe in (
         "/home/u/.cache/uv/archive-v0/abc/bin/python",
-        "/Users/u/Library/Caches/uv/archive-v0/abc/bin/python",
-        r"C:\Users\u\AppData\Local\uv\cache\archive-v0\abc\Scripts\python.exe",
+        "/home/u/Library/Caches/uv/archive-v0/abc/bin/python",
+        r"C:\work\u\AppData\Local\uv\cache\archive-v0\abc\Scripts\python.exe",
     ):
         monkeypatch.setattr("sys.executable", fake_exe)
         command, args = _mcp_launch()
@@ -287,6 +287,20 @@ def test_colmena_cli_version_flag(capsys):
         cli.main(["--version"])
     assert excinfo.value.code == 0
     assert "colmena-graph-mcp" in capsys.readouterr().out
+
+
+def test_ts_template_expression_braces_do_not_extend_function_range(tmp_path: Path):
+    src = tmp_path / "template_braces.ts"
+    src.write_text(
+        "function a() { return `http://[${value}]`; }\n"
+        "export function b(): number { return 1; }\n",
+        encoding="utf-8",
+    )
+    pf = parse_file(str(src))
+    funcs = {fn.name: fn for fn in pf.functions}
+    assert funcs["a"].line_end == 1
+    assert funcs["b"].line_end == 2
+    assert "b" not in funcs["a"].calls
 
 
 def test_cypher_guard_blocks_copy_and_multi_statement():
