@@ -1,0 +1,30 @@
+{
+  "generated_at": "2026-12-17T15:31:53-0300",
+  "serena": "serena.exe",
+  "repos": {
+    "click": {
+      "repo": "click",
+      "language": "python",
+      "project_index": {
+        "returncode": 0,
+        "elapsed_s": 4.275,
+        "peak_rss_mb": 427.6
+      },
+      "serena_cache_bytes": 5037754,
+      "mcp": {
+        "startup_s": 1.491,
+        "tool_count": 3,
+        "tools": [
+          "activate_project",
+          "initial_instructions",
+          "serena_repl"
+        ],
+        "json_bytes": 4420,
+        "tokens": {
+          "cl100k_base": 952,
+          "o200k_base": 970
+        }
+      }
+    }
+  }
+}

@@ -288,6 +288,32 @@ one FastAPI commit favors GitNexus. Full `--commits 30` is supported by the
 harness but was not completed in this session. GitNexus's likely strengths
 (language coverage/deep execution flows) are not measured by this pilot.
 
+### 3.4 External baseline pilots: Serena 2.1 and codebase-memory-mcp
+
+**Serena 2.1.0 (LSP MCP, Python language server on `click`):** harness
+`scripts/benchmark_serena.py`; raw:
+[`validation/serena_pilot_click_2026-12-17.json`](validation/serena_pilot_click_2026-12-17.json).
+
+| Metric | Serena 2.1 (click, Python) | Colmena MCP (click) |
+|---|---:|---:|
+| Project create + symbol index | 4.28 s | cold index 1.53 s |
+| Peak RSS during project index | 427.6 MB | 567.8 MB (full multi-language index) |
+| Persisted cache / index size | 5.04 MB | 0.7–1.9 MB (in-memory default; optional DB) |
+| MCP startup to `tools/list` | 1.49 s | ~2 s Python process startup including ontology |
+| MCP tools/list schema | 3 tools (REPL interface), 952 `cl100k` tokens | 13 curated tools, 1,692 `cl100k` tokens |
+
+Serena's REPL interface is not directly comparable to Colmena's per-tool
+surface; the useful trade-off is semantic LSP precision (type-aware references)
+at the cost of an LSP process/model and language-server lifecycle. This is a
+single-repo pilot; multi-language Serena comparisons remain pending.
+
+**codebase-memory-mcp (0.13.0 and 0.12.1, PyPI Windows wrapper):** attempted
+cold index on `click` and MCP handshake. Both versions failed before executing
+tool work with the native error `could not load saved runtime settings`
+(CLI exit 1; MCP server closed during initialize). No timing/RAM/quality claim
+is made for this competitor on Windows; a Linux/WSL or native-install run is
+required for a fair comparison.
+
 ## 4. Latency, storage and Windows concurrency
 
 - Cache/index fixes:
@@ -392,11 +418,14 @@ Machine-readable record: [`validation/dogfood_2026-12-17.json`](validation/dogfo
 ## 7. Limitations and pending validation
 
 - Samples: RTS uses 12 confirmed bugs per repo; PageRank walk-forward uses
-  N>=35 evaluated commits on all six repos (§3.1). RepoMap (5 commits/repo) and
-  GitNexus impact (1–2 commits/repo) are small pilots, not statistically
-  powered; GitNexus cold-index timings were measured under concurrent local
-  load. `benchmark_testmon.py` is committed but its click/httpx baseline run and
-  a Serena/LSP comparison were not executed in this session.
+  N>=35 evaluated commits on all six repos (§3.1). RepoMap (5 commits/repo),
+  GitNexus impact (1–2 commits/repo), and Serena (single repo `click`) are
+  small pilots, not statistically powered; GitNexus cold-index timings were
+  measured under concurrent local load. `benchmark_testmon.py` is committed but
+  its click/httpx baseline run was not executed; codebase-memory-mcp is
+  blocked on Windows (`could not load saved runtime settings`).
+- Serena's 3-tool REPL MCP surface is not directly comparable to per-tool MCP
+  schemas; LSP precision vs Colmena requires a multi-language evaluation.
 - Rust co-change is sparse; `axum` LOO co-change recall remains 0%.
 - Re-export barrels in TS deeper than `max_depth=2` rely on dynamic coverage
   contexts for precision; `max_depth=4` is deliberately not default.
