@@ -1,7 +1,10 @@
-"""Multi-language AST parser and import scanner.
+"""Multi-language structural parser and import scanner.
 
-Python uses built-in ast + jedi. JS/TS/Rust/Go use tree-sitter.
-Fallback: regex-based import scanner for any language.
+Python uses the built-in ``ast`` module. The other indexed languages
+(JS/TS, Rust, Go, C/C++, Java, Kotlin, C#) use regex-based structural
+scanners over comment/string-masked source; they are not full AST
+parsers. A tree-sitter walker exists in this module but is not wired
+into ``parse_file`` dispatch for the indexed languages.
 """
 
 from __future__ import annotations
@@ -683,6 +686,7 @@ def _parse_rust(file_path: str, source: str) -> ParsedFile:
     result = ParsedFile(path=file_path, language="rust")
     result.loc = source.count("\n")
     lines = source.splitlines()
+    clean_lines = _aligned_clean_lines(source, "rust", lines)
 
     module_doc: list[str] = []
     for line in lines:
@@ -699,16 +703,16 @@ def _parse_rust(file_path: str, source: str) -> ParsedFile:
 
     classes_by_name: dict[str, ParsedClass] = {}
     impl_ranges: list[tuple[int, int, str]] = []
-    for i, line in enumerate(lines):
+    for i, line in enumerate(clean_lines):
         impl_match = _RUST_IMPL_RE.match(line)
         if impl_match:
-            end = _find_block_end(lines, i, "rust")
+            end = _find_block_end(clean_lines, i, "rust")
             impl_ranges.append((i + 1, end, impl_match.group(1)))
             continue
         type_match = _RUST_TYPE_RE.match(line)
         if type_match:
             kind, name = type_match.group(1), type_match.group(2)
-            end = _find_block_end(lines, i, "rust")
+            end = _find_block_end(clean_lines, i, "rust")
             cls = ParsedClass(
                 name=name,
                 file_path=file_path,
@@ -725,13 +729,13 @@ def _parse_rust(file_path: str, source: str) -> ParsedFile:
         fn_match = _RUST_FN_RE.match(line)
         if fn_match:
             name = fn_match.group(1)
-            end = _find_block_end(lines, i, "rust")
+            end = _find_block_end(clean_lines, i, "rust")
             impl_type = next(
                 (tname for start, finish, tname in impl_ranges if start <= i + 1 <= finish),
                 None,
             )
             qualname = f"{impl_type}::{name}" if impl_type else name
-            body = "\n".join(lines[i:end])
+            body = "\n".join(clean_lines[i:end])
             result.functions.append(ParsedFunction(
                 name=name,
                 file_path=file_path,
@@ -739,7 +743,7 @@ def _parse_rust(file_path: str, source: str) -> ParsedFile:
                 line_end=end,
                 docstring=_collect_rust_doc(lines, i),
                 complexity=_estimate_complexity(body, "rust"),
-                calls=_extract_range_calls(lines, i, end, "rust", name),
+                calls=_extract_range_calls(clean_lines, i, end, "rust", name),
                 qualname=qualname,
                 exported=bool(re.match(r"^\s*pub\b", line)),
             ))
@@ -752,7 +756,7 @@ def _parse_rust(file_path: str, source: str) -> ParsedFile:
         if cls is not None and func.name not in cls.methods:
             cls.methods.append(func.name)
 
-    result.imports = _parse_rust_imports(lines)
+    result.imports = _parse_rust_imports(clean_lines)
     return result
 
 
@@ -819,14 +823,15 @@ def _parse_typescript(file_path: str, source: str, language: str) -> ParsedFile:
     result = ParsedFile(path=file_path, language=language)
     result.loc = source.count("\n")
     lines = source.splitlines()
+    clean_lines = _aligned_clean_lines(source, language, lines)
 
     classes_by_name: dict[str, ParsedClass] = {}
     class_ranges: list[tuple[int, int, str]] = []
-    for i, line in enumerate(lines):
+    for i, line in enumerate(clean_lines):
         type_match = _TS_TYPE_RE.match(line)
         if type_match:
             name = type_match.group(1)
-            end = _find_ts_type_end(lines, i)
+            end = _find_ts_type_end(clean_lines, i)
             cls = ParsedClass(
                 name=name,
                 file_path=file_path,
@@ -845,7 +850,7 @@ def _parse_typescript(file_path: str, source: str, language: str) -> ParsedFile:
         if not class_match:
             continue
         name = class_match.group(1)
-        end = _find_block_end(lines, i, "typescript")
+        end = _find_block_end(clean_lines, i, "typescript")
         bases = [class_match.group(2)] if class_match.group(2) else []
         cls = ParsedClass(
             name=name,
@@ -862,18 +867,20 @@ def _parse_typescript(file_path: str, source: str, language: str) -> ParsedFile:
         classes_by_name[name] = cls
         class_ranges.append((i + 1, end, name))
 
-    for i, line in enumerate(lines):
+    for i, line in enumerate(clean_lines):
         line_no = i + 1
         enclosing = next(
             (name for start, end, name in class_ranges if start <= line_no <= end), None
         )
         if enclosing is not None:
-            method_match = _TS_METHOD_RE.match(line)
+            method_match = _TS_METHOD_RE.match(line) or _match_after_open_brace(
+                line, _TS_METHOD_RE
+            )
             if method_match:
                 name = method_match.group(1)
                 if name not in _TS_KEYWORDS and name != enclosing:
-                    end = _find_block_end(lines, i, "typescript")
-                    body = "\n".join(lines[i:end])
+                    end = _find_block_end(clean_lines, i, "typescript")
+                    body = "\n".join(clean_lines[i:end])
                     cls = classes_by_name[enclosing]
                     if name not in cls.methods:
                         cls.methods.append(name)
@@ -884,7 +891,7 @@ def _parse_typescript(file_path: str, source: str, language: str) -> ParsedFile:
                         line_end=end,
                         docstring=_collect_ts_doc(lines, i),
                         complexity=_estimate_complexity(body, "typescript"),
-                        calls=_extract_range_calls(lines, i, end, "typescript", name),
+                        calls=_extract_range_calls(clean_lines, i, end, "typescript", name),
                         qualname=f"{enclosing}.{name}",
                         exported=cls.exported,
                     ))
@@ -893,8 +900,8 @@ def _parse_typescript(file_path: str, source: str, language: str) -> ParsedFile:
         func_match = _TS_FUNC_RE.match(line) or _TS_ARROW_RE.match(line)
         if func_match:
             name = func_match.group(1)
-            end = _find_block_end(lines, i, "typescript")
-            body = "\n".join(lines[i:end])
+            end = _find_block_end(clean_lines, i, "typescript")
+            body = "\n".join(clean_lines[i:end])
             result.functions.append(ParsedFunction(
                 name=name,
                 file_path=file_path,
@@ -902,7 +909,7 @@ def _parse_typescript(file_path: str, source: str, language: str) -> ParsedFile:
                 line_end=end,
                 docstring=_collect_ts_doc(lines, i),
                 complexity=_estimate_complexity(body, "typescript"),
-                calls=_extract_range_calls(lines, i, end, "typescript", name),
+                calls=_extract_range_calls(clean_lines, i, end, "typescript", name),
                 qualname=name,
                 exported=bool(re.match(r"^\s*export\b", line)),
             ))
@@ -980,7 +987,7 @@ def _mask_source(source: str, language: str) -> str:
     n = len(source)
     state: str | None = None
     quotes = {'"'}
-    if language in {"typescript", "go"}:
+    if language in {"typescript", "javascript", "go"}:
         quotes |= {"'", "`"}
     elif language in {"c", "cpp", "java", "kotlin", "csharp"}:
         quotes |= {"'"}
@@ -1028,6 +1035,26 @@ def _mask_source(source: str, language: str) -> str:
             continue
         i += 1
     return "".join(out)
+
+
+def _aligned_clean_lines(source: str, language: str, original_lines: list[str]) -> list[str]:
+    """Comment/string-masked lines aligned 1:1 with ``original_lines``."""
+    clean = _mask_source(source, language).splitlines()
+    if len(clean) < len(original_lines):
+        clean.extend([""] * (len(original_lines) - len(clean)))
+    return clean[: len(original_lines)]
+
+
+def _match_after_open_brace(line: str, pattern: re.Pattern) -> Any:
+    """Match a line-anchored declaration regex after an inline ``{``.
+
+    Handles one-liners such as ``class H { void Run() {} }`` where the
+    method does not start at the beginning of the line.
+    """
+    idx = line.find("{")
+    if idx < 0:
+        return None
+    return pattern.match(line[idx + 1:])
 
 
 def _collect_line_doc(lines: list[str], start_idx: int) -> str:
@@ -1478,7 +1505,7 @@ def _parse_java(file_path: str, source: str) -> ParsedFile:
         )
         if enclosing is None:
             continue
-        match = _JAVA_FUNC_RE.match(line)
+        match = _JAVA_FUNC_RE.match(line) or _match_after_open_brace(line, _JAVA_FUNC_RE)
         if not match:
             continue
         name = match.group(1)
@@ -1535,7 +1562,7 @@ def _parse_kotlin(file_path: str, source: str) -> ParsedFile:
         result.classes.append(cls)
 
     for i, line in enumerate(clean_lines):
-        match = _KT_FUN_RE.match(line)
+        match = _KT_FUN_RE.match(line) or _match_after_open_brace(line, _KT_FUN_RE)
         if not match:
             continue
         receiver, name = match.group(1), match.group(2)
@@ -1615,7 +1642,7 @@ def _parse_csharp(file_path: str, source: str) -> ParsedFile:
         )
         if enclosing is None:
             continue
-        match = _CS_FUNC_RE.match(line)
+        match = _CS_FUNC_RE.match(line) or _match_after_open_brace(line, _CS_FUNC_RE)
         if not match:
             continue
         name = match.group(1)
@@ -1664,6 +1691,16 @@ def is_skipped_dir(name: str, exclude_dirs: set[str] | frozenset[str] | None = N
     return False
 
 
+def _is_link_or_junction(path: str) -> bool:
+    """True for symlinks and Windows junctions (``islink`` misses junctions)."""
+    if os.path.islink(path):
+        return True
+    try:
+        return Path(path).is_junction()
+    except (OSError, RuntimeError):
+        return False
+
+
 def find_all_source_files(root_dir: str, exclude_dirs: set | None = None) -> list[str]:
     """Find all supported source files (Python, Rust, TS/JS) in a directory tree."""
     files: list[str] = []
@@ -1671,13 +1708,13 @@ def find_all_source_files(root_dir: str, exclude_dirs: set | None = None) -> lis
         dirnames[:] = [
             d for d in dirnames
             if not is_skipped_dir(d, exclude_dirs)
-            and not os.path.islink(os.path.join(dirpath, d))
+            and not _is_link_or_junction(os.path.join(dirpath, d))
         ]
         for f in filenames:
             if not is_source_file(f):
                 continue
             path = os.path.join(dirpath, f)
-            if os.path.islink(path):
+            if _is_link_or_junction(path):
                 continue
             files.append(path)
     return sorted(files)

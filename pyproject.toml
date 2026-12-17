@@ -42,6 +42,7 @@ polyglot = [
 ]
 bench = [
     "psutil>=7.0.0",
+    "tiktoken>=0.7.0",
 ]
 memory = [
     "pydantic>=2.0.0",

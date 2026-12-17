@@ -25,6 +25,13 @@ structlog.configure(
 )
 log = structlog.get_logger()
 
+try:
+    from importlib.metadata import version as _dist_version
+
+    __version__ = _dist_version("colmena-mcp")
+except Exception:  # source checkout without installed metadata
+    __version__ = "0.2.0"
+
 _PROJECT_ROOT = os.path.abspath(os.environ.get("COLMENA_TARGET_REPO") or os.getcwd())
 
 _FULL_MODE = (
@@ -74,7 +81,7 @@ def _safe_path(path: str) -> str | None:
     return None
 
 
-mcp = MCPServer("Colmena-MCP")
+mcp = MCPServer("Colmena-MCP", version=__version__)
 
 
 def _tool(fn):
@@ -1026,6 +1033,51 @@ async def get_system_health() -> str:
     return json.dumps(result, indent=2, default=str)
 
 
+_READ_MAX_BYTES = 10 * 1024 * 1024
+_READ_SECRET_SUFFIXES = (".pem", ".key", ".p12", ".pfx")
+_READ_SECRET_BASENAMES = {
+    ".npmrc",
+    ".pypirc",
+    "credentials",
+    "credentials.json",
+    "secrets.json",
+    "secrets.yaml",
+    "secrets.yml",
+    "service-account.json",
+}
+_READ_ENV_TEMPLATE_BASENAMES = {".env.example", ".env.sample", ".env.template"}
+
+
+def _read_denied(safe: str) -> bool:
+    """Secret policy for read_file: traversal containment is not enough.
+
+    ``COLMENA_ALLOW_SECRET_FILES=1`` opts out (explicit operator choice);
+    by default, credentials-shaped files inside the repo are denied.
+    """
+    if os.environ.get("COLMENA_ALLOW_SECRET_FILES", "").strip().lower() in {
+        "1", "true", "yes", "on",
+    }:
+        return False
+    root = os.path.realpath(_PROJECT_ROOT)
+    try:
+        rel = os.path.relpath(safe, root)
+    except ValueError:
+        return True
+    parts = [p for p in rel.replace("\\", "/").split("/") if p not in ("", ".")]
+    if ".git" in parts:
+        return True
+    basename = parts[-1].lower() if parts else ""
+    if basename.startswith(".env"):
+        return basename not in _READ_ENV_TEMPLATE_BASENAMES
+    if basename in _READ_SECRET_BASENAMES:
+        return True
+    if basename.endswith(_READ_SECRET_SUFFIXES):
+        return True
+    if basename.startswith(("id_rsa", "id_ed25519", "id_ecdsa")) and not basename.endswith(".pub"):
+        return True
+    return False
+
+
 @_tool
 async def read_file(path: str, offset: int = 0, limit: int = 100) -> str:
     """Read lines from a file within the project."""
@@ -1034,16 +1086,32 @@ async def read_file(path: str, offset: int = 0, limit: int = 100) -> str:
         return json.dumps({"error": "path outside project root"})
     if not os.path.exists(safe):
         return json.dumps({"error": "file not found"})
+    if not os.path.isfile(safe):
+        return json.dumps({"error": "not a file"})
+    if _read_denied(safe):
+        return json.dumps({"error": "path denied by read_file secret policy", "path": safe})
     try:
+        size = os.path.getsize(safe)
+        if size > _READ_MAX_BYTES:
+            return json.dumps({
+                "error": "file too large for read_file",
+                "path": safe,
+                "size_bytes": size,
+                "max_bytes": _READ_MAX_BYTES,
+            })
         safe_offset = max(0, int(offset))
         safe_limit = max(1, min(int(limit), 500))
+        selected: list[str] = []
+        total_lines = 0
         with open(safe, 'r', encoding='utf-8', errors='replace') as f:
-            lines = f.readlines()
-        selected = lines[safe_offset:safe_offset + safe_limit]
+            for idx, line in enumerate(f):
+                total_lines = idx + 1
+                if safe_offset <= idx < safe_offset + safe_limit:
+                    selected.append(line)
         numbered = "\n".join(
             f"{safe_offset + i + 1:4d} {line.rstrip()}" for i, line in enumerate(selected)
         )
-        return json.dumps({"path": safe, "total_lines": len(lines),
+        return json.dumps({"path": safe, "total_lines": total_lines,
                            "content": numbered}, indent=2)
     except Exception as e:
         return json.dumps({"error": str(e)[:200]})
@@ -1052,6 +1120,19 @@ async def read_file(path: str, offset: int = 0, limit: int = 100) -> str:
 # ── Entry point ──────────────────────────────────────────────────────────────
 
 def main() -> None:
+    if any(arg in sys.argv for arg in ("--version", "-V")):
+        print(f"colmena-mcp {__version__}")
+        return
+    if any(arg in sys.argv for arg in ("--help", "-h")):
+        print(
+            "Usage: colmena-mcp [--full]\n\n"
+            "Colmena MCP server (stdio). Clients launch this command; "
+            "it waits for MCP messages on stdin.\n"
+            "  --full       expose the full 18-tool profile (LadybugDB tools)\n"
+            "  --version    print version and exit\n"
+            "  --help       print this help and exit"
+        )
+        return
     if "--full" in sys.argv:
         sys.argv = [arg for arg in sys.argv if arg != "--full"]
     log.info("colmena-mcp.starting", profile="full" if _FULL_MODE else "curated")

@@ -7,7 +7,9 @@
 
 **Local, deterministic, $0-LLM code intelligence MCP server for coding agents** — Python, TypeScript/JavaScript, Go, Rust, C/C++, Java, Kotlin, and C#.
 
-Colmena indexes a repository into a reconstructible AST + import + call + git co-change graph, then answers blast-radius, context-packing, PR-risk, and test-selection questions locally. No LLM calls, no telemetry, no external services required by the base install.
+Colmena indexes a repository into a reconstructible structural graph (Python AST; comment/string-masked regex scanners for the other languages) + imports + calls + git co-change, then answers blast-radius, context-packing, PR-risk, and test-selection questions locally. No LLM calls, no telemetry, no external services required by the base install.
+
+<!-- mcp-name: io.github.devenir-comun/colmena-mcp -->
 
 <p align="center">
   <img src="docs/assets/colmena-mcp-hero.jpg" alt="Colmena MCP — Local Code Intelligence for AI Agents by devenir-comun" width="100%">
@@ -17,20 +19,22 @@ Colmena indexes a repository into a reconstructible AST + import + call + git co
 
 ![Colmena MCP architecture](docs/assets/colmena-architecture.jpg)
 
-Built-in parsers cover Python, TypeScript/JavaScript, Go, Rust, C/C++, Java, Kotlin, and C#. `[polyglot]` optionally adds tree-sitter grammars; `[storage]` optionally adds LadybugDB persistence and Blue-Green snapshots. The default install runs fully in memory with zero required external services.
+Structural parsers cover Python (built-in `ast`), TypeScript/JavaScript, Go, Rust, C/C++, Java, Kotlin, and C# (regex-based scanners over comment/string-masked source — not full ASTs; the `[polyglot]` tree-sitter grammars are not wired into the default dispatch). `[storage]` optionally adds LadybugDB persistence and Blue-Green snapshots. The default install runs fully in memory with zero required external services.
 
 ## Quick Start
 
 ```bash
-pip install colmena-mcp
+pip install colmena-mcp   # or: uv tool install colmena-mcp
 colmena init --path /path/to/repo
 colmena index --path /path/to/repo
-colmena mcp install --path /path/to/repo --client opencode
+colmena mcp install --path /path/to/repo --client opencode --write
 ```
 
-- `--client claude` prints a Claude Code `.mcp.json`-compatible server entry;
-  add `--write` to write/merge the client config (OpenCode:
-  `.colmena/mcp.opencode.json`, Claude Code: `.mcp.json`).
+- `mcp install` prints the client config; `--write` merges it into the
+  file the client actually reads (OpenCode: `opencode.json` →
+  `mcp.servers.colmena`; Claude Code: `.mcp.json` → `mcpServers.colmena`).
+  The emitted command is the stable `colmena-mcp` entry point (or `uvx`
+  when running under `uvx`), never a cache interpreter path.
 - `--full` / `COLMENA_MCP_FULL=1` exposes the 18-tool full profile (requires
   `[storage]` for the 5 LadybugDB-backed tools).
 - From a source checkout: `python -m pip install -e ".[dev]"` (or `"./all"`).
@@ -76,7 +80,12 @@ All 13 curated tools work in a base install without `[storage]` or `[analytics]`
 
 ## Benchmarks (honest summary)
 
-Raw results, methodology, reproduce commands and caveats live in [`docs/VALIDATION.md`](docs/VALIDATION.md) and [`BENCHMARKS.md`](BENCHMARKS.md); machine-readable JSON is in [`docs/validation/`](docs/validation/).
+Raw results, methodology, reproduce commands and caveats live in [`docs/VALIDATION.md`](docs/VALIDATION.md) and [`BENCHMARKS.md`](BENCHMARKS.md); machine-readable JSON is in [`docs/validation/`](docs/validation/). The headline in-repo numbers reproduce in one command from a source checkout (needs the `bench` extra for `tiktoken`):
+
+```bash
+pip install -e ".[bench]"
+python scripts/bench_quick.py --repo click=/path/to/full-clone-of-click
+```
 
 | Check | Result |
 |---|---|

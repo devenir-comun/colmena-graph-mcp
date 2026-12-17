@@ -8,6 +8,11 @@ Confidence tiers:
 - transitive_import (0.75): test file transitively imports the changed file (2-hop IMPORTS_FILE).
 - call_graph (0.70): test function calls a symbol defined in the changed file (FUNCTION_CALLS).
 - convention (0.40): test filename matches the changed file's stem.
+
+When the observed-coverage map is stale (``observed_coverage_is_fresh``
+is False), observed_* confidences are capped at 0.60 and static
+analysis still runs for that file: a map generated before later commits
+may point at the wrong tests after lines move.
 """
 
 from __future__ import annotations
@@ -29,6 +34,9 @@ _CONFIDENCE_BY_REASON = {
     "call_graph": 0.70,
     "convention": 0.40,
 }
+
+# Stale observed-coverage maps must not outrank static evidence.
+_STALE_OBSERVED_CONFIDENCE_CAP = 0.60
 
 _HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
 
@@ -233,6 +241,8 @@ def select_tests_for_changes(
         if test_file not in test_set:
             return
         conf = _CONFIDENCE_BY_REASON[reason]
+        if not observed_coverage_is_fresh and reason.startswith("observed_"):
+            conf = min(conf, _STALE_OBSERVED_CONFIDENCE_CAP)
         entry = scores.setdefault(test_file, {"confidence": 0.0, "reasons": set()})
         if conf > entry["confidence"]:
             entry["confidence"] = conf
@@ -258,12 +268,14 @@ def select_tests_for_changes(
                     if symbol_hits:
                         for tf in sorted(symbol_hits):
                             _add(tf.replace("\\", "/"), "observed_symbol")
-                        continue
+                        if observed_coverage_is_fresh:
+                            continue
                 line_hits = sorted({tf for ln in lines_for_file for tf in line_map.get(ln, [])})
                 if line_hits:
                     for tf in line_hits:
                         _add(tf.replace("\\", "/"), "observed_line")
-                    continue
+                    if observed_coverage_is_fresh:
+                        continue
 
         # 0b. File-level observed test coverage (highest confidence after direct test edit)
         observed_for_file = list(observed_coverage.get(norm, [])) if observed_coverage else []

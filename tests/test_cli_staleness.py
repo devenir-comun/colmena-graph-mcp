@@ -174,12 +174,21 @@ def test_mcp_install_prints_target_repo_and_full_profile(tmp_path, capsys):
     repo.mkdir()
     assert cli.main(["mcp", "install", "--path", str(repo), "--full", "--write"]) == 0
     payload = json.loads(capsys.readouterr().out)
-    server = payload["mcp"]["colmena"]
+    server = payload["mcp"]["servers"]["colmena"]
+    assert server["type"] == "local"
     assert server["cwd"] == str(repo.resolve())
-    assert server["command"][1:] == ["-P", "-m", "app.mcp_server_full"]
+    # Stable launch: never the ephemeral uv cache interpreter.
+    assert "uv/cache" not in str(server["command"][0]).replace("\\", "/").lower()
+    assert server["command"][1:] in (
+        [],
+        ["-P", "-m", "app.mcp_server_full"],
+        ["--from", "colmena-mcp", "colmena-mcp"],
+    )
     assert server["environment"]["COLMENA_TARGET_REPO"] == str(repo.resolve())
     assert server["environment"]["COLMENA_MCP_FULL"] == "1"
-    assert (repo / ".colmena" / "mcp.opencode.json").is_file()
+    written = json.loads((repo / "opencode.json").read_text(encoding="utf-8"))
+    assert written["mcp"]["servers"]["colmena"] == server
+    assert not (repo / ".colmena" / "mcp.opencode.json").exists()
 
 
 def test_mcp_install_claude_client_prints_and_writes_config(tmp_path, capsys):
@@ -188,8 +197,13 @@ def test_mcp_install_claude_client_prints_and_writes_config(tmp_path, capsys):
     assert cli.main(["mcp", "install", "--path", str(repo), "--client", "claude", "--write"]) == 0
     payload = json.loads(capsys.readouterr().out)
     server = payload["mcpServers"]["colmena"]
-    assert server["command"] == sys.executable
-    assert server["args"] == ["-P", "-m", "app.mcp_server_full"]
+    assert server["command"]
+    assert "uv/cache" not in str(server["command"]).replace("\\", "/").lower()
+    assert server["args"] in (
+        [],
+        ["-P", "-m", "app.mcp_server_full"],
+        ["--from", "colmena-mcp", "colmena-mcp"],
+    )
     assert server["env"]["COLMENA_TARGET_REPO"] == str(repo.resolve())
     out = repo / ".mcp.json"
     assert out.is_file()
@@ -205,7 +219,21 @@ def test_mcp_install_claude_merges_existing_mcp_json(tmp_path, capsys):
     capsys.readouterr()
     servers = json.loads((repo / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]
     assert servers["other"] == {"command": "echo"}
-    assert servers["colmena"]["command"] == sys.executable
+    assert servers["colmena"]["command"]
+    assert "uv/cache" not in str(servers["colmena"]["command"]).replace("\\", "/").lower()
+
+
+def test_mcp_install_opencode_merges_existing_opencode_json(tmp_path, capsys):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    existing = {"mcp": {"servers": {"other": {"type": "local", "command": ["echo"]}}}}
+    (repo / "opencode.json").write_text(json.dumps(existing), encoding="utf-8")
+    assert cli.main(["mcp", "install", "--path", str(repo), "--write"]) == 0
+    capsys.readouterr()
+    servers = json.loads((repo / "opencode.json").read_text(encoding="utf-8"))["mcp"]["servers"]
+    assert servers["other"] == {"type": "local", "command": ["echo"]}
+    assert servers["colmena"]["type"] == "local"
+    assert "uv/cache" not in str(servers["colmena"]["command"][0]).replace("\\", "/").lower()
 
 
 @pytest.mark.skipif(shutil.which("git") is None, reason="git is not available")

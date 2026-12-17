@@ -95,7 +95,7 @@ commands fall back to `<repo>/data/`.
 | `.colmena/coverage_contexts.manifest.json` | coverage generation provenance/mode/mtime/hash |
 | `.colmena/profiles.json` | optional boundary profiles (`colmena profile`) |
 | `.colmena/memory/rules.json` | optional verifiable rule store (`colmena memory`) |
-| `.colmena/mcp.opencode.json` | generated OpenCode MCP config (`colmena mcp install --client opencode --write`) |
+| `opencode.json` (`mcp.servers.colmena`) | generated/merged OpenCode MCP config (`colmena mcp install --client opencode --write`) |
 | `.mcp.json` | generated/merged Claude Code MCP config (`colmena mcp install --client claude --write`) |
 
 All runtime files under `.colmena/`, `data/*.lbug`, `data/*.duckdb`, and
@@ -176,43 +176,45 @@ and `list` manage stored rules under `.colmena/memory/`.
 
 ```bash
 colmena mcp install --path /path/to/repo --client opencode --write
-cat /path/to/repo/.colmena/mcp.opencode.json
+cat /path/to/repo/opencode.json
 
 colmena mcp install --path /path/to/repo --client claude --write
 cat /path/to/repo/.mcp.json
 # also: --full to expose all 18 tools
 ```
 
-`--client opencode` (default) prints the OpenCode config using the active Python
-interpreter, `-P`, `-m app.mcp_server_full`, `cwd` set to the target repository,
-and `COLMENA_TARGET_REPO`:
+`--client opencode` (default) prints the current OpenCode config shape
+(`mcp.servers.*`) using the stable `colmena-mcp` entry point — or `uvx
+--from colmena-mcp colmena-mcp` when running under `uvx`, whose cache
+interpreter path must never be written into a config — with `cwd` set to
+the target repository and `COLMENA_TARGET_REPO`:
 
 ```json
 {
   "mcp": {
-    "colmena": {
-      "type": "local",
-      "command": ["python", "-P", "-m", "app.mcp_server_full"],
-      "cwd": "/path/to/repo",
-      "environment": {
-        "COLMENA_TARGET_REPO": "/path/to/repo"
+    "servers": {
+      "colmena": {
+        "type": "local",
+        "command": ["colmena-mcp"],
+        "cwd": "/path/to/repo",
+        "environment": {
+          "COLMENA_TARGET_REPO": "/path/to/repo"
+        }
       }
     }
   }
 }
 ```
 
-`--client claude` prints a Claude Code `.mcp.json`-compatible entry using
-`{"mcpServers": {"colmena": {"command": "<python>", "args": ["-P", "-m",
-"app.mcp_server_full"], "env": {"COLMENA_TARGET_REPO": "/path/to/repo"}}}}`.
-With `--write`, OpenCode writes `.colmena/mcp.opencode.json` and Claude writes
-or safely merges `colmena` into `.mcp.json` without removing other servers.
+`--client claude` prints the Claude Code `.mcp.json` shape
+(`mcpServers.colmena`) with the same stable launch command.
+With `--write`, OpenCode merges `colmena` into `opencode.json`
+(`mcp.servers`) and Claude merges it into `.mcp.json` (`mcpServers`),
+in both cases without removing other servers.
 
-Some clients wrap MCP servers under `{"mcp": {"servers": {"colmena": { ... }}}}`
-or expect `.mcp.json` at the project root; use the matching `--client` format.
 Keep `COLMENA_TARGET_REPO` (and `cwd` for OpenCode) pointing at the target repo.
-Do not set `PYTHONPATH` to the target repo: `-P` plus an installed Colmena
-package prevents a repository's own `app/`, `core/`, `infra/` or `scripts/`
+Do not set `PYTHONPATH` to the target repo: an installed Colmena package
+prevents a repository's own `app/`, `core/`, `infra/` or `scripts/`
 packages from shadowing Colmena.
 
 ### Manual stdio run

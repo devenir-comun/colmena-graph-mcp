@@ -744,29 +744,55 @@ def cmd_audit(args) -> int:
     return 0
 
 
+def _mcp_launch() -> tuple[str, list[str]]:
+    """Return a stable (command, args) pair for launching the MCP server.
+
+    Under ``uvx`` the interpreter lives in an ephemeral cache archive that
+    can be deleted at any time, so emitting ``sys.executable`` there
+    produces a config that dies with the cache. Emit ``uvx`` instead.
+    In a pip/pipx/``uv tool`` install the ``colmena-mcp`` console entry
+    point next to the interpreter is stable. Only a bare source checkout
+    falls back to ``python -m app.mcp_server_full`` (``-P`` prevents the
+    target repo from shadowing the installed packages via sys.path[0]).
+    """
+    exe = Path(sys.executable)
+    normalized = str(exe).replace("\\", "/").lower()
+    if "/uv/cache/" in normalized or "__uv_cache__" in normalized:
+        return "uvx", ["--from", "colmena-mcp", "colmena-mcp"]
+    entry = exe.with_name("colmena-mcp.exe" if os.name == "nt" else "colmena-mcp")
+    if entry.is_file():
+        return str(entry), []
+    return str(exe), ["-P", "-m", "app.mcp_server_full"]
+
+
 def _mcp_config(root: Path, full: bool, client: str = "opencode") -> dict:
     env = {"COLMENA_TARGET_REPO": str(root)}
     if full:
         env["COLMENA_MCP_FULL"] = "1"
+    command, args = _mcp_launch()
     if client == "claude":
         return {
             "mcpServers": {
                 "colmena": {
-                    "command": sys.executable,
-                    "args": ["-P", "-m", "app.mcp_server_full"],
+                    "command": command,
+                    "args": args,
                     "env": env,
                 }
             }
         }
+    # OpenCode (current schema) reads ``mcp.servers.*`` from
+    # ``opencode.json``/``opencode.jsonc`` in the project root. The legacy
+    # flat ``mcp.colmena`` shape and ``.colmena/mcp.opencode.json`` were
+    # never loaded by OpenCode.
     return {
         "mcp": {
-            "colmena": {
-                "type": "local",
-                # -P prevents the target repo (cwd) from shadowing the installed
-                # `app`/`core`/`infra`/`scripts` packages via sys.path[0].
-                "command": [sys.executable, "-P", "-m", "app.mcp_server_full"],
-                "cwd": str(root),
-                "environment": env,
+            "servers": {
+                "colmena": {
+                    "type": "local",
+                    "command": [command, *args],
+                    "cwd": str(root),
+                    "environment": env,
+                }
             }
         }
     }
@@ -802,10 +828,25 @@ def cmd_mcp_install(args) -> int:
             servers.update(config["mcpServers"])
             out.write_text(json.dumps(existing, indent=2) + "\n", encoding="utf-8")
         else:
-            colmena_dir = root / ".colmena"
-            colmena_dir.mkdir(parents=True, exist_ok=True)
-            out = colmena_dir / "mcp.opencode.json"
-            out.write_text(text + "\n", encoding="utf-8")
+            out = root / "opencode.json"
+            try:
+                existing = _read_json_mapping(out)
+            except (OSError, ValueError) as exc:
+                print(f"Cannot update {out}: {exc}", file=sys.stderr)
+                return 1
+            mcp_cfg = existing.setdefault("mcp", {})
+            if not isinstance(mcp_cfg, dict):
+                print(f"Cannot update {out}: 'mcp' is not an object", file=sys.stderr)
+                return 1
+            # Drop the legacy flat V1 entry this tool used to emit; it is
+            # superseded by mcp.servers.colmena below.
+            mcp_cfg.pop("colmena", None)
+            servers = mcp_cfg.setdefault("servers", {})
+            if not isinstance(servers, dict):
+                print(f"Cannot update {out}: 'mcp.servers' is not an object", file=sys.stderr)
+                return 1
+            servers.update(config["mcp"]["servers"])
+            out.write_text(json.dumps(existing, indent=2) + "\n", encoding="utf-8")
         print(f"Wrote {out}", file=sys.stderr)
     return 0
 

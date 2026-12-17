@@ -1,5 +1,31 @@
 # Changelog
 
+## Unreleased
+
+- **Installer fix (P0):** `colmena mcp install --client opencode --write` now
+  merges into `opencode.json` under `mcp.servers.colmena` (the shape OpenCode
+  loads) instead of `.colmena/mcp.opencode.json` (never read); the emitted
+  launch command is the stable `colmena-mcp` entry point or `uvx`, never an
+  ephemeral uv-cache interpreter. `colmena-mcp --help`/`--version` work and
+  the handshake reports the package version.
+- **Parser honesty + masking:** TS/JS and Rust structural scans now run over
+  comment/string-masked source (no ghost functions from comments/strings);
+  inline one-line methods (`class H { void Run() {} }`) are extracted for
+  Java/Kotlin/C#/TS. Docs now state the non-Python scanners are regex-based,
+  not AST/tree-sitter dispatch.
+- **Windows junction containment:** the source scanner skips junctions, not
+  just symlinks (`os.path.islink` misses junctions).
+- **`read_file` secret policy:** `.env*` (except templates), `.git/**`,
+  key/pem/credential-shaped files are denied by default
+  (`COLMENA_ALLOW_SECRET_FILES=1` opts out); reads are size-capped (10 MiB)
+  and streamed instead of loading the whole file.
+- **Stale coverage:** observed-coverage confidences are capped at 0.60 and
+  static analysis still runs when the coverage map is stale.
+- **Reproducibility:** `tiktoken` added to the `[bench]` extra;
+  `scripts/bench_quick.py` reproduces the MCP `tools/list` token counts and
+  the grep/PageRank localization comparison in one command. Added
+  `server.json` for the official MCP Registry.
+
 ## 0.2.0 — 2026-12-17
 
 - **Initial public clean-history release** under the `devenir-comun` GitHub
