@@ -1,0 +1,1062 @@
+"""Colmena MCP server for deterministic local code intelligence.
+
+No LLM, no orchestrator, no external services required for the core tools.
+Default profile exposes a curated toolset for agent reliability; pass
+``--full`` (or set ``COLMENA_MCP_FULL=1``) to expose the complete toolset.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import sys
+import threading
+import time
+from typing import Any
+
+import structlog
+from mcp.server.mcpserver import MCPServer
+
+structlog.configure(
+    logger_factory=structlog.PrintLoggerFactory(file=sys.stderr),
+    cache_logger_on_first_use=True,
+)
+log = structlog.get_logger()
+
+_PROJECT_ROOT = os.path.abspath(os.environ.get("COLMENA_TARGET_REPO") or os.getcwd())
+
+_FULL_MODE = (
+    os.environ.get("COLMENA_MCP_FULL", "").strip().lower() in {"1", "true", "yes", "on"}
+    or "--full" in sys.argv
+)
+_CURATED_TOOLS = {
+    "impact_analysis",
+    "impact_analysis_batch",
+    "pack_context",
+    "pr_risk_report",
+    "select_tests",
+    "explain_symbol",
+    "verify_claim",
+    "search_code",
+    "read_file",
+    "get_code_stats",
+    "get_system_health",
+    "find_coverage_blindspots",
+    "find_hidden_coupling",
+}
+
+
+def _data_dir() -> str:
+    colmena_dir = os.path.join(_PROJECT_ROOT, ".colmena")
+    if os.path.isdir(colmena_dir):
+        return colmena_dir
+    return os.path.join(_PROJECT_ROOT, "data")
+
+
+def _safe_path(path: str) -> str | None:
+    """Resolve a path (relative to the target repo) and contain it inside the repo.
+
+    ``realpath`` + normcase also blocks symlink escapes and Windows case aliases.
+    """
+    candidate = path if os.path.isabs(path) else os.path.join(_PROJECT_ROOT, path)
+    abs_path = os.path.realpath(os.path.abspath(candidate))
+    root = os.path.realpath(_PROJECT_ROOT)
+    try:
+        if (
+            os.path.commonpath([os.path.normcase(abs_path), os.path.normcase(root)])
+            == os.path.normcase(root)
+        ):
+            return abs_path
+    except ValueError:
+        pass
+    return None
+
+
+mcp = MCPServer("Colmena-MCP")
+
+
+def _tool(fn):
+    """Register a tool only when it belongs to the active MCP profile."""
+    if _FULL_MODE or fn.__name__ in _CURATED_TOOLS:
+        return mcp.tool()(fn)
+    return fn
+
+
+# ── Lazy inits ───────────────────────────────────────────────────────────────
+
+_LADYBUG = None
+_LADYBUG_PATH = None
+_LADYBUG_ERROR: str | None = None
+
+
+def _get_ladybug(path: str | None = None) -> Any:
+    global _LADYBUG, _LADYBUG_PATH, _LADYBUG_ERROR
+    if path is None:
+        try:
+            from infra.ladybug.blue_green import resolve_active_db
+        except ImportError as exc:
+            _LADYBUG_ERROR = f"resolve_active_db import failed: {exc}"
+            return None
+        resolved = resolve_active_db(_data_dir())
+    else:
+        resolved = path if os.path.isabs(path) else os.path.join(_PROJECT_ROOT, path)
+    safe_db = _safe_path(resolved)
+    if not safe_db:
+        _LADYBUG_ERROR = "database path outside project root"
+        return None
+    resolved = safe_db
+    if _LADYBUG is None or _LADYBUG_PATH != resolved:
+        if _LADYBUG is not None:
+            try:
+                _LADYBUG.close()
+            except Exception:
+                pass
+            _LADYBUG = None
+        try:
+            from real_ladybug import Connection, Database
+            _LADYBUG = Database(resolved, read_only=True)
+            _LADYBUG_PATH = resolved
+        except Exception as exc:
+            _LADYBUG_ERROR = f"{type(exc).__name__}: {exc}"
+            return None
+    try:
+        from real_ladybug import Connection
+        _LADYBUG_ERROR = None
+        return Connection(_LADYBUG)
+    except Exception as exc:
+        _LADYBUG_ERROR = f"{type(exc).__name__}: {exc}"
+        return None
+
+
+def _normalize_rel_path(path: str) -> str:
+    """Normalize a path to a repo-relative posix path when it lies under the target root."""
+    norm = path.replace("\\", "/").strip()
+    if os.path.isabs(path):
+        try:
+            norm = os.path.relpath(os.path.realpath(path), os.path.realpath(_PROJECT_ROOT)).replace("\\", "/")
+        except ValueError:
+            pass
+    while norm.startswith("./"):
+        norm = norm[2:]
+    return norm
+
+
+def _indexed_file_paths(graph: Any) -> set[str]:
+    """Return repo-relative paths for all file nodes in the ontology graph."""
+    indexed: set[str] = set()
+    root_norm = _PROJECT_ROOT.replace("\\", "/").rstrip("/")
+    for node in graph.nodes.values():
+        if node.get("type") != "file":
+            continue
+        name = str(node.get("name", "")).replace("\\", "/")
+        if not name:
+            raw_path = str(node.get("path", "")).replace("\\", "/")
+            if raw_path.startswith(root_norm + "/"):
+                name = raw_path[len(root_norm) + 1:]
+            else:
+                name = raw_path
+        if name:
+            indexed.add(name)
+    return indexed
+
+
+_ONTOLOGY_CACHE = None
+_ONTOLOGY_TS = 0.0
+_ONTOLOGY_TTL = 300.0
+_ONTOLOGY_FINGERPRINT: str | None = None
+_ONTOLOGY_FP_TS = 0.0
+_ONTOLOGY_ERROR: str | None = None
+_ONTOLOGY_LOCK = threading.RLock()
+_SERVER_STARTED_AT = time.time()
+_SERVER_COMMIT: str | None = None
+_SERVER_COMMIT_LOADED = False
+_SOURCE_SCAN_SKIP = {
+    ".git", ".venv", "venv", "node_modules", "__pycache__",
+    "build", "dist", ".colmena", "data",
+}
+
+
+def _skipped_source_dir(name: str, extra: set[str] | None = None) -> bool:
+    from infra.code_intel.ast_parser import is_skipped_dir
+    return is_skipped_dir(name, extra)
+
+
+def _source_fingerprint() -> str:
+    """Cheap stat-based fingerprint of supported source files in the target repo."""
+    from infra.code_intel.ast_parser import is_source_file
+    digest = hashlib.sha256()
+    try:
+        for dirpath, dirnames, filenames in os.walk(_PROJECT_ROOT):
+            dirnames[:] = [
+                d for d in dirnames
+                if not _skipped_source_dir(d, _SOURCE_SCAN_SKIP)
+                and not os.path.islink(os.path.join(dirpath, d))
+            ]
+            for filename in sorted(filenames):
+                if not is_source_file(filename):
+                    continue
+                path = os.path.join(dirpath, filename)
+                if os.path.islink(path):
+                    continue
+                try:
+                    st = os.stat(path)
+                except OSError:
+                    continue
+                rel = os.path.relpath(path, _PROJECT_ROOT).replace("\\", "/")
+                digest.update(f"{rel}:{st.st_size}:{st.st_mtime_ns}\n".encode("utf-8"))
+    except OSError:
+        pass
+    return digest.hexdigest()
+
+
+_COCHANGE_CACHE: dict[tuple[str, str, str, int, int], dict[str, dict[str, dict]]] = {}
+
+
+def _get_cochange_matrix(
+    max_commits: int = 120, min_count: int = 2,
+) -> dict[str, dict[str, dict]]:
+    """Cache git co-change per repo/HEAD/source-fingerprint to avoid per-tool git walks."""
+    head = _git_head(_PROJECT_ROOT) or ""
+    now = time.time()
+    if _ONTOLOGY_FINGERPRINT is not None and (now - _ONTOLOGY_FP_TS) < 1.0:
+        fingerprint = _ONTOLOGY_FINGERPRINT
+    else:
+        fingerprint = _source_fingerprint()
+    key = (_PROJECT_ROOT, head, fingerprint, max_commits, min_count)
+    cached = _COCHANGE_CACHE.get(key)
+    if cached is not None:
+        return cached
+    from infra.code_intel.cochange import mine_git_cochanges
+
+    matrix = mine_git_cochanges(
+        repo_dir=_PROJECT_ROOT, max_commits=max_commits, min_count=min_count
+    )
+    if len(_COCHANGE_CACHE) >= 8:
+        _COCHANGE_CACHE.clear()
+    _COCHANGE_CACHE[key] = matrix
+    return matrix
+
+
+def _get_ontology(force: bool = False) -> Any:
+    global _ONTOLOGY_CACHE, _ONTOLOGY_TS, _ONTOLOGY_FINGERPRINT, _ONTOLOGY_FP_TS
+    global _ONTOLOGY_ERROR
+    now = time.time()
+    with _ONTOLOGY_LOCK:
+        if _ONTOLOGY_CACHE is not None and not force:
+            ttl_expired = (now - _ONTOLOGY_TS) > _ONTOLOGY_TTL
+            fingerprint_changed = False
+            if not ttl_expired and (now - _ONTOLOGY_FP_TS) > 1.0:
+                current_fp = _source_fingerprint()
+                _ONTOLOGY_FP_TS = now
+                if current_fp != _ONTOLOGY_FINGERPRINT:
+                    fingerprint_changed = True
+                else:
+                    _ONTOLOGY_FINGERPRINT = current_fp
+            if not ttl_expired and not fingerprint_changed:
+                return _ONTOLOGY_CACHE
+        try:
+            from infra.code_intel import build_ontology
+            graph = build_ontology(_PROJECT_ROOT)
+            _ONTOLOGY_CACHE = graph
+            _ONTOLOGY_TS = time.time()
+            _ONTOLOGY_FP_TS = _ONTOLOGY_TS
+            _ONTOLOGY_FINGERPRINT = _source_fingerprint()
+            _ONTOLOGY_ERROR = None
+            return _ONTOLOGY_CACHE
+        except Exception as exc:
+            _ONTOLOGY_ERROR = f"{type(exc).__name__}: {exc}"
+            log.warning(
+                "ontology.build_failed", repo_root=_PROJECT_ROOT, error=_ONTOLOGY_ERROR
+            )
+            return None
+
+
+def _server_commit() -> str | None:
+    global _SERVER_COMMIT, _SERVER_COMMIT_LOADED
+    if not _SERVER_COMMIT_LOADED:
+        _SERVER_COMMIT_LOADED = True
+        try:
+            import subprocess
+            package_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            res = subprocess.run(
+                ["git", "-C", package_root, "rev-parse", "--short", "HEAD"],
+                capture_output=True, text=True, encoding="utf-8", errors="replace",
+                timeout=2,
+            )
+            if res.returncode == 0 and res.stdout.strip():
+                _SERVER_COMMIT = res.stdout.strip()
+        except Exception:
+            pass
+    return _SERVER_COMMIT
+
+
+def _git_head(root: str) -> str | None:
+    git_dir = os.path.join(root, ".git")
+    if os.path.isdir(git_dir):
+        try:
+            with open(os.path.join(git_dir, "HEAD"), "r", encoding="utf-8") as fh:
+                head = fh.read().strip()
+            if re.match(r"^[0-9a-fA-F]{40}$", head):
+                return head
+            if head.startswith("ref: "):
+                ref = head[5:].strip()
+                ref_path = os.path.join(git_dir, *ref.split("/"))
+                if os.path.isfile(ref_path):
+                    with open(ref_path, "r", encoding="utf-8") as fh:
+                        value = fh.read().strip()
+                    if re.match(r"^[0-9a-fA-F]{40}$", value):
+                        return value
+                packed = os.path.join(git_dir, "packed-refs")
+                if os.path.isfile(packed):
+                    with open(packed, "r", encoding="utf-8", errors="replace") as fh:
+                        for line in fh:
+                            line = line.strip()
+                            if line.startswith(("#", "^")) or not line:
+                                continue
+                            parts = line.split()
+                            if len(parts) >= 2 and parts[1] == ref:
+                                return parts[0]
+        except OSError:
+            pass
+    import subprocess
+
+    try:
+        res = subprocess.run(
+            ["git", "-C", root, "rev-parse", "HEAD"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=5,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if res.returncode != 0:
+        return None
+    head = res.stdout.strip()
+    return head or None
+
+
+def _source_tree_sha256(root: str) -> str:
+    """Byte hash of Python sources (matches coverage_contexts manifest)."""
+    excluded = {
+        ".git", ".venv", "venv", "__pycache__",
+        ".pytest_cache", ".mypy_cache", ".ruff_cache",
+    }
+    digest = hashlib.sha256()
+    try:
+        for dirpath, dirnames, filenames in os.walk(root):
+            dirnames[:] = sorted(
+                name for name in dirnames if not _skipped_source_dir(name, excluded)
+            )
+            for filename in sorted(filenames):
+                if not filename.endswith(".py"):
+                    continue
+                path = os.path.join(dirpath, filename)
+                if os.path.islink(path):
+                    continue
+                rel = os.path.relpath(path, root).replace("\\", "/")
+                digest.update(rel.encode("utf-8"))
+                digest.update(b"\0")
+                try:
+                    with open(path, "rb") as fh:
+                        digest.update(fh.read())
+                except OSError:
+                    continue
+                digest.update(b"\0")
+    except OSError:
+        pass
+    return digest.hexdigest()
+
+
+def _coverage_status(cov_path: str) -> dict[str, Any]:
+    """Report whether coverage_contexts.json exists and matches its manifest."""
+    if not os.path.isfile(cov_path):
+        return {
+            "used": False,
+            "state": "missing",
+            "hint": "run `colmena coverage-contexts --path <repo>` to enable dynamic test selection",
+        }
+    info: dict[str, Any] = {"used": True, "state": "unknown"}
+    manifest_path = os.path.splitext(cov_path)[0] + ".manifest.json"
+    if not os.path.isfile(manifest_path):
+        info["reason"] = "coverage manifest missing"
+        return info
+    try:
+        manifest = json.loads(open(manifest_path, "r", encoding="utf-8").read())
+    except (OSError, ValueError):
+        info["reason"] = "coverage manifest unreadable"
+        return info
+    if not isinstance(manifest, dict):
+        info["reason"] = "coverage manifest invalid"
+        return info
+    cov_meta = manifest.get("coverage_json")
+    expected_bytes = cov_meta.get("bytes") if isinstance(cov_meta, dict) else None
+    try:
+        actual_bytes = os.path.getsize(cov_path)
+    except OSError:
+        actual_bytes = None
+    if (
+        isinstance(expected_bytes, int)
+        and actual_bytes is not None
+        and actual_bytes != expected_bytes
+    ):
+        info.update(
+            state="stale",
+            reason=f"coverage file size changed ({actual_bytes} != {expected_bytes})",
+        )
+        return info
+    expected_tree = manifest.get("source_tree_sha256")
+    if isinstance(expected_tree, str) and expected_tree:
+        if _source_tree_sha256(_PROJECT_ROOT) != expected_tree:
+            info.update(
+                state="stale",
+                reason="source tree changed since coverage generation",
+            )
+            return info
+    generation = manifest.get("generation")
+    gen_dict = generation if isinstance(generation, dict) else {}
+    exit_code = gen_dict.get("pytest_exit_code")
+    mode = gen_dict.get("mode")
+    partial = bool(gen_dict.get("partial")) or (
+        isinstance(exit_code, int) and exit_code != 0
+    ) or mode == "fast"
+    info["partial"] = partial
+    if mode is not None:
+        info["mode"] = mode
+    if exit_code is not None:
+        info["pytest_exit_code"] = exit_code
+    if isinstance(gen_dict.get("selected_tests"), list):
+        info["selected_tests_count"] = len(gen_dict["selected_tests"])
+    git_meta = manifest.get("git")
+    stored_head = git_meta.get("head") if isinstance(git_meta, dict) else None
+    current_head = _git_head(_PROJECT_ROOT)
+    if stored_head and current_head and stored_head != current_head:
+        info.update(
+            state="stale",
+            reason=f"git HEAD changed ({str(stored_head)[:8]} -> {current_head[:8]})",
+        )
+    elif stored_head and current_head:
+        info["state"] = "fresh"
+    else:
+        info["reason"] = "git HEAD unavailable to verify coverage freshness"
+    if partial and info["state"] == "fresh":
+        info["state"] = "partial"
+        if isinstance(exit_code, int) and exit_code != 0:
+            info["reason"] = (
+                f"target pytest exited with {exit_code}; "
+                "coverage may be incomplete for failing tests"
+            )
+        elif mode == "fast":
+            info["reason"] = "fast-mode coverage uses a targeted test subset"
+        else:
+            info["reason"] = "coverage manifest marks generation as partial"
+    return info
+
+
+def _maybe_auto_refresh_coverage(cov_path: str) -> dict[str, Any] | None:
+    flag = os.environ.get("COLMENA_AUTO_COVERAGE_REFRESH", "").strip().lower()
+    if flag not in {"1", "true", "yes", "on"}:
+        return None
+    try:
+        from infra.code_intel.coverage_drift import maybe_schedule_coverage_refresh
+        return maybe_schedule_coverage_refresh(
+            _PROJECT_ROOT, cov_path=cov_path, mode="fast", background=True
+        )
+    except Exception as exc:
+        return {
+            "triggered": False,
+            "reason": "error",
+            "error": f"{type(exc).__name__}: {exc}",
+        }
+
+
+def _get_duckdb(path: str = "data/code_ontology.duckdb") -> Any:
+    resolved = _safe_path(path)
+    if not resolved:
+        return None
+    if os.path.exists(resolved):
+        try:
+            import duckdb
+            # Defense in depth: even if the SQL guard missed a pattern, the engine
+            # itself must not read/write host files or perform network access.
+            return duckdb.connect(
+                resolved,
+                read_only=True,
+                config={"enable_external_access": "false"},
+            )
+        except Exception:
+            pass
+    return None
+
+
+# ── Tools ────────────────────────────────────────────────────────────────────
+
+# ── Code intelligence ────────────────────────────────────────────────────────
+
+@_tool
+async def search_code(query: str, limit: int = 10) -> str:
+    """Search codebase for functions, classes, and files."""
+    graph = _get_ontology()
+    if not graph:
+        return json.dumps({"error": "ontology not built"})
+    from infra.code_intel import search_symbols
+    return json.dumps(search_symbols(graph, query, limit), indent=2, default=str)
+
+
+@_tool
+async def explain_symbol(symbol: str) -> str:
+    """Get full explanation: definition, callers, callees, ADRs."""
+    graph = _get_ontology()
+    if not graph:
+        return json.dumps({"error": "ontology not built"})
+    from infra.code_intel import explain_symbol as _explain
+    return json.dumps(_explain(graph, symbol), indent=2, default=str)
+
+
+@_tool
+async def impact_analysis(symbol: str, max_depth: int = 3) -> str:
+    """Tiered Blast Radius v2 (L1 Direct / L2 Transitive / L3 Hot-Fragile)."""
+    graph = _get_ontology()
+    if not graph:
+        return json.dumps({"error": "ontology not built"})
+    from infra.code_intel import analyze_impact
+    return json.dumps(analyze_impact(graph, symbol, max_depth=max_depth).to_compact_dict(), indent=2, default=str)
+
+
+@_tool
+async def impact_analysis_batch(symbols: list[str], max_depth: int = 3) -> str:
+    """Batch Blast Radius v2 across multiple symbols in one call."""
+    graph = _get_ontology()
+    if not graph:
+        return json.dumps({"error": "ontology not built"})
+    from infra.code_intel.impact_analyzer import analyze_impact_batch
+    return json.dumps(analyze_impact_batch(graph, symbols, max_depth=max_depth), indent=2, default=str)
+
+
+@_tool
+async def select_tests(
+    changed_files: list[str],
+    max_depth: int = 2,
+    changed_lines: dict[str, list[int]] | None = None,
+    use_git_diff: bool = False,
+    granularity: str = "hunk",
+) -> str:
+    """Select the minimal ranked set of regression tests covering changed_files (or changed_lines).
+
+    Combines static imports/call graph/convention with dynamic coverage contexts when
+    available, reports coverage freshness (fresh/partial/stale/missing), and supports
+    granularity="hunk" (exact changed lines) or granularity="enclosing_symbol" (any line
+    of the enclosing function/method).
+    """
+    if granularity not in {"hunk", "enclosing_symbol"}:
+        return json.dumps({"error": "granularity must be hunk or enclosing_symbol"})
+    graph = _get_ontology()
+    if not graph:
+        return json.dumps({"error": "ontology not built"})
+    from infra.code_intel.test_selector import (
+        load_line_coverage_from_json,
+        observed_coverage_from_line_coverage,
+        parse_git_diff_changed_lines,
+        select_tests_for_changes,
+    )
+    cov_path = os.path.join(_data_dir(), "coverage_contexts.json")
+    coverage_info = _coverage_status(cov_path)
+    if coverage_info.get("state") in {"missing", "stale"}:
+        refresh = _maybe_auto_refresh_coverage(cov_path)
+        if refresh is not None:
+            coverage_info["auto_refresh"] = refresh
+    line_cov = load_line_coverage_from_json(cov_path)
+    obs_cov = observed_coverage_from_line_coverage(line_cov) if line_cov else None
+    norm_changed = [_normalize_rel_path(f) for f in changed_files]
+    parsed_lines: dict[str, set[int]] | None = (
+        {_normalize_rel_path(k): set(v) for k, v in changed_lines.items()}
+        if changed_lines
+        else None
+    )
+    if use_git_diff and not parsed_lines:
+        import subprocess
+        try:
+            diff_res = subprocess.run(
+                [
+                    "git", "-C", _PROJECT_ROOT, "diff",
+                    "--no-ext-diff", "--no-textconv", "-U0", "HEAD", "--", *norm_changed,
+                ],
+                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=15,
+            )
+        except (OSError, subprocess.SubprocessError):
+            diff_res = None
+        if diff_res is not None and diff_res.returncode == 0 and diff_res.stdout:
+            parsed_lines = parse_git_diff_changed_lines(diff_res.stdout)
+    selected = select_tests_for_changes(
+        graph,
+        norm_changed,
+        max_depth=max_depth,
+        observed_coverage=obs_cov,
+        changed_lines=parsed_lines,
+        line_coverage=line_cov or None,
+        granularity=granularity,
+        observed_coverage_is_fresh=(coverage_info.get("state") == "fresh"),
+    )
+    # Fail closed on stale graphs: never recommend test files that do not exist on disk.
+    existing_tests: list[dict[str, Any]] = []
+    missing_tests: list[str] = []
+    for item in selected.get("selected_tests", []):
+        tf = _normalize_rel_path(str(item.get("test_file", "")))
+        safe = _safe_path(tf)
+        if safe and os.path.isfile(safe):
+            item["test_file"] = tf
+            existing_tests.append(item)
+        else:
+            missing_tests.append(tf)
+    if missing_tests:
+        selected["selected_tests"] = existing_tests
+        selected["selected_count"] = len(existing_tests)
+        total = int(selected.get("total_test_files", 0) or 0)
+        selected["reduction_pct"] = (
+            round((1.0 - (len(existing_tests) / total)) * 100.0, 1)
+            if total > 0 and existing_tests
+            else 0.0
+        )
+        selected["fallback_full_suite"] = len(existing_tests) == 0
+        selected["pytest_command"] = (
+            "pytest " + " ".join(item["test_file"] for item in existing_tests)
+            if existing_tests
+            else "pytest tests/"
+        )
+        selected["missing_test_files"] = missing_tests
+    indexed = _indexed_file_paths(graph)
+    unindexed = [f for f in norm_changed if f not in indexed]
+    selected["unindexed_changed_files"] = unindexed
+    selected["index_complete"] = not unindexed
+    selected["selection_mode"] = "dynamic" if (line_cov or obs_cov) else "static"
+    selected["granularity"] = granularity
+    selected["coverage"] = coverage_info
+    selected["repo_root"] = _PROJECT_ROOT
+    return json.dumps(selected, indent=2, default=str)
+
+
+@_tool
+async def verify_claim(claim_type: str, target: str) -> str:
+    """Audit an LLM claim against the deterministic graph with evidence.
+
+    Supported claim types: no_callers, unused_symbol, has_callers,
+    has_transitive_callers, no_transitive_callers, no_importers, symbol_exists,
+    no_core_violation, plus profile-backed endpoint_*, channel_*, and schema_* claims.
+    """
+    graph = _get_ontology()
+    if not graph:
+        return json.dumps({"error": "ontology not built"})
+    from infra.code_intel.boundary_profiles import load_profile_artifact
+    from infra.code_intel.claim_verifier import verify_claim as _verify
+
+    profile_data = load_profile_artifact(os.path.join(_data_dir(), "profiles.json"))
+    return json.dumps(
+        _verify(graph, claim_type, target, profile_data=profile_data),
+        indent=2, default=str,
+    )
+
+
+@_tool
+async def find_coverage_blindspots(min_importers: int = 2, min_churn: int = 2) -> str:
+    """Find high-fan-in / high-churn files lacking in-process test coverage, plus dead-code candidates."""
+    graph = _get_ontology()
+    if not graph:
+        return json.dumps({"error": "ontology not built"})
+    from collections import Counter
+    import subprocess
+    from infra.code_intel.graph_diagnostics import find_coverage_blindspots as _find_blindspots
+    from infra.code_intel.test_selector import load_observed_coverage_from_json
+
+    cov_path = os.path.join(_data_dir(), "coverage_contexts.json")
+    obs_cov = load_observed_coverage_from_json(cov_path)
+    churn: Counter[str] = Counter()
+    try:
+        res = subprocess.run(
+            ["git", "-C", _PROJECT_ROOT, "log", "-n100", "--name-only", "--pretty=format:"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=15,
+        )
+    except (OSError, subprocess.SubprocessError):
+        res = None
+    if res is not None and res.returncode == 0:
+        for ln in res.stdout.splitlines():
+            p = ln.strip().replace("\\", "/")
+            if p.endswith(".py"):
+                churn[p] += 1
+    return json.dumps(
+        _find_blindspots(graph, observed_coverage=obs_cov, file_churn=dict(churn), min_importers=min_importers, min_churn=min_churn),
+        indent=2,
+        default=str,
+    )
+
+
+@_tool
+async def find_hidden_coupling(min_count: int = 2, min_weight: float = 0.25) -> str:
+    """Detect file pairs with strong git co-change but zero AST edges (hidden architectural debt)."""
+    graph = _get_ontology()
+    if not graph:
+        return json.dumps({"error": "ontology not built"})
+    from infra.code_intel.graph_diagnostics import find_hidden_coupling as _find_hidden
+
+    cochange = _get_cochange_matrix(max_commits=120, min_count=min_count)
+    return json.dumps(
+        _find_hidden(graph, cochange, min_count=min_count, min_weight=min_weight),
+        indent=2,
+        default=str,
+    )
+
+
+@_tool
+async def pack_context(seed_file: str, token_budget: int = 3000, top_k: int = 8, seed_token_budget: int = 0) -> str:
+    """Pack seed_file plus AST signatures/docstrings of top-K impacted neighbors within token_budget.
+
+    The seed is capped at half of token_budget unless seed_token_budget is provided.
+    A relative-score guard (0.12 by default) drops low-signal neighbor fill; output includes
+    neighbor_tokens, neighbor_token_share, neighbors_filtered_by_score and score_guard_ratio.
+    """
+    graph = _get_ontology()
+    if not graph:
+        return json.dumps({"error": "ontology not built", "repo_root": _PROJECT_ROOT})
+    safe_seed = _safe_path(seed_file)
+    if not safe_seed:
+        return json.dumps({
+            "error": "seed_file must stay inside the project root",
+            "code": "seed_outside_root",
+            "seed_file": seed_file,
+            "repo_root": _PROJECT_ROOT,
+        }, indent=2)
+    rel_seed = _normalize_rel_path(safe_seed)
+    indexed = _indexed_file_paths(graph)
+    if not os.path.isfile(safe_seed) or rel_seed not in indexed:
+        return json.dumps({
+            "error": f"seed_not_indexed: {rel_seed} is not an indexed file in {_PROJECT_ROOT}",
+            "code": "seed_not_indexed",
+            "seed_file": rel_seed,
+            "repo_root": _PROJECT_ROOT,
+            "indexed_file_count": len(indexed),
+        }, indent=2)
+    from infra.code_intel.context_packer import pack_context as _pack
+
+    cochange = _get_cochange_matrix(max_commits=120, min_count=2)
+    try:
+        packed = _pack(
+            graph,
+            rel_seed,
+            root_dir=_PROJECT_ROOT,
+            cochange_matrix=cochange,
+            token_budget=token_budget,
+            top_k=top_k,
+            seed_token_budget=seed_token_budget if seed_token_budget > 0 else None,
+        )
+    except (ValueError, OSError) as exc:
+        return json.dumps({"error": str(exc)[:200], "repo_root": _PROJECT_ROOT})
+    packed["repo_root"] = _PROJECT_ROOT
+    return json.dumps(packed, indent=2, default=str)
+
+
+@_tool
+async def pr_risk_report(
+    changed_files: list[str],
+    use_git_diff: bool = False,
+    top_k: int = 8,
+    granularity: str = "hunk",
+) -> str:
+    """Generate a PR risk gate report (hub fan-in, blast radius, tests, co-changes).
+
+    Returns risk_level/risk_score/risk_factors, impacted_files, probable_cochanges
+    (strong co-change weight >= 0.6), suggested_cochanges (weight >= 0.25 with confidence),
+    and required_tests. Coverage freshness and unindexed changed files are reported explicitly.
+    """
+    if granularity not in {"hunk", "enclosing_symbol"}:
+        return json.dumps({"error": "granularity must be hunk or enclosing_symbol"})
+    graph = _get_ontology()
+    if not graph:
+        return json.dumps({"error": "ontology not built"})
+    import subprocess
+    from infra.code_intel.pr_risk import build_pr_risk_report
+    from infra.code_intel.test_selector import (
+        load_line_coverage_from_json,
+        observed_coverage_from_line_coverage,
+        parse_git_diff_changed_lines,
+    )
+
+    cov_path = os.path.join(_data_dir(), "coverage_contexts.json")
+    coverage_info = _coverage_status(cov_path)
+    if coverage_info.get("state") in {"missing", "stale"}:
+        refresh = _maybe_auto_refresh_coverage(cov_path)
+        if refresh is not None:
+            coverage_info["auto_refresh"] = refresh
+    line_cov = load_line_coverage_from_json(cov_path)
+    obs_cov = observed_coverage_from_line_coverage(line_cov) if line_cov else None
+    norm_changed = [_normalize_rel_path(f) for f in changed_files]
+    indexed = _indexed_file_paths(graph)
+    missing_files = [f for f in norm_changed if f not in indexed]
+    cochange = _get_cochange_matrix(max_commits=120, min_count=2)
+    parsed_lines = None
+    if use_git_diff:
+        try:
+            diff_res = subprocess.run(
+                [
+                    "git", "-C", _PROJECT_ROOT, "diff",
+                    "--no-ext-diff", "--no-textconv", "-U0", "HEAD", "--", *norm_changed,
+                ],
+                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=15,
+            )
+        except (OSError, subprocess.SubprocessError):
+            diff_res = None
+        if diff_res is not None and diff_res.returncode == 0 and diff_res.stdout:
+            parsed_lines = parse_git_diff_changed_lines(diff_res.stdout)
+    report_data = build_pr_risk_report(
+        graph,
+        norm_changed,
+        cochange_matrix=cochange,
+        observed_coverage=obs_cov,
+        changed_lines=parsed_lines,
+        line_coverage=line_cov or None,
+        top_k=top_k,
+        granularity=granularity,
+        observed_coverage_is_fresh=(coverage_info.get("state") == "fresh"),
+    )
+    reasons: list[str] = []
+    if not norm_changed:
+        reasons.append("no changed files provided")
+    if missing_files:
+        reasons.append(
+            "changed files not present in the current ontology index: " + ", ".join(missing_files)
+        )
+    if coverage_info.get("state") != "fresh":
+        reasons.append(
+            f"coverage.state={coverage_info.get('state')}; required tests rely on static graph evidence"
+        )
+    if missing_files or not norm_changed:
+        report_data["risk_level"] = "UNKNOWN"
+    report_data["risk_status"] = "incomplete" if reasons else "complete"
+    report_data["risk_reasons"] = reasons
+    report_data["missing_files"] = missing_files
+    report_data["index_complete"] = not missing_files
+    report_data["repo_root"] = _PROJECT_ROOT
+    report_data["granularity"] = granularity
+    report_data["coverage"] = coverage_info
+    return json.dumps(report_data, indent=2, default=str)
+
+
+@_tool
+async def get_code_stats() -> str:
+    """Codebase statistics: modules, files, functions, classes."""
+    graph = _get_ontology()
+    if not graph:
+        return json.dumps({"error": "ontology not built", "repo_root": _PROJECT_ROOT})
+    modules = [{"name": m.name, "files": m.file_count,
+                "functions": m.function_count, "classes": m.class_count}
+               for m in sorted(graph.modules, key=lambda x: x.file_count, reverse=True)]
+    return json.dumps({"repo_root": _PROJECT_ROOT,
+                       "total_files": sum(m.file_count for m in graph.modules),
+                       "total_nodes": graph.node_count, "total_edges": graph.edge_count,
+                       "modules": modules}, indent=2, default=str)
+
+
+@_tool
+async def find_circular_dependencies(max_depth: int = 4) -> str:
+    """Find circular function call chains (lengths 2..max_depth)."""
+    conn = _get_ladybug()
+    if not conn:
+        return json.dumps({"error": "LadybugDB not available"})
+    depth = max(2, min(int(max_depth), 6))
+    hop_upper = depth - 1
+    try:
+        r = conn.execute(
+            f"MATCH (a:CodeFunction)-[:FUNCTION_CALLS*1..{hop_upper}]->(b:CodeFunction)-[:FUNCTION_CALLS]->(a)"
+            " WHERE a.id < b.id"
+            " RETURN DISTINCT a.name, a.module, b.name, b.module LIMIT 30"
+        )
+        rows = r.get_all() if hasattr(r, 'get_all') else []
+        return json.dumps({"circular_count": len(rows),
+            "cycles": [{"fn_a": str(r[0]), "mod_a": str(r[1]), "fn_b": str(r[2]), "mod_b": str(r[3])} for r in rows]},
+            indent=2, default=str)
+    except Exception as e:
+        return json.dumps({"error": str(e)[:200]})
+    finally:
+        conn.close()
+
+
+# GG GRAPH (5) GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+
+@_tool
+async def query_code_graph(cypher: str, limit: int = 50) -> str:
+    """Execute Cypher against LadybugDB code graph (strictly read-only)."""
+    from core.cypher_guard import validate_readonly_cypher
+    err = validate_readonly_cypher(cypher)
+    if err:
+        return json.dumps({"error": err})
+    conn = _get_ladybug()
+    if not conn:
+        return json.dumps({"error": "LadybugDB not available"})
+    try:
+        r = conn.execute(cypher)
+        rows = r.get_all() if hasattr(r, 'get_all') else []
+        clean = [[str(c) if not isinstance(c, (int, float, bool)) else c for c in row] for row in rows[:limit]]
+        return json.dumps({"data": clean}, indent=2, default=str)
+    except Exception as e:
+        return json.dumps({"error": str(e)[:300]})
+    finally:
+        conn.close()
+
+
+@_tool
+async def find_hot_functions(threshold: int = 10, limit: int = 20) -> str:
+    """Find functions with complexity above threshold."""
+    conn = _get_ladybug()
+    if not conn:
+        return json.dumps({"error": "LadybugDB not available"})
+    try:
+        r = conn.execute("MATCH (f:CodeFunction) WHERE f.complexity > $threshold"
+                         " RETURN f.name, f.module, f.complexity ORDER BY f.complexity DESC LIMIT $limit",
+                         {"threshold": threshold, "limit": limit})
+        rows = r.get_all() if hasattr(r, 'get_all') else []
+        return json.dumps([{"name": str(r[0]), "module": str(r[1]), "complexity": r[2]} for r in rows], indent=2)
+    except Exception as e:
+        return json.dumps({"error": str(e)[:200]})
+    finally:
+        conn.close()
+
+
+@_tool
+async def find_high_coupling_modules(min_files: int = 5) -> str:
+    """Find modules with high coupling (many files depending on them)."""
+    conn = _get_ladybug()
+    if not conn:
+        return json.dumps({"error": "LadybugDB not available"})
+    try:
+        r = conn.execute("MATCH (f:CodeFile)-[:DEPENDS_ON]->(m:CodeModule)"
+                         " WITH m, count(f) AS files WHERE files >= $min_files"
+                         " RETURN m.name, files ORDER BY files DESC",
+                         {"min_files": min_files})
+        rows = r.get_all() if hasattr(r, 'get_all') else []
+        return json.dumps([{"module": str(r[0]), "dependent_files": r[1]} for r in rows], indent=2)
+    except Exception as e:
+        return json.dumps({"error": str(e)[:200]})
+    finally:
+        conn.close()
+
+
+@_tool
+async def get_dependency_chain(symbol: str, direction: str = "upstream", limit: int = 20) -> str:
+    """Trace callers (upstream) or callees (downstream) of a symbol."""
+    conn = _get_ladybug()
+    if not conn:
+        return json.dumps({"error": "LadybugDB not available"})
+    safe_limit = max(1, min(int(limit), 200))
+    try:
+        if direction == "upstream":
+            q = (
+                "MATCH (f:CodeFunction)-[:FUNCTION_CALLS]->(t:CodeFunction) "
+                f"WHERE t.name CONTAINS $symbol RETURN f.name, t.name, f.module LIMIT {safe_limit}"
+            )
+        else:
+            q = (
+                "MATCH (f:CodeFunction)-[:FUNCTION_CALLS]->(t:CodeFunction) "
+                f"WHERE f.name CONTAINS $symbol RETURN f.name, t.name, t.module LIMIT {safe_limit}"
+            )
+        r = conn.execute(q, {"symbol": symbol})
+        rows = r.get_all() if hasattr(r, 'get_all') else []
+        return json.dumps(
+            [{"from": str(row[0]), "to": str(row[1]), "module": str(row[2])} for row in rows],
+            indent=2,
+        )
+    except Exception as e:
+        return json.dumps({"error": str(e)[:200]})
+    finally:
+        conn.close()
+
+
+# GG SYSTEM (3) GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+
+@_tool
+async def get_system_health() -> str:
+    """Check health: Python, server pid/commit, LadybugDB, ontology, available deps, coverage."""
+    result: dict[str, Any] = {
+        "python": sys.version.split()[0] if hasattr(sys, 'version') else "?",
+        "repo_root": _PROJECT_ROOT,
+        "data_dir": _data_dir(),
+        "server_pid": os.getpid(),
+        "server_started_at": time.strftime(
+            "%Y-%m-%dT%H:%M:%S%z", time.localtime(_SERVER_STARTED_AT)
+        ),
+        "server_commit": _server_commit(),
+    }
+    try:
+        from infra.ladybug.blue_green import resolve_active_db
+        active_db = resolve_active_db(_data_dir())
+        result["ladybug_path"] = active_db
+        result["ladybug_path_exists"] = os.path.isfile(active_db)
+    except Exception as exc:
+        result["ladybug_path"] = None
+        result["ladybug_path_error"] = f"{type(exc).__name__}: {exc}"
+    conn = _get_ladybug()
+    if conn:
+        try:
+            r = conn.execute("MATCH (n) RETURN count(n)")
+            n = r.get_all()[0][0] if hasattr(r, 'get_all') else 0
+            result["ladybug_nodes"] = n
+            conn.close()
+        except Exception as exc:
+            result["ladybug_nodes"] = "error"
+            result["ladybug_error"] = f"{type(exc).__name__}: {exc}"
+    else:
+        result["ladybug_nodes"] = "unavailable"
+        result["ladybug_error"] = _LADYBUG_ERROR or "unknown"
+    graph = _get_ontology()
+    result["ontology"] = f"{graph.node_count} nodes, {graph.edge_count} edges" if graph else "not built"
+    if not graph:
+        result["ontology_error"] = _ONTOLOGY_ERROR or "unknown"
+    if graph and isinstance(result.get("ladybug_nodes"), int):
+        result["ladybug_matches_ontology"] = result["ladybug_nodes"] == graph.node_count
+    duck = _get_duckdb()
+    if duck is not None:
+        try:
+            duck.close()
+        except Exception:
+            pass
+        result["duckdb"] = "available"
+    else:
+        result["duckdb"] = "not found"
+    try:
+        import tree_sitter  # noqa: F401
+        result["tree_sitter"] = "available"
+    except Exception:
+        result["tree_sitter"] = "not installed"
+    return json.dumps(result, indent=2, default=str)
+
+
+@_tool
+async def read_file(path: str, offset: int = 0, limit: int = 100) -> str:
+    """Read lines from a file within the project."""
+    safe = _safe_path(path)
+    if not safe:
+        return json.dumps({"error": "path outside project root"})
+    if not os.path.exists(safe):
+        return json.dumps({"error": "file not found"})
+    try:
+        safe_offset = max(0, int(offset))
+        safe_limit = max(1, min(int(limit), 500))
+        with open(safe, 'r', encoding='utf-8', errors='replace') as f:
+            lines = f.readlines()
+        selected = lines[safe_offset:safe_offset + safe_limit]
+        numbered = "\n".join(
+            f"{safe_offset + i + 1:4d} {line.rstrip()}" for i, line in enumerate(selected)
+        )
+        return json.dumps({"path": safe, "total_lines": len(lines),
+                           "content": numbered}, indent=2)
+    except Exception as e:
+        return json.dumps({"error": str(e)[:200]})
+
+
+# ── Entry point ──────────────────────────────────────────────────────────────
+
+def main() -> None:
+    if "--full" in sys.argv:
+        sys.argv = [arg for arg in sys.argv if arg != "--full"]
+    log.info("colmena-mcp.starting", profile="full" if _FULL_MODE else "curated")
+    mcp.run()
+
+
+if __name__ == "__main__":
+    main()

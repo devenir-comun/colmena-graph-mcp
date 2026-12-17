@@ -1,0 +1,1103 @@
+{
+  "generated_at": "2026-12-17T13:37:29-0300",
+  "repos": {
+    "click": {
+      "repo": "D:\\colmena-eval\\click",
+      "commit": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+      "index": {
+        "skipped": true
+      },
+      "localization": {
+        "commits_evaluated": 49,
+        "top_k": 8,
+        "ranking": {
+          "colmena": {
+            "seeds": 149,
+            "mrr": 0.3619,
+            "recall_at_8": 0.411,
+            "precision_at_8": 0.1554,
+            "micro_f1": 0.1995
+          },
+          "colmena_ast_only": {
+            "seeds": 149,
+            "mrr": 0.3339,
+            "recall_at_8": 0.3839,
+            "precision_at_8": 0.1445,
+            "micro_f1": 0.1834
+          },
+          "grep": {
+            "seeds": 149,
+            "mrr": 0.0864,
+            "recall_at_8": 0.1026,
+            "precision_at_8": 0.0681,
+            "micro_f1": 0.0711
+          },
+          "pagerank_ast": {
+            "seeds": 149,
+            "mrr": 0.3019,
+            "recall_at_8": 0.4399,
+            "precision_at_8": 0.146,
+            "micro_f1": 0.2125
+          }
+        },
+        "bootstrap_ci": {
+          "resamples": 1000,
+          "comparisons": {
+            "colmena_vs_grep": {
+              "mrr": {
+                "commits": 49,
+                "delta": 0.2748,
+                "ci95": [
+                  0.2021,
+                  0.3412
+                ]
+              },
+              "recall": {
+                "commits": 49,
+                "delta": 0.3544,
+                "ci95": [
+                  0.2674,
+                  0.4381
+                ]
+              },
+              "precision": {
+                "commits": 49,
+                "delta": 0.0864,
+                "ci95": [
+                  0.046,
+                  0.1235
+                ]
+              }
+            },
+            "colmena_vs_pagerank_ast": {
+              "mrr": {
+                "commits": 49,
+                "delta": 0.0745,
+                "ci95": [
+                  -0.0133,
+                  0.162
+                ]
+              },
+              "recall": {
+                "commits": 49,
+                "delta": -0.0202,
+                "ci95": [
+                  -0.113,
+                  0.0703
+                ]
+              },
+              "precision": {
+                "commits": 49,
+                "delta": 0.0159,
+                "ci95": [
+                  -0.0227,
+                  0.053
+                ]
+              }
+            },
+            "colmena_ast_only_vs_pagerank_ast": {
+              "mrr": {
+                "commits": 49,
+                "delta": 0.0515,
+                "ci95": [
+                  -0.0444,
+                  0.1463
+                ]
+              },
+              "recall": {
+                "commits": 49,
+                "delta": -0.0417,
+                "ci95": [
+                  -0.1367,
+                  0.0515
+                ]
+              },
+              "precision": {
+                "commits": 49,
+                "delta": 0.0075,
+                "ci95": [
+                  -0.0287,
+                  0.0462
+                ]
+              }
+            },
+            "colmena_vs_colmena_ast_only": {
+              "mrr": {
+                "commits": 49,
+                "delta": 0.023,
+                "ci95": [
+                  0.0043,
+                  0.044
+                ]
+              },
+              "recall": {
+                "commits": 49,
+                "delta": 0.0214,
+                "ci95": [
+                  0.0061,
+                  0.0418
+                ]
+              },
+              "precision": {
+                "commits": 49,
+                "delta": 0.0084,
+                "ci95": [
+                  0.0009,
+                  0.0175
+                ]
+              }
+            },
+            "pagerank_ast_vs_grep": {
+              "mrr": {
+                "commits": 49,
+                "delta": 0.2003,
+                "ci95": [
+                  0.1393,
+                  0.2628
+                ]
+              },
+              "recall": {
+                "commits": 49,
+                "delta": 0.3746,
+                "ci95": [
+                  0.2865,
+                  0.4626
+                ]
+              },
+              "precision": {
+                "commits": 49,
+                "delta": 0.0705,
+                "ci95": [
+                  0.0381,
+                  0.0993
+                ]
+              }
+            }
+          }
+        },
+        "context_symbol_recall": {
+          "2000": 0.4698,
+          "4000": 0.5965
+        }
+      },
+      "mcp_latency": {
+        "skipped": true
+      }
+    },
+    "zod": {
+      "repo": "D:\\colmena-eval\\zod",
+      "commit": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+      "index": {
+        "skipped": true
+      },
+      "localization": {
+        "commits_evaluated": 50,
+        "top_k": 8,
+        "ranking": {
+          "colmena": {
+            "seeds": 150,
+            "mrr": 0.2432,
+            "recall_at_8": 0.2864,
+            "precision_at_8": 0.1032,
+            "micro_f1": 0.1543
+          },
+          "colmena_ast_only": {
+            "seeds": 150,
+            "mrr": 0.1381,
+            "recall_at_8": 0.1543,
+            "precision_at_8": 0.0625,
+            "micro_f1": 0.0919
+          },
+          "grep": {
+            "seeds": 150,
+            "mrr": 0.0388,
+            "recall_at_8": 0.0311,
+            "precision_at_8": 0.025,
+            "micro_f1": 0.0192
+          },
+          "pagerank_ast": {
+            "seeds": 150,
+            "mrr": 0.1737,
+            "recall_at_8": 0.1662,
+            "precision_at_8": 0.065,
+            "micro_f1": 0.0995
+          }
+        },
+        "bootstrap_ci": {
+          "resamples": 1000,
+          "comparisons": {
+            "colmena_vs_grep": {
+              "mrr": {
+                "commits": 50,
+                "delta": 0.1918,
+                "ci95": [
+                  0.1329,
+                  0.2589
+                ]
+              },
+              "recall": {
+                "commits": 50,
+                "delta": 0.2715,
+                "ci95": [
+                  0.1996,
+                  0.3493
+                ]
+              },
+              "precision": {
+                "commits": 50,
+                "delta": 0.0707,
+                "ci95": [
+                  0.0477,
+                  0.0952
+                ]
+              }
+            },
+            "colmena_vs_pagerank_ast": {
+              "mrr": {
+                "commits": 50,
+                "delta": 0.0803,
+                "ci95": [
+                  0.0171,
+                  0.1513
+                ]
+              },
+              "recall": {
+                "commits": 50,
+                "delta": 0.156,
+                "ci95": [
+                  0.0778,
+                  0.2407
+                ]
+              },
+              "precision": {
+                "commits": 50,
+                "delta": 0.0397,
+                "ci95": [
+                  0.0196,
+                  0.061
+                ]
+              }
+            },
+            "colmena_ast_only_vs_pagerank_ast": {
+              "mrr": {
+                "commits": 50,
+                "delta": -0.023,
+                "ci95": [
+                  -0.0741,
+                  0.0356
+                ]
+              },
+              "recall": {
+                "commits": 50,
+                "delta": 0.0094,
+                "ci95": [
+                  -0.0495,
+                  0.0738
+                ]
+              },
+              "precision": {
+                "commits": 50,
+                "delta": 0.0021,
+                "ci95": [
+                  -0.019,
+                  0.024
+                ]
+              }
+            },
+            "colmena_vs_colmena_ast_only": {
+              "mrr": {
+                "commits": 50,
+                "delta": 0.1033,
+                "ci95": [
+                  0.0647,
+                  0.1403
+                ]
+              },
+              "recall": {
+                "commits": 50,
+                "delta": 0.1465,
+                "ci95": [
+                  0.0962,
+                  0.1983
+                ]
+              },
+              "precision": {
+                "commits": 50,
+                "delta": 0.0376,
+                "ci95": [
+                  0.0244,
+                  0.0523
+                ]
+              }
+            },
+            "pagerank_ast_vs_grep": {
+              "mrr": {
+                "commits": 50,
+                "delta": 0.1114,
+                "ci95": [
+                  0.0645,
+                  0.1598
+                ]
+              },
+              "recall": {
+                "commits": 50,
+                "delta": 0.1155,
+                "ci95": [
+                  0.0634,
+                  0.1685
+                ]
+              },
+              "precision": {
+                "commits": 50,
+                "delta": 0.031,
+                "ci95": [
+                  0.0094,
+                  0.051
+                ]
+              }
+            }
+          }
+        },
+        "context_symbol_recall": {
+          "2000": 0.4914,
+          "4000": 0.6073
+        }
+      },
+      "mcp_latency": {
+        "skipped": true
+      }
+    },
+    "gin": {
+      "repo": "D:\\colmena-eval\\gin",
+      "commit": "c46982bef4e631cd6e8af239a581325625c73dcc",
+      "index": {
+        "skipped": true
+      },
+      "localization": {
+        "commits_evaluated": 50,
+        "top_k": 8,
+        "ranking": {
+          "colmena": {
+            "seeds": 128,
+            "mrr": 0.5401,
+            "recall_at_8": 0.6128,
+            "precision_at_8": 0.1204,
+            "micro_f1": 0.1865
+          },
+          "colmena_ast_only": {
+            "seeds": 128,
+            "mrr": 0.5412,
+            "recall_at_8": 0.6143,
+            "precision_at_8": 0.1214,
+            "micro_f1": 0.1881
+          },
+          "grep": {
+            "seeds": 128,
+            "mrr": 0.1325,
+            "recall_at_8": 0.224,
+            "precision_at_8": 0.0687,
+            "micro_f1": 0.104
+          },
+          "pagerank_ast": {
+            "seeds": 128,
+            "mrr": 0.3251,
+            "recall_at_8": 0.2824,
+            "precision_at_8": 0.0693,
+            "micro_f1": 0.1097
+          }
+        },
+        "bootstrap_ci": {
+          "resamples": 1000,
+          "comparisons": {
+            "colmena_vs_grep": {
+              "mrr": {
+                "commits": 50,
+                "delta": 0.4547,
+                "ci95": [
+                  0.3448,
+                  0.5543
+                ]
+              },
+              "recall": {
+                "commits": 50,
+                "delta": 0.4588,
+                "ci95": [
+                  0.368,
+                  0.5467
+                ]
+              },
+              "precision": {
+                "commits": 50,
+                "delta": 0.0546,
+                "ci95": [
+                  0.0277,
+                  0.0804
+                ]
+              }
+            },
+            "colmena_vs_pagerank_ast": {
+              "mrr": {
+                "commits": 50,
+                "delta": 0.2741,
+                "ci95": [
+                  0.101,
+                  0.4356
+                ]
+              },
+              "recall": {
+                "commits": 50,
+                "delta": 0.4131,
+                "ci95": [
+                  0.2655,
+                  0.5414
+                ]
+              },
+              "precision": {
+                "commits": 50,
+                "delta": 0.0592,
+                "ci95": [
+                  0.0333,
+                  0.0806
+                ]
+              }
+            },
+            "colmena_ast_only_vs_pagerank_ast": {
+              "mrr": {
+                "commits": 50,
+                "delta": 0.2749,
+                "ci95": [
+                  0.1012,
+                  0.4358
+                ]
+              },
+              "recall": {
+                "commits": 50,
+                "delta": 0.4141,
+                "ci95": [
+                  0.2666,
+                  0.5424
+                ]
+              },
+              "precision": {
+                "commits": 50,
+                "delta": 0.0598,
+                "ci95": [
+                  0.0335,
+                  0.0816
+                ]
+              }
+            },
+            "colmena_vs_colmena_ast_only": {
+              "mrr": {
+                "commits": 50,
+                "delta": -0.0008,
+                "ci95": [
+                  -0.0022,
+                  0.0
+                ]
+              },
+              "recall": {
+                "commits": 50,
+                "delta": -0.001,
+                "ci95": [
+                  -0.003,
+                  0.0
+                ]
+              },
+              "precision": {
+                "commits": 50,
+                "delta": -0.0006,
+                "ci95": [
+                  -0.0019,
+                  0.0
+                ]
+              }
+            },
+            "pagerank_ast_vs_grep": {
+              "mrr": {
+                "commits": 50,
+                "delta": 0.1806,
+                "ci95": [
+                  0.0888,
+                  0.284
+                ]
+              },
+              "recall": {
+                "commits": 50,
+                "delta": 0.0457,
+                "ci95": [
+                  -0.0454,
+                  0.1467
+                ]
+              },
+              "precision": {
+                "commits": 50,
+                "delta": -0.0046,
+                "ci95": [
+                  -0.0369,
+                  0.0238
+                ]
+              }
+            }
+          }
+        },
+        "context_symbol_recall": {
+          "2000": 0.5301,
+          "4000": 0.6102
+        }
+      },
+      "mcp_latency": {
+        "skipped": true
+      }
+    },
+    "trpc": {
+      "repo": "D:\\colmena-eval\\trpc",
+      "commit": "5f78df5dc8a689833d593c1fad25422e1b9914b0",
+      "index": {
+        "skipped": true
+      },
+      "localization": {
+        "commits_evaluated": 44,
+        "top_k": 8,
+        "ranking": {
+          "colmena": {
+            "seeds": 119,
+            "mrr": 0.2733,
+            "recall_at_8": 0.2803,
+            "precision_at_8": 0.1112,
+            "micro_f1": 0.1286
+          },
+          "colmena_ast_only": {
+            "seeds": 119,
+            "mrr": 0.2264,
+            "recall_at_8": 0.2556,
+            "precision_at_8": 0.1041,
+            "micro_f1": 0.1186
+          },
+          "grep": {
+            "seeds": 119,
+            "mrr": 0.0539,
+            "recall_at_8": 0.0762,
+            "precision_at_8": 0.0297,
+            "micro_f1": 0.0264
+          },
+          "pagerank_ast": {
+            "seeds": 119,
+            "mrr": 0.236,
+            "recall_at_8": 0.3494,
+            "precision_at_8": 0.0966,
+            "micro_f1": 0.1413
+          }
+        },
+        "bootstrap_ci": {
+          "resamples": 1000,
+          "comparisons": {
+            "colmena_vs_grep": {
+              "mrr": {
+                "commits": 44,
+                "delta": 0.1968,
+                "ci95": [
+                  0.1118,
+                  0.2826
+                ]
+              },
+              "recall": {
+                "commits": 44,
+                "delta": 0.2062,
+                "ci95": [
+                  0.1118,
+                  0.3002
+                ]
+              },
+              "precision": {
+                "commits": 44,
+                "delta": 0.0611,
+                "ci95": [
+                  0.0244,
+                  0.1019
+                ]
+              }
+            },
+            "colmena_vs_pagerank_ast": {
+              "mrr": {
+                "commits": 44,
+                "delta": 0.0359,
+                "ci95": [
+                  -0.0391,
+                  0.1119
+                ]
+              },
+              "recall": {
+                "commits": 44,
+                "delta": -0.0884,
+                "ci95": [
+                  -0.1774,
+                  -0.0054
+                ]
+              },
+              "precision": {
+                "commits": 44,
+                "delta": 0.0058,
+                "ci95": [
+                  -0.0182,
+                  0.0321
+                ]
+              }
+            },
+            "colmena_ast_only_vs_pagerank_ast": {
+              "mrr": {
+                "commits": 44,
+                "delta": -0.0096,
+                "ci95": [
+                  -0.0733,
+                  0.0536
+                ]
+              },
+              "recall": {
+                "commits": 44,
+                "delta": -0.1164,
+                "ci95": [
+                  -0.2084,
+                  -0.0284
+                ]
+              },
+              "precision": {
+                "commits": 44,
+                "delta": -0.0005,
+                "ci95": [
+                  -0.0243,
+                  0.0271
+                ]
+              }
+            },
+            "colmena_vs_colmena_ast_only": {
+              "mrr": {
+                "commits": 44,
+                "delta": 0.0455,
+                "ci95": [
+                  0.0099,
+                  0.0897
+                ]
+              },
+              "recall": {
+                "commits": 44,
+                "delta": 0.028,
+                "ci95": [
+                  0.0,
+                  0.0674
+                ]
+              },
+              "precision": {
+                "commits": 44,
+                "delta": 0.0062,
+                "ci95": [
+                  0.0003,
+                  0.0131
+                ]
+              }
+            },
+            "pagerank_ast_vs_grep": {
+              "mrr": {
+                "commits": 44,
+                "delta": 0.161,
+                "ci95": [
+                  0.0887,
+                  0.2272
+                ]
+              },
+              "recall": {
+                "commits": 44,
+                "delta": 0.2946,
+                "ci95": [
+                  0.1849,
+                  0.4065
+                ]
+              },
+              "precision": {
+                "commits": 44,
+                "delta": 0.0553,
+                "ci95": [
+                  0.0262,
+                  0.0812
+                ]
+              }
+            }
+          }
+        },
+        "context_symbol_recall": {
+          "2000": 0.7626,
+          "4000": 0.8752
+        }
+      },
+      "mcp_latency": {
+        "skipped": true
+      }
+    },
+    "fastapi": {
+      "repo": "D:\\colmena-eval\\fastapi",
+      "commit": "fa942656050bc6f5db4b0191f8edb54cabc8a7af",
+      "index": {
+        "skipped": true
+      },
+      "localization": {
+        "commits_evaluated": 41,
+        "top_k": 8,
+        "ranking": {
+          "colmena": {
+            "seeds": 121,
+            "mrr": 0.2274,
+            "recall_at_8": 0.3025,
+            "precision_at_8": 0.1124,
+            "micro_f1": 0.1549
+          },
+          "colmena_ast_only": {
+            "seeds": 121,
+            "mrr": 0.2097,
+            "recall_at_8": 0.2626,
+            "precision_at_8": 0.1035,
+            "micro_f1": 0.142
+          },
+          "grep": {
+            "seeds": 121,
+            "mrr": 0.0542,
+            "recall_at_8": 0.0768,
+            "precision_at_8": 0.0362,
+            "micro_f1": 0.0333
+          },
+          "pagerank_ast": {
+            "seeds": 121,
+            "mrr": 0.1028,
+            "recall_at_8": 0.1941,
+            "precision_at_8": 0.0795,
+            "micro_f1": 0.095
+          }
+        },
+        "bootstrap_ci": {
+          "resamples": 1000,
+          "comparisons": {
+            "colmena_vs_grep": {
+              "mrr": {
+                "commits": 41,
+                "delta": 0.1487,
+                "ci95": [
+                  0.093,
+                  0.217
+                ]
+              },
+              "recall": {
+                "commits": 41,
+                "delta": 0.2275,
+                "ci95": [
+                  0.1541,
+                  0.3069
+                ]
+              },
+              "precision": {
+                "commits": 41,
+                "delta": 0.0606,
+                "ci95": [
+                  0.0276,
+                  0.0944
+                ]
+              }
+            },
+            "colmena_vs_pagerank_ast": {
+              "mrr": {
+                "commits": 41,
+                "delta": 0.1093,
+                "ci95": [
+                  0.0538,
+                  0.1735
+                ]
+              },
+              "recall": {
+                "commits": 41,
+                "delta": 0.1136,
+                "ci95": [
+                  0.0104,
+                  0.2088
+                ]
+              },
+              "precision": {
+                "commits": 41,
+                "delta": 0.0225,
+                "ci95": [
+                  -0.0231,
+                  0.0618
+                ]
+              }
+            },
+            "colmena_ast_only_vs_pagerank_ast": {
+              "mrr": {
+                "commits": 41,
+                "delta": 0.0883,
+                "ci95": [
+                  0.0337,
+                  0.1544
+                ]
+              },
+              "recall": {
+                "commits": 41,
+                "delta": 0.0689,
+                "ci95": [
+                  -0.021,
+                  0.1573
+                ]
+              },
+              "precision": {
+                "commits": 41,
+                "delta": 0.0136,
+                "ci95": [
+                  -0.0315,
+                  0.0526
+                ]
+              }
+            },
+            "colmena_vs_colmena_ast_only": {
+              "mrr": {
+                "commits": 41,
+                "delta": 0.021,
+                "ci95": [
+                  0.0055,
+                  0.0446
+                ]
+              },
+              "recall": {
+                "commits": 41,
+                "delta": 0.0447,
+                "ci95": [
+                  0.0102,
+                  0.0915
+                ]
+              },
+              "precision": {
+                "commits": 41,
+                "delta": 0.0089,
+                "ci95": [
+                  0.0023,
+                  0.018
+                ]
+              }
+            },
+            "pagerank_ast_vs_grep": {
+              "mrr": {
+                "commits": 41,
+                "delta": 0.0394,
+                "ci95": [
+                  0.0064,
+                  0.0716
+                ]
+              },
+              "recall": {
+                "commits": 41,
+                "delta": 0.114,
+                "ci95": [
+                  0.0527,
+                  0.1942
+                ]
+              },
+              "precision": {
+                "commits": 41,
+                "delta": 0.0381,
+                "ci95": [
+                  0.0165,
+                  0.0615
+                ]
+              }
+            }
+          }
+        },
+        "context_symbol_recall": {
+          "2000": 0.5676,
+          "4000": 0.6399
+        }
+      },
+      "mcp_latency": {
+        "skipped": true
+      }
+    },
+    "axum": {
+      "repo": "D:\\colmena-eval\\axum",
+      "commit": "8fefe6eabf9958e163a21293e4a1b02b44e8afd6",
+      "index": {
+        "skipped": true
+      },
+      "localization": {
+        "commits_evaluated": 44,
+        "top_k": 8,
+        "ranking": {
+          "colmena": {
+            "seeds": 125,
+            "mrr": 0.2404,
+            "recall_at_8": 0.261,
+            "precision_at_8": 0.088,
+            "micro_f1": 0.1302
+          },
+          "colmena_ast_only": {
+            "seeds": 125,
+            "mrr": 0.2388,
+            "recall_at_8": 0.257,
+            "precision_at_8": 0.086,
+            "micro_f1": 0.1272
+          },
+          "grep": {
+            "seeds": 125,
+            "mrr": 0.0424,
+            "recall_at_8": 0.0746,
+            "precision_at_8": 0.023,
+            "micro_f1": 0.034
+          },
+          "pagerank_ast": {
+            "seeds": 125,
+            "mrr": 0.2322,
+            "recall_at_8": 0.2684,
+            "precision_at_8": 0.085,
+            "micro_f1": 0.1288
+          }
+        },
+        "bootstrap_ci": {
+          "resamples": 1000,
+          "comparisons": {
+            "colmena_vs_grep": {
+              "mrr": {
+                "commits": 44,
+                "delta": 0.1828,
+                "ci95": [
+                  0.0969,
+                  0.2646
+                ]
+              },
+              "recall": {
+                "commits": 44,
+                "delta": 0.1901,
+                "ci95": [
+                  0.094,
+                  0.2927
+                ]
+              },
+              "precision": {
+                "commits": 44,
+                "delta": 0.0535,
+                "ci95": [
+                  0.0301,
+                  0.0795
+                ]
+              }
+            },
+            "colmena_vs_pagerank_ast": {
+              "mrr": {
+                "commits": 44,
+                "delta": 0.0179,
+                "ci95": [
+                  -0.0748,
+                  0.1101
+                ]
+              },
+              "recall": {
+                "commits": 44,
+                "delta": 0.0004,
+                "ci95": [
+                  -0.1245,
+                  0.133
+                ]
+              },
+              "precision": {
+                "commits": 44,
+                "delta": 0.0007,
+                "ci95": [
+                  -0.026,
+                  0.0305
+                ]
+              }
+            },
+            "colmena_ast_only_vs_pagerank_ast": {
+              "mrr": {
+                "commits": 44,
+                "delta": 0.0168,
+                "ci95": [
+                  -0.0759,
+                  0.1098
+                ]
+              },
+              "recall": {
+                "commits": 44,
+                "delta": -0.0024,
+                "ci95": [
+                  -0.1273,
+                  0.1292
+                ]
+              },
+              "precision": {
+                "commits": 44,
+                "delta": -0.0007,
+                "ci95": [
+                  -0.0282,
+                  0.0294
+                ]
+              }
+            },
+            "colmena_vs_colmena_ast_only": {
+              "mrr": {
+                "commits": 44,
+                "delta": 0.0011,
+                "ci95": [
+                  0.0,
+                  0.0034
+                ]
+              },
+              "recall": {
+                "commits": 44,
+                "delta": 0.0028,
+                "ci95": [
+                  0.0,
+                  0.0085
+                ]
+              },
+              "precision": {
+                "commits": 44,
+                "delta": 0.0014,
+                "ci95": [
+                  0.0,
+                  0.0043
+                ]
+              }
+            },
+            "pagerank_ast_vs_grep": {
+              "mrr": {
+                "commits": 44,
+                "delta": 0.1649,
+                "ci95": [
+                  0.0921,
+                  0.2384
+                ]
+              },
+              "recall": {
+                "commits": 44,
+                "delta": 0.1897,
+                "ci95": [
+                  0.0837,
+                  0.2978
+                ]
+              },
+              "precision": {
+                "commits": 44,
+                "delta": 0.0528,
+                "ci95": [
+                  0.0294,
+                  0.0807
+                ]
+              }
+            }
+          }
+        },
+        "context_symbol_recall": {
+          "2000": 0.7584,
+          "4000": 0.8598
+        }
+      },
+      "mcp_latency": {
+        "skipped": true
+      }
+    }
+  }
+}

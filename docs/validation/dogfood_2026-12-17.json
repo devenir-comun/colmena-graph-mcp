@@ -1,0 +1,100 @@
+{
+  "date": "2026-12-17",
+  "code_commit": "252450e",
+  "dogfood_repo": "colmena-workflow",
+  "self_dogfood": {
+    "source_files": 89,
+    "nodes": 846,
+    "edges": 2490,
+    "modules": 5,
+    "coverage_contexts": {
+      "mode": "safe",
+      "tests_passed": 258,
+      "tests_skipped": 3,
+      "coverage_state": "fresh"
+    },
+    "mcp_curated": {
+      "tools": 13,
+      "calls": 13,
+      "errors": 0
+    },
+    "mcp_full": {
+      "tools": 18,
+      "calls": 18,
+      "errors": 0
+    },
+    "sample_outputs": {
+      "select_tests": {
+        "changed_files": [
+          "infra/code_intel/impact_analyzer.py"
+        ],
+        "selected_count": 15,
+        "total_test_files": 42,
+        "reduction_pct": 64.3,
+        "coverage_state": "fresh",
+        "selection_mode": "dynamic"
+      },
+      "pr_risk_report": {
+        "changed_files": [
+          "infra/code_intel/impact_analyzer.py"
+        ],
+        "risk_level": "MEDIUM",
+        "risk_score": 0.5,
+        "probable_cochanges": 0,
+        "suggested_cochanges": 4,
+        "coverage_state": "fresh",
+        "required_tests": 15
+      },
+      "pack_context": {
+        "seed_file": "infra/code_intel/impact_analyzer.py",
+        "token_budget": 2000,
+        "tokens_used": 1943,
+        "neighbor_tokens": 1031,
+        "neighbor_token_share": 0.5306
+      },
+      "audit": {
+        "dead_symbols": 0,
+        "hidden_coupling": 3
+      }
+    }
+  },
+  "cross_repo_read_only": {
+    "repo_label": "ColmenaConsolidada",
+    "source_files": 613,
+    "nodes": 5739,
+    "edges": 11437,
+    "modules": 8,
+    "ontology_build_s": 2.3,
+    "mcp_curated": {
+      "tools": 13,
+      "calls": 13,
+      "errors": 0
+    },
+    "read_only_git_clean": true,
+    "audit": {
+      "total_source_files": 408,
+      "blindspot_count": 89,
+      "hidden_coupling_count": 27,
+      "dead_file_count": 58,
+      "dead_symbol_count": 37,
+      "dead_symbol_count_before_archive_filter": 76
+    }
+  },
+  "findings_fixed": [
+    "grep_code/find_files/project tree included build/ and cache artifacts",
+    "@property methods flagged as dead symbols",
+    "archive/ trees counted as production dead code",
+    "transient Windows PermissionError during atomic core.active replace",
+    "Cypher read-only guard: backtick identifiers/comments and COPY/EXPORT/multi-statement bypasses",
+    "glob tools reject absolute/parent/drive patterns before scanning; ignore filters use repo-relative paths",
+    "DB artifact paths realpath-contained against symlink escapes",
+    "coverage auto-refresh triggers on missing/changed source tree",
+    "git diff captures staged changes with --no-ext-diff --no-textconv HEAD",
+    "BM25 cache invalidates via OntologyGraph.version",
+    "empty pr_risk_report returns UNKNOWN",
+    "coverage drift validates manifest/coverage size+checksum and disables external/textconv diff drivers",
+    "nested graph container mutations bump version (BM25 cache invalidation)",
+    "MCP profile trimmed to 13 curated / 18 full tools; removed redundant grep/glob/tree/parser/duckdb MCP tools",
+    "Extended PageRank walk-forward to N>=35 evaluated commits on all six repos; no hybrid merged"
+  ]
+}

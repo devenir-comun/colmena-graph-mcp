@@ -1,0 +1,163 @@
+{
+  "generated_at": "2026-12-17T13:32:27-0300",
+  "gitnexus_version": "1.6.12",
+  "note": "Limited pilot: click 1 commit / 4 seeds; zod 2/8; gin 2/5; fastapi 1/4; bootstrap resamples=0.",
+  "repos": {
+    "click": {
+      "repo": "D:\\colmena-eval\\click",
+      "walk_forward": {
+        "commits_requested": 1,
+        "commits_evaluated": 1,
+        "top_k": 8,
+        "gitnexus_depth": 2,
+        "ranking": {
+          "colmena": {
+            "seeds": 4,
+            "mrr": 0.369,
+            "recall_at_8": 0.15,
+            "precision_at_8": 0.0938,
+            "micro_f1": 0.1333
+          },
+          "gitnexus_depth2": {
+            "seeds": 4,
+            "mrr": 0.125,
+            "recall_at_8": 0.15,
+            "precision_at_8": 0.0938,
+            "micro_f1": 0.1667
+          }
+        },
+        "bootstrap_ci": {
+          "resamples": 0,
+          "colmena_vs_gitnexus_depth2": {
+            "mrr": null,
+            "recall": null,
+            "precision": null
+          }
+        },
+        "output_tokens_proxy": {
+          "method": "len(json.dumps(payload)) // 4",
+          "colmena_mean": 44.8,
+          "gitnexus_mean": 1985.8
+        },
+        "gitnexus_mean_impacted": 37
+      }
+    },
+    "zod": {
+      "repo": "D:\\colmena-eval\\zod",
+      "walk_forward": {
+        "commits_requested": 2,
+        "commits_evaluated": 2,
+        "top_k": 8,
+        "gitnexus_depth": 2,
+        "ranking": {
+          "colmena": {
+            "seeds": 8,
+            "mrr": 0.3625,
+            "recall_at_8": 0.3333,
+            "precision_at_8": 0.1396,
+            "micro_f1": 0.1928
+          },
+          "gitnexus_depth2": {
+            "seeds": 8,
+            "mrr": 0.0729,
+            "recall_at_8": 0.125,
+            "precision_at_8": 0.0469,
+            "micro_f1": 0.125
+          }
+        },
+        "bootstrap_ci": {
+          "resamples": 0,
+          "colmena_vs_gitnexus_depth2": {
+            "mrr": null,
+            "recall": null,
+            "precision": null
+          }
+        },
+        "output_tokens_proxy": {
+          "method": "len(json.dumps(payload)) // 4",
+          "colmena_mean": 76.2,
+          "gitnexus_mean": 2066.9
+        },
+        "gitnexus_mean_impacted": 40.8
+      }
+    },
+    "gin": {
+      "repo": "D:\\colmena-eval\\gin",
+      "walk_forward": {
+        "commits_requested": 2,
+        "commits_evaluated": 2,
+        "top_k": 8,
+        "gitnexus_depth": 2,
+        "ranking": {
+          "colmena": {
+            "seeds": 5,
+            "mrr": 0.7,
+            "recall_at_8": 0.7,
+            "precision_at_8": 0.15,
+            "micro_f1": 0.25
+          },
+          "gitnexus_depth2": {
+            "seeds": 5,
+            "mrr": 0.0,
+            "recall_at_8": 0.0,
+            "precision_at_8": 0.0,
+            "micro_f1": 0.0
+          }
+        },
+        "bootstrap_ci": {
+          "resamples": 0,
+          "colmena_vs_gitnexus_depth2": {
+            "mrr": null,
+            "recall": null,
+            "precision": null
+          }
+        },
+        "output_tokens_proxy": {
+          "method": "len(json.dumps(payload)) // 4",
+          "colmena_mean": 37.2,
+          "gitnexus_mean": 236.8
+        },
+        "gitnexus_mean_impacted": 0.8
+      }
+    },
+    "fastapi": {
+      "repo": "D:\\colmena-eval\\fastapi",
+      "walk_forward": {
+        "commits_requested": 2,
+        "commits_evaluated": 1,
+        "top_k": 8,
+        "gitnexus_depth": 2,
+        "ranking": {
+          "colmena": {
+            "seeds": 4,
+            "mrr": 0.1607,
+            "recall_at_8": 0.15,
+            "precision_at_8": 0.0938,
+            "micro_f1": 0.1154
+          },
+          "gitnexus_depth2": {
+            "seeds": 4,
+            "mrr": 0.25,
+            "recall_at_8": 0.2,
+            "precision_at_8": 0.125,
+            "micro_f1": 0.1538
+          }
+        },
+        "bootstrap_ci": {
+          "resamples": 0,
+          "colmena_vs_gitnexus_depth2": {
+            "mrr": null,
+            "recall": null,
+            "precision": null
+          }
+        },
+        "output_tokens_proxy": {
+          "method": "len(json.dumps(payload)) // 4",
+          "colmena_mean": 70,
+          "gitnexus_mean": 4086.8
+        },
+        "gitnexus_mean_impacted": 346.2
+      }
+    }
+  }
+}

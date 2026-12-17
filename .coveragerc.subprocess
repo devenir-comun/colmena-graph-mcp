@@ -1,0 +1,7 @@
+[run]
+source = app, core, infra
+parallel = true
+sigterm = true
+omit =
+    */__pycache__/*
+    tests/*

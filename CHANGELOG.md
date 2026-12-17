@@ -1,0 +1,42 @@
+# Changelog
+
+## Unreleased / 0.1.0 validation snapshot — 2026-12-17
+
+- **Multi-language ontology:** built-in parsers for Python, TypeScript/JavaScript,
+  Go, Rust, C/C++, Java, Kotlin and C#; import resolution for TS
+  `tsconfig`/`package.json` workspaces/self-exports, Go `go.mod`, Rust
+  `Cargo.toml`/`mod`, Python package roots/`src/` and C/C++ includes.
+- **Deterministic MCP server (13 curated / 18 full tools):** blast radius,
+  context packing, PR risk report, test selection, claim verification,
+  symbol explanation/search, file reads, stats and health. Full profile adds
+  graph/architecture/filesystem/optional analytics tools.
+- **Test selection & coverage contexts:** dynamic per-test coverage contexts
+  (`colmena coverage-contexts`), drift/refresh commands, hunk vs
+  enclosing-symbol granularity, explicit coverage freshness in responses.
+- **Quality calibration:**
+  - `verify_claim`: 48/48 claims across Python/TS/Go/Rust (0% direct-caller FN).
+  - RTS: Gin 12/12 (100%); Zod 5/12 (41.7%, 89.5% suite reduction) at default
+    `max_depth=2`; `max_depth=4` reaches 12/12 with 35.3% reduction.
+  - `audit`: 0 dead-symbol alerts on click/zod/gin/fastapi after filtering
+    non-production trees and modeling exports/callbacks/references.
+  - `pr_risk_report`: `probable_cochanges` requires weight >= 0.6;
+    `suggested_cochanges` preserves all candidates; calibrated `risk_score`.
+  - `pack_context`: relative-score guard (0.12) reduces neighbor token share
+    and raises token precision with ~0.8 pt recall tradeoff.
+- **Windows/stress:** 8 concurrent MCP readers + 20 Blue-Green swaps with 0
+  errors and no handle leaks; hostile tree tests pass.
+- **Docs/public readiness:** usage guide, tool inventory, validation record and
+  public-release checklist; sanitized `.env.example`.
+- **Storage/cache:** monotonic `OntologyGraph.version` cache invalidation for
+  same-size in-place edits; exact cold/incremental/Blue-Green parity tests.
+- **MCP profile trim (`252450e`):** default profile is now 13 curated / 18 full tools; redundant MCP grep/glob/tree/parser/duckdb tools were removed in favor of native client tools and the optional analytics script. Added reproducible benchmark harnesses (PageRank ablation, Aider RepoMap, GitNexus, pytest-testmon).
+- **Benchmark follow-up:** PageRank walk-forward extended to N>=35 evaluated commits on all six repos (6/6 MRR wins/ties, no hybrid merged); RepoMap and GitNexus pilots documented with raw JSON in `docs/validation/`.
+- **Security/robustness hardening:** read-only Cypher guard strips backtick
+  identifiers/comments; glob tools reject absolute/parent/drive patterns before
+  scanning and use repo-relative ignore filters; DB artifact paths are
+  realpath-contained against symlink escapes; auto coverage refresh triggers on
+  missing/changed source trees and validates manifest/coverage size+checksum;
+  `git diff` includes staged changes with `--no-ext-diff --no-textconv HEAD`
+  (including coverage-drift diffs with validated commit hex); graph mutation
+  tracking covers nested dicts/lists and BM25 cache invalidates by graph
+  version; empty `pr_risk_report` returns `UNKNOWN`.

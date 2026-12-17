@@ -1,0 +1,1047 @@
+{
+  "snapshot_date": "2026-12-17",
+  "code_baseline_commit": "252450e",
+  "environment": {
+    "os": "Windows",
+    "python": "3.14.4",
+    "ci": "GitHub Actions Linux/Windows Python 3.12/3.14"
+  },
+  "tests": {
+    "passed": 258,
+    "skipped": 3,
+    "ruff": "clean",
+    "mypy": "clean",
+    "ci_run": 50102784569,
+    "ci_conclusion": "success",
+    "ci_linux_passed": 261
+  },
+  "mcp_tools": {
+    "curated": 13,
+    "full": 18
+  },
+  "verify_claim": {
+    "claims": 48,
+    "correct": 48,
+    "precision": 1.0,
+    "direct_false_negatives": 0,
+    "direct_false_negative_rate": 0.0,
+    "scope": "internal_consistency_vs_indexed_graph",
+    "blind_spots_measured": false
+  },
+  "rts": {
+    "gin": {
+      "confirmed_bugs": 12,
+      "hit_rate": 1.0,
+      "mean_changed_test_recall": 1.0,
+      "avg_selected": 17.3333,
+      "avg_total_tests": 40.0,
+      "mean_reduction_pct": 56.6667
+    },
+    "zod": {
+      "confirmed_bugs": 12,
+      "hit_rate": 0.4167,
+      "hits": 5,
+      "mean_changed_test_recall": 0.3611,
+      "avg_selected": 21.5833,
+      "avg_total_tests": 205.4167,
+      "mean_reduction_pct": 89.4917,
+      "max_depth_4_hit_rate": 1.0,
+      "max_depth_4_mean_reduction_pct": 35.3
+    }
+  },
+  "audit": {
+    "dead_symbols": {
+      "click": 0,
+      "zod": 0,
+      "gin": 0,
+      "fastapi": 0
+    },
+    "hidden_coupling": {
+      "click": 4,
+      "zod": 8,
+      "gin": 1,
+      "fastapi": 0
+    }
+  },
+  "pr_risk": {
+    "loo_recall_at_3": {
+      "before": {
+        "click": 0.5,
+        "zod": 0.4667,
+        "gin": 0.6,
+        "axum": 0.0
+      },
+      "after": {
+        "click": 0.4667,
+        "zod": 0.4333,
+        "gin": 0.5333,
+        "axum": 0.0
+      }
+    },
+    "single_file_probable_alarm_rate": {
+      "before": {
+        "click": 0.8276,
+        "zod": 0.28,
+        "gin": 0.5517,
+        "axum": 0.0667
+      },
+      "after": {
+        "click": 0.4828,
+        "zod": 0.24,
+        "gin": 0.4828,
+        "axum": 0.0667
+      }
+    },
+    "single_file_suggested_rate": {
+      "click": 0.8276,
+      "zod": 0.28,
+      "gin": 0.5517,
+      "axum": 0.0667
+    }
+  },
+  "pack_context": {
+    "guard_min_neighbor_relative_score": 0.12,
+    "guard_only_sweep_records": 286,
+    "guard_only": {
+      "symbol_recall": {
+        "before": 0.6311,
+        "after": 0.6228
+      },
+      "touched_token_precision": {
+        "before": 0.4348,
+        "after": 0.4597
+      },
+      "referenced_token_precision": {
+        "before": 0.4046,
+        "after": 0.4322
+      },
+      "neighbor_token_share": {
+        "before": 0.6661,
+        "after": 0.6365
+      },
+      "avg_neighbors": {
+        "before": 4.2692,
+        "after": 3.7413
+      }
+    },
+    "six_repo_macro": {
+      "2000_symbol_recall": {
+        "before": 0.5748,
+        "after": 0.5786
+      },
+      "2000_touched_token_precision": {
+        "before": 0.4305,
+        "after": 0.4719
+      },
+      "2000_neighbor_token_share": {
+        "before": 0.6447,
+        "after": 0.6033
+      },
+      "4000_symbol_recall": {
+        "before": 0.6902,
+        "after": 0.6889
+      },
+      "4000_touched_token_precision": {
+        "before": 0.4223,
+        "after": 0.4486
+      },
+      "4000_neighbor_token_share": {
+        "before": 0.6938,
+        "after": 0.665
+      }
+    }
+  },
+  "multi_language_snapshot": {
+    "click": {
+      "files": 91,
+      "nodes": 2152,
+      "edges": 5954,
+      "imports_file": 160,
+      "build_s": 0.63,
+      "cold_index_s": 1.53,
+      "peak_rss_mb": 567.8
+    },
+    "zod_initial": {
+      "files": 523,
+      "nodes": 3631,
+      "edges": 6157,
+      "imports_file": 670,
+      "build_s": 0.88,
+      "cold_index_s": 1.8,
+      "peak_rss_mb": 633.8
+    },
+    "zod_final": {
+      "files": 523,
+      "nodes": 3862,
+      "edges": 7388,
+      "imports_file": 940,
+      "build_s": 0.97
+    },
+    "gin": {
+      "files": 99,
+      "nodes": 1620,
+      "edges": 5244,
+      "imports_file": 422,
+      "build_s": 0.33,
+      "cold_index_s": 1.13,
+      "peak_rss_mb": 631.0
+    },
+    "trpc": {
+      "files": 1270,
+      "nodes": 5812,
+      "edges": 11558,
+      "imports_file": 2571,
+      "imports_file_after_resolver": 2867,
+      "build_s": 1.55,
+      "cold_index_s": 2.69,
+      "peak_rss_mb": 647.4
+    },
+    "fastapi": {
+      "files": 1247,
+      "nodes": 8761,
+      "edges": 19960,
+      "imports_file": 1777,
+      "build_s": 2.21,
+      "cold_index_s": 3.33,
+      "peak_rss_mb": 658.1
+    },
+    "axum": {
+      "files": 315,
+      "nodes": 3217,
+      "edges": 9249,
+      "imports_file": 522,
+      "build_s_before": 11.5,
+      "build_s_after": 0.59,
+      "cold_index_before": 12.16,
+      "cold_index_after": 1.7,
+      "peak_rss_mb": 655.0
+    }
+  },
+  "windows_stress": {
+    "readers": 8,
+    "blue_green_swaps": 20,
+    "swap_errors": 0,
+    "reader_errors": 0,
+    "handle_leaks": 0,
+    "swap_latency_ms_p50_p95_p99": [
+      349.09,
+      428.786,
+      484.014
+    ],
+    "reader_latency_ms_p50_p95_p99": [
+      12.324,
+      1527.866,
+      1843.922
+    ]
+  },
+  "dogfooding": {
+    "self_curated_calls": 13,
+    "self_curated_errors": 0,
+    "self_full_tools": 18,
+    "self_full_calls_expected_optional_error": "none (18/18 OK with local storage index)",
+    "coverage_contexts_mode": "safe",
+    "coverage_contexts_fresh": true,
+    "select_tests_sample": {
+      "selected": 15,
+      "total": 42,
+      "reduction_pct": 64.3
+    },
+    "colmenaconsolidada_readonly_curated_calls": 13,
+    "colmenaconsolidada_readonly_curated_errors": 0,
+    "colmenaconsolidada_dead_symbols": 37
+  },
+  "page_rank_n35": {
+    "click": {
+      "commits_evaluated": 49,
+      "seeds": 149,
+      "colmena": {
+        "seeds": 149,
+        "mrr": 0.3619,
+        "recall_at_8": 0.411,
+        "precision_at_8": 0.1554,
+        "micro_f1": 0.1995
+      },
+      "colmena_ast_only": {
+        "seeds": 149,
+        "mrr": 0.3339,
+        "recall_at_8": 0.3839,
+        "precision_at_8": 0.1445,
+        "micro_f1": 0.1834
+      },
+      "pagerank_ast": {
+        "seeds": 149,
+        "mrr": 0.3019,
+        "recall_at_8": 0.4399,
+        "precision_at_8": 0.146,
+        "micro_f1": 0.2125
+      },
+      "grep": {
+        "seeds": 149,
+        "mrr": 0.0864,
+        "recall_at_8": 0.1026,
+        "precision_at_8": 0.0681,
+        "micro_f1": 0.0711
+      },
+      "delta_mrr_colmena_minus_pagerank": {
+        "commits": 49,
+        "delta": 0.0745,
+        "ci95": [
+          -0.0133,
+          0.162
+        ]
+      },
+      "delta_recall8_colmena_minus_pagerank": {
+        "commits": 49,
+        "delta": -0.0202,
+        "ci95": [
+          -0.113,
+          0.0703
+        ]
+      },
+      "delta_mrr_ast_only_minus_pagerank": {
+        "commits": 49,
+        "delta": 0.0515,
+        "ci95": [
+          -0.0444,
+          0.1463
+        ]
+      },
+      "delta_mrr_colmena_minus_ast_only": {
+        "commits": 49,
+        "delta": 0.023,
+        "ci95": [
+          0.0043,
+          0.044
+        ]
+      }
+    },
+    "zod": {
+      "commits_evaluated": 50,
+      "seeds": 150,
+      "colmena": {
+        "seeds": 150,
+        "mrr": 0.2432,
+        "recall_at_8": 0.2864,
+        "precision_at_8": 0.1032,
+        "micro_f1": 0.1543
+      },
+      "colmena_ast_only": {
+        "seeds": 150,
+        "mrr": 0.1381,
+        "recall_at_8": 0.1543,
+        "precision_at_8": 0.0625,
+        "micro_f1": 0.0919
+      },
+      "pagerank_ast": {
+        "seeds": 150,
+        "mrr": 0.1737,
+        "recall_at_8": 0.1662,
+        "precision_at_8": 0.065,
+        "micro_f1": 0.0995
+      },
+      "grep": {
+        "seeds": 150,
+        "mrr": 0.0388,
+        "recall_at_8": 0.0311,
+        "precision_at_8": 0.025,
+        "micro_f1": 0.0192
+      },
+      "delta_mrr_colmena_minus_pagerank": {
+        "commits": 50,
+        "delta": 0.0803,
+        "ci95": [
+          0.0171,
+          0.1513
+        ]
+      },
+      "delta_recall8_colmena_minus_pagerank": {
+        "commits": 50,
+        "delta": 0.156,
+        "ci95": [
+          0.0778,
+          0.2407
+        ]
+      },
+      "delta_mrr_ast_only_minus_pagerank": {
+        "commits": 50,
+        "delta": -0.023,
+        "ci95": [
+          -0.0741,
+          0.0356
+        ]
+      },
+      "delta_mrr_colmena_minus_ast_only": {
+        "commits": 50,
+        "delta": 0.1033,
+        "ci95": [
+          0.0647,
+          0.1403
+        ]
+      }
+    },
+    "gin": {
+      "commits_evaluated": 50,
+      "seeds": 128,
+      "colmena": {
+        "seeds": 128,
+        "mrr": 0.5401,
+        "recall_at_8": 0.6128,
+        "precision_at_8": 0.1204,
+        "micro_f1": 0.1865
+      },
+      "colmena_ast_only": {
+        "seeds": 128,
+        "mrr": 0.5412,
+        "recall_at_8": 0.6143,
+        "precision_at_8": 0.1214,
+        "micro_f1": 0.1881
+      },
+      "pagerank_ast": {
+        "seeds": 128,
+        "mrr": 0.3251,
+        "recall_at_8": 0.2824,
+        "precision_at_8": 0.0693,
+        "micro_f1": 0.1097
+      },
+      "grep": {
+        "seeds": 128,
+        "mrr": 0.1325,
+        "recall_at_8": 0.224,
+        "precision_at_8": 0.0687,
+        "micro_f1": 0.104
+      },
+      "delta_mrr_colmena_minus_pagerank": {
+        "commits": 50,
+        "delta": 0.2741,
+        "ci95": [
+          0.101,
+          0.4356
+        ]
+      },
+      "delta_recall8_colmena_minus_pagerank": {
+        "commits": 50,
+        "delta": 0.4131,
+        "ci95": [
+          0.2655,
+          0.5414
+        ]
+      },
+      "delta_mrr_ast_only_minus_pagerank": {
+        "commits": 50,
+        "delta": 0.2749,
+        "ci95": [
+          0.1012,
+          0.4358
+        ]
+      },
+      "delta_mrr_colmena_minus_ast_only": {
+        "commits": 50,
+        "delta": -0.0008,
+        "ci95": [
+          -0.0022,
+          0.0
+        ]
+      }
+    },
+    "trpc": {
+      "commits_evaluated": 44,
+      "seeds": 119,
+      "colmena": {
+        "seeds": 119,
+        "mrr": 0.2733,
+        "recall_at_8": 0.2803,
+        "precision_at_8": 0.1112,
+        "micro_f1": 0.1286
+      },
+      "colmena_ast_only": {
+        "seeds": 119,
+        "mrr": 0.2264,
+        "recall_at_8": 0.2556,
+        "precision_at_8": 0.1041,
+        "micro_f1": 0.1186
+      },
+      "pagerank_ast": {
+        "seeds": 119,
+        "mrr": 0.236,
+        "recall_at_8": 0.3494,
+        "precision_at_8": 0.0966,
+        "micro_f1": 0.1413
+      },
+      "grep": {
+        "seeds": 119,
+        "mrr": 0.0539,
+        "recall_at_8": 0.0762,
+        "precision_at_8": 0.0297,
+        "micro_f1": 0.0264
+      },
+      "delta_mrr_colmena_minus_pagerank": {
+        "commits": 44,
+        "delta": 0.0359,
+        "ci95": [
+          -0.0391,
+          0.1119
+        ]
+      },
+      "delta_recall8_colmena_minus_pagerank": {
+        "commits": 44,
+        "delta": -0.0884,
+        "ci95": [
+          -0.1774,
+          -0.0054
+        ]
+      },
+      "delta_mrr_ast_only_minus_pagerank": {
+        "commits": 44,
+        "delta": -0.0096,
+        "ci95": [
+          -0.0733,
+          0.0536
+        ]
+      },
+      "delta_mrr_colmena_minus_ast_only": {
+        "commits": 44,
+        "delta": 0.0455,
+        "ci95": [
+          0.0099,
+          0.0897
+        ]
+      }
+    },
+    "fastapi": {
+      "commits_evaluated": 41,
+      "seeds": 121,
+      "colmena": {
+        "seeds": 121,
+        "mrr": 0.2274,
+        "recall_at_8": 0.3025,
+        "precision_at_8": 0.1124,
+        "micro_f1": 0.1549
+      },
+      "colmena_ast_only": {
+        "seeds": 121,
+        "mrr": 0.2097,
+        "recall_at_8": 0.2626,
+        "precision_at_8": 0.1035,
+        "micro_f1": 0.142
+      },
+      "pagerank_ast": {
+        "seeds": 121,
+        "mrr": 0.1028,
+        "recall_at_8": 0.1941,
+        "precision_at_8": 0.0795,
+        "micro_f1": 0.095
+      },
+      "grep": {
+        "seeds": 121,
+        "mrr": 0.0542,
+        "recall_at_8": 0.0768,
+        "precision_at_8": 0.0362,
+        "micro_f1": 0.0333
+      },
+      "delta_mrr_colmena_minus_pagerank": {
+        "commits": 41,
+        "delta": 0.1093,
+        "ci95": [
+          0.0538,
+          0.1735
+        ]
+      },
+      "delta_recall8_colmena_minus_pagerank": {
+        "commits": 41,
+        "delta": 0.1136,
+        "ci95": [
+          0.0104,
+          0.2088
+        ]
+      },
+      "delta_mrr_ast_only_minus_pagerank": {
+        "commits": 41,
+        "delta": 0.0883,
+        "ci95": [
+          0.0337,
+          0.1544
+        ]
+      },
+      "delta_mrr_colmena_minus_ast_only": {
+        "commits": 41,
+        "delta": 0.021,
+        "ci95": [
+          0.0055,
+          0.0446
+        ]
+      }
+    },
+    "axum": {
+      "commits_evaluated": 44,
+      "seeds": 125,
+      "colmena": {
+        "seeds": 125,
+        "mrr": 0.2404,
+        "recall_at_8": 0.261,
+        "precision_at_8": 0.088,
+        "micro_f1": 0.1302
+      },
+      "colmena_ast_only": {
+        "seeds": 125,
+        "mrr": 0.2388,
+        "recall_at_8": 0.257,
+        "precision_at_8": 0.086,
+        "micro_f1": 0.1272
+      },
+      "pagerank_ast": {
+        "seeds": 125,
+        "mrr": 0.2322,
+        "recall_at_8": 0.2684,
+        "precision_at_8": 0.085,
+        "micro_f1": 0.1288
+      },
+      "grep": {
+        "seeds": 125,
+        "mrr": 0.0424,
+        "recall_at_8": 0.0746,
+        "precision_at_8": 0.023,
+        "micro_f1": 0.034
+      },
+      "delta_mrr_colmena_minus_pagerank": {
+        "commits": 44,
+        "delta": 0.0179,
+        "ci95": [
+          -0.0748,
+          0.1101
+        ]
+      },
+      "delta_recall8_colmena_minus_pagerank": {
+        "commits": 44,
+        "delta": 0.0004,
+        "ci95": [
+          -0.1245,
+          0.133
+        ]
+      },
+      "delta_mrr_ast_only_minus_pagerank": {
+        "commits": 44,
+        "delta": 0.0168,
+        "ci95": [
+          -0.0759,
+          0.1098
+        ]
+      },
+      "delta_mrr_colmena_minus_ast_only": {
+        "commits": 44,
+        "delta": 0.0011,
+        "ci95": [
+          0.0,
+          0.0034
+        ]
+      }
+    }
+  },
+  "repomap_baseline": {
+    "repos": {
+      "click": {
+        "commits_evaluated": 5,
+        "seed_limit": 2,
+        "summary": {
+          "colmena": {
+            "symbol_recall": {
+              "2000": 0.507,
+              "4000": 0.5685
+            },
+            "touched_token_precision": {
+              "2000": 0.4819,
+              "4000": 0.4446
+            },
+            "neighbor_token_share": {
+              "2000": 0.5618,
+              "4000": 0.6191
+            }
+          },
+          "repomap": {
+            "symbol_recall": {
+              "2000": 0.2509,
+              "4000": 0.4023
+            },
+            "touched_token_precision": {
+              "2000": 0.0668,
+              "4000": 0.1273
+            },
+            "neighbor_token_share": {
+              "2000": 1.0,
+              "4000": 1.0
+            }
+          }
+        }
+      },
+      "zod": {
+        "commits_evaluated": 5,
+        "seed_limit": 2,
+        "summary": {
+          "colmena": {
+            "symbol_recall": {
+              "2000": 0.3755,
+              "4000": 0.4627
+            },
+            "touched_token_precision": {
+              "2000": 0.3804,
+              "4000": 0.4103
+            },
+            "neighbor_token_share": {
+              "2000": 0.6196,
+              "4000": 0.6935
+            }
+          },
+          "repomap": {
+            "symbol_recall": {
+              "2000": 0.3377,
+              "4000": 0.4177
+            },
+            "touched_token_precision": {
+              "2000": 0.0173,
+              "4000": 0.0089
+            },
+            "neighbor_token_share": {
+              "2000": 1.0,
+              "4000": 1.0
+            }
+          }
+        }
+      },
+      "gin": {
+        "commits_evaluated": 5,
+        "seed_limit": 2,
+        "summary": {
+          "colmena": {
+            "symbol_recall": {
+              "2000": 0.3395,
+              "4000": 0.5719
+            },
+            "touched_token_precision": {
+              "2000": 0.6511,
+              "4000": 0.5019
+            },
+            "neighbor_token_share": {
+              "2000": 0.5372,
+              "4000": 0.6244
+            }
+          },
+          "repomap": {
+            "symbol_recall": {
+              "2000": 0.3962,
+              "4000": 0.5092
+            },
+            "touched_token_precision": {
+              "2000": 0.1706,
+              "4000": 0.1523
+            },
+            "neighbor_token_share": {
+              "2000": 1.0,
+              "4000": 1.0
+            }
+          }
+        }
+      },
+      "axum": {
+        "commits_evaluated": 5,
+        "seed_limit": 2,
+        "summary": {
+          "colmena": {
+            "symbol_recall": {
+              "2000": 0.717,
+              "4000": 0.871
+            },
+            "touched_token_precision": {
+              "2000": 0.3487,
+              "4000": 0.3311
+            },
+            "neighbor_token_share": {
+              "2000": 0.6737,
+              "4000": 0.7472
+            }
+          },
+          "repomap": {
+            "symbol_recall": {
+              "2000": 0.4828,
+              "4000": 0.5435
+            },
+            "touched_token_precision": {
+              "2000": 0.1147,
+              "4000": 0.0908
+            },
+            "neighbor_token_share": {
+              "2000": 1.0,
+              "4000": 1.0
+            }
+          }
+        }
+      }
+    },
+    "note": "5 commits/repo pilot; 2 seeds/commit; budgets 2000/4000; see raw JSON"
+  },
+  "gitnexus": {
+    "version": "1.6.12",
+    "cold_index": {
+      "click": {
+        "commit": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+        "analyze_s": 249.09,
+        "peak_rss_mb": 1022.2,
+        "disk_bytes": 38999506,
+        "stats": {
+          "files": 155,
+          "nodes": 3345,
+          "edges": 6209,
+          "communities": 114,
+          "processes": 239,
+          "embeddings": 0
+        },
+        "edge_types": {
+          "HAS_PROPERTY": 221,
+          "ACCESSES": 176,
+          "CONTAINS": 498,
+          "CALLS": 726,
+          "IMPORTS": 134,
+          "HAS_METHOD": 470,
+          "DEFINES": 1803,
+          "STEP_IN_PROCESS": 1073,
+          "EXTENDS": 91,
+          "METHOD_OVERRIDES": 338,
+          "MEMBER_OF": 679
+        }
+      },
+      "zod": {
+        "commit": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+        "analyze_s": 151.826,
+        "peak_rss_mb": 1271.0,
+        "disk_bytes": 126945289,
+        "stats": {
+          "files": 604,
+          "nodes": 14547,
+          "edges": 43879,
+          "communities": 458,
+          "processes": 554,
+          "embeddings": 0
+        },
+        "edge_types": {
+          "ACCESSES": 3068,
+          "HAS_PROPERTY": 1850,
+          "CALLS": 17588,
+          "CONTAINS": 1444,
+          "HANDLES_ROUTE": 2,
+          "IMPLEMENTS": 553,
+          "IMPORTS": 964,
+          "USES": 2449,
+          "HAS_METHOD": 672,
+          "DEFINES": 9993,
+          "EXTENDS": 43,
+          "STEP_IN_PROCESS": 2402,
+          "METHOD_OVERRIDES": 167,
+          "MEMBER_OF": 2684
+        }
+      },
+      "gin": {
+        "commit": "c46982bef4e631cd6e8af239a581325625c73dcc",
+        "analyze_s": 37.166,
+        "peak_rss_mb": 1095.6,
+        "disk_bytes": 44776804,
+        "stats": {
+          "files": 111,
+          "nodes": 2900,
+          "edges": 8114,
+          "communities": 188,
+          "processes": 254,
+          "embeddings": 0
+        },
+        "edge_types": {
+          "IMPLEMENTS": 44,
+          "ACCESSES": 1117,
+          "HAS_PROPERTY": 331,
+          "CONTAINS": 183,
+          "CALLS": 1912,
+          "IMPORTS": 232,
+          "HAS_METHOD": 448,
+          "METHOD_IMPLEMENTS": 94,
+          "DEFINES": 1472,
+          "STEP_IN_PROCESS": 1091,
+          "EXTENDS": 9,
+          "METHOD_OVERRIDES": 18,
+          "MEMBER_OF": 1163
+        }
+      },
+      "fastapi": {
+        "commit": "fa942656050bc6f5db4b0191f8edb54cabc8a7af",
+        "analyze_s": 43.554,
+        "peak_rss_mb": 1287.4,
+        "disk_bytes": 146844984,
+        "stats": {
+          "files": 3012,
+          "nodes": 30676,
+          "edges": 44204,
+          "communities": 277,
+          "processes": 296,
+          "embeddings": 0
+        },
+        "edge_types": {
+          "HANDLES_ROUTE": 1335,
+          "ACCESSES": 122,
+          "HAS_PROPERTY": 1609,
+          "CONTAINS": 18909,
+          "CALLS": 5357,
+          "FETCHES": 7,
+          "ENTRY_POINT_OF": 14,
+          "IMPORTS": 3660,
+          "HAS_METHOD": 445,
+          "DEFINES": 8466,
+          "STEP_IN_PROCESS": 1128,
+          "EXTENDS": 118,
+          "METHOD_OVERRIDES": 34,
+          "MEMBER_OF": 3000
+        }
+      }
+    },
+    "impact_pilot": {
+      "click": {
+        "commits_requested": 1,
+        "commits_evaluated": 1,
+        "top_k": 8,
+        "gitnexus_depth": 2,
+        "ranking": {
+          "colmena": {
+            "seeds": 4,
+            "mrr": 0.369,
+            "recall_at_8": 0.15,
+            "precision_at_8": 0.0938,
+            "micro_f1": 0.1333
+          },
+          "gitnexus_depth2": {
+            "seeds": 4,
+            "mrr": 0.125,
+            "recall_at_8": 0.15,
+            "precision_at_8": 0.0938,
+            "micro_f1": 0.1667
+          }
+        },
+        "bootstrap_ci": {
+          "resamples": 0,
+          "colmena_vs_gitnexus_depth2": {
+            "mrr": null,
+            "recall": null,
+            "precision": null
+          }
+        },
+        "output_tokens_proxy": {
+          "method": "len(json.dumps(payload)) // 4",
+          "colmena_mean": 44.8,
+          "gitnexus_mean": 1985.8
+        },
+        "gitnexus_mean_impacted": 37
+      },
+      "zod": {
+        "commits_requested": 2,
+        "commits_evaluated": 2,
+        "top_k": 8,
+        "gitnexus_depth": 2,
+        "ranking": {
+          "colmena": {
+            "seeds": 8,
+            "mrr": 0.3625,
+            "recall_at_8": 0.3333,
+            "precision_at_8": 0.1396,
+            "micro_f1": 0.1928
+          },
+          "gitnexus_depth2": {
+            "seeds": 8,
+            "mrr": 0.0729,
+            "recall_at_8": 0.125,
+            "precision_at_8": 0.0469,
+            "micro_f1": 0.125
+          }
+        },
+        "bootstrap_ci": {
+          "resamples": 0,
+          "colmena_vs_gitnexus_depth2": {
+            "mrr": null,
+            "recall": null,
+            "precision": null
+          }
+        },
+        "output_tokens_proxy": {
+          "method": "len(json.dumps(payload)) // 4",
+          "colmena_mean": 76.2,
+          "gitnexus_mean": 2066.9
+        },
+        "gitnexus_mean_impacted": 40.8
+      },
+      "gin": {
+        "commits_requested": 2,
+        "commits_evaluated": 2,
+        "top_k": 8,
+        "gitnexus_depth": 2,
+        "ranking": {
+          "colmena": {
+            "seeds": 5,
+            "mrr": 0.7,
+            "recall_at_8": 0.7,
+            "precision_at_8": 0.15,
+            "micro_f1": 0.25
+          },
+          "gitnexus_depth2": {
+            "seeds": 5,
+            "mrr": 0.0,
+            "recall_at_8": 0.0,
+            "precision_at_8": 0.0,
+            "micro_f1": 0.0
+          }
+        },
+        "bootstrap_ci": {
+          "resamples": 0,
+          "colmena_vs_gitnexus_depth2": {
+            "mrr": null,
+            "recall": null,
+            "precision": null
+          }
+        },
+        "output_tokens_proxy": {
+          "method": "len(json.dumps(payload)) // 4",
+          "colmena_mean": 37.2,
+          "gitnexus_mean": 236.8
+        },
+        "gitnexus_mean_impacted": 0.8
+      },
+      "fastapi": {
+        "commits_requested": 2,
+        "commits_evaluated": 1,
+        "top_k": 8,
+        "gitnexus_depth": 2,
+        "ranking": {
+          "colmena": {
+            "seeds": 4,
+            "mrr": 0.1607,
+            "recall_at_8": 0.15,
+            "precision_at_8": 0.0938,
+            "micro_f1": 0.1154
+          },
+          "gitnexus_depth2": {
+            "seeds": 4,
+            "mrr": 0.25,
+            "recall_at_8": 0.2,
+            "precision_at_8": 0.125,
+            "micro_f1": 0.1538
+          }
+        },
+        "bootstrap_ci": {
+          "resamples": 0,
+          "colmena_vs_gitnexus_depth2": {
+            "mrr": null,
+            "recall": null,
+            "precision": null
+          }
+        },
+        "output_tokens_proxy": {
+          "method": "len(json.dumps(payload)) // 4",
+          "colmena_mean": 70,
+          "gitnexus_mean": 4086.8
+        },
+        "gitnexus_mean_impacted": 346.2
+      }
+    }
+  }
+}

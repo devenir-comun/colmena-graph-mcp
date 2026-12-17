@@ -1,0 +1,149 @@
+{
+  "generated_at": "2026-12-17T13:23:23-0300",
+  "batch": {
+    "commits": 5,
+    "budgets": [
+      2000,
+      4000
+    ],
+    "top_k": 8
+  },
+  "repos": {
+    "click": {
+      "commits_evaluated": 5,
+      "seed_limit": 2,
+      "summary": {
+        "colmena": {
+          "symbol_recall": {
+            "2000": 0.507,
+            "4000": 0.5685
+          },
+          "touched_token_precision": {
+            "2000": 0.4819,
+            "4000": 0.4446
+          },
+          "neighbor_token_share": {
+            "2000": 0.5618,
+            "4000": 0.6191
+          }
+        },
+        "repomap": {
+          "symbol_recall": {
+            "2000": 0.2509,
+            "4000": 0.4023
+          },
+          "touched_token_precision": {
+            "2000": 0.0668,
+            "4000": 0.1273
+          },
+          "neighbor_token_share": {
+            "2000": 1.0,
+            "4000": 1.0
+          }
+        }
+      }
+    },
+    "zod": {
+      "commits_evaluated": 5,
+      "seed_limit": 2,
+      "summary": {
+        "colmena": {
+          "symbol_recall": {
+            "2000": 0.3755,
+            "4000": 0.4627
+          },
+          "touched_token_precision": {
+            "2000": 0.3804,
+            "4000": 0.4103
+          },
+          "neighbor_token_share": {
+            "2000": 0.6196,
+            "4000": 0.6935
+          }
+        },
+        "repomap": {
+          "symbol_recall": {
+            "2000": 0.3377,
+            "4000": 0.4177
+          },
+          "touched_token_precision": {
+            "2000": 0.0173,
+            "4000": 0.0089
+          },
+          "neighbor_token_share": {
+            "2000": 1.0,
+            "4000": 1.0
+          }
+        }
+      }
+    },
+    "gin": {
+      "commits_evaluated": 5,
+      "seed_limit": 2,
+      "summary": {
+        "colmena": {
+          "symbol_recall": {
+            "2000": 0.3395,
+            "4000": 0.5719
+          },
+          "touched_token_precision": {
+            "2000": 0.6511,
+            "4000": 0.5019
+          },
+          "neighbor_token_share": {
+            "2000": 0.5372,
+            "4000": 0.6244
+          }
+        },
+        "repomap": {
+          "symbol_recall": {
+            "2000": 0.3962,
+            "4000": 0.5092
+          },
+          "touched_token_precision": {
+            "2000": 0.1706,
+            "4000": 0.1523
+          },
+          "neighbor_token_share": {
+            "2000": 1.0,
+            "4000": 1.0
+          }
+        }
+      }
+    },
+    "axum": {
+      "commits_evaluated": 5,
+      "seed_limit": 2,
+      "summary": {
+        "colmena": {
+          "symbol_recall": {
+            "2000": 0.717,
+            "4000": 0.871
+          },
+          "touched_token_precision": {
+            "2000": 0.3487,
+            "4000": 0.3311
+          },
+          "neighbor_token_share": {
+            "2000": 0.6737,
+            "4000": 0.7472
+          }
+        },
+        "repomap": {
+          "symbol_recall": {
+            "2000": 0.4828,
+            "4000": 0.5435
+          },
+          "touched_token_precision": {
+            "2000": 0.1147,
+            "4000": 0.0908
+          },
+          "neighbor_token_share": {
+            "2000": 1.0,
+            "4000": 1.0
+          }
+        }
+      }
+    }
+  }
+}

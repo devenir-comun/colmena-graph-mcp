@@ -1,0 +1,5 @@
+{
+  "schema": "colmena.code_graph",
+  "version": 2,
+  "notes": "LadybugDB code-graph schema marker for the MVP tree; v2 uses repo-relative portable symbol IDs. Legacy platform migration history lives on lab/experiments."
+}

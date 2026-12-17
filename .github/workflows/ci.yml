@@ -1,0 +1,126 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dev dependencies
+        run: python -m pip install -e ".[dev]"
+
+      - name: Encoding validation (UTF-8)
+        run: |
+          python - <<'PY'
+          import pathlib, sys
+          skip = {".venv", "build", "__pycache__", ".git"}
+          bad = []
+          for p in pathlib.Path(".").rglob("*.py"):
+              if skip & set(p.parts):
+                  continue
+              try:
+                  p.read_bytes().decode("utf-8")
+              except UnicodeDecodeError:
+                  bad.append(str(p))
+          if bad:
+              print("INVALID UTF-8:", *bad, sep="\n  ")
+              sys.exit(1)
+          print("All files valid UTF-8")
+          PY
+
+      - name: Lint (ruff)
+        run: ruff check . --quiet
+
+      - name: Type check (mypy)
+        run: mypy app core infra --config-file pyproject.toml
+
+      - name: Architecture contracts (import-linter)
+        run: lint-imports --config .importlinter
+
+      - name: Public hygiene check (no private workstation paths)
+        run: |
+          python - <<'PY'
+          import pathlib, re, sys
+          pat = re.compile(r"[A-Za-z]:\\Users\\|/Users/[A-Za-z0-9_.-]+/|D:[\\/]+colmena-workflow")
+          skip = {".venv", "build", "__pycache__", ".git", "data", "dist"}
+          hits = []
+          for p in pathlib.Path(".").rglob("*"):
+              if not p.is_file() or (skip & set(p.parts)):
+                  continue
+              if p.suffix not in {".py", ".md", ".yml", ".yaml", ".toml"}:
+                  continue
+              if p.name == "ci.yml":
+                  continue
+              txt = p.read_text(encoding="utf-8", errors="ignore")
+              if pat.search(txt):
+                  hits.append(str(p))
+          if hits:
+              print("PRIVATE WORKSTATION PATH FOUND:", *hits, sep="\n  ")
+              sys.exit(1)
+          print("Public hygiene OK")
+          PY
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dev dependencies
+        run: python -m pip install -e ".[dev]"
+
+      - name: Import smoke check
+        run: python scripts/ci_import_check.py
+
+      - name: Test suite
+        run: python -m pytest tests/ -q --tb=short
+
+  install-smoke:
+    name: clean install smoke (${{ matrix.os }}, Python ${{ matrix.python-version }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.12", "3.14"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install base package only (no optional extras)
+        run: python -m pip install .
+
+      - name: Import check without optional extras
+        working-directory: ${{ runner.temp }}
+        run: python -m scripts.ci_import_check
+
+      - name: Clean-install smoke from outside the checkout
+        working-directory: ${{ runner.temp }}
+        run: python -m scripts.install_smoke
