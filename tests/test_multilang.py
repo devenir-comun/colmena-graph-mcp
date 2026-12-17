@@ -280,7 +280,8 @@ def test_java_parser_extracts_classes_methods_calls_and_package_imports(tmp_path
     assert service.classes[0].methods == ["run"]
     assert service.classes[0].docstring == "Service doc."
     assert service.functions[0].qualname == "Service.run"
-    assert "help" in service.functions[0].calls
+    # Receiver preserved (Helper.help) so resolution prefers Helper's method.
+    assert "Helper.help" in service.functions[0].calls
 
     graph = build_ontology(str(root))
     files = {n["name"]: n for n in graph.nodes.values() if n.get("type") == "file"}
@@ -367,7 +368,7 @@ def test_csharp_parser_extracts_classes_methods_calls_and_usings(tmp_path: Path)
     assert service.classes[0].bases == ["BaseService", "IDisposable"]
     assert service.classes[0].methods == ["Run"]
     assert service.functions[0].qualname == "Service.Run"
-    assert "Help" in service.functions[0].calls
+    assert "Helper.Help" in service.functions[0].calls
 
     helper = parse_file(str(root / "src" / "MyApp" / "Utils" / "Helper.cs"))
     help_fn = next(fn for fn in helper.functions if fn.name == "Help")

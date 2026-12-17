@@ -3,10 +3,14 @@ config-cache invalidation, pytest command quoting, Cypher COPY/multi-statement."
 
 from __future__ import annotations
 
+import json
 import os
 import time
 from pathlib import Path
 
+import pytest
+
+import app.mcp_server_full as srv
 from core.cypher_guard import validate_readonly_cypher
 from infra.code_intel.ast_parser import parse_file
 from infra.code_intel.ontology_builder import (
@@ -14,6 +18,10 @@ from infra.code_intel.ontology_builder import (
     _resolve_call_target,
     build_ontology,
 )
+
+
+def _fn_names(path: Path) -> list[str]:
+    return [fn.name for fn in parse_file(str(path)).functions]
 
 
 def test_self_receiver_resolves_to_own_class_method():
@@ -81,7 +89,109 @@ def test_pytest_command_quotes_paths_with_spaces(tmp_path: Path):
     )
     graph = build_ontology(str(tmp_path))
     result = select_tests_for_changes(graph, ["pkg/a.py"])
-    assert "'tests/test_with space.py'" in result["pytest_command"]
+    if os.name == "nt":
+        assert '"tests/test_with space.py"' in result["pytest_command"]
+    else:
+        assert "'tests/test_with space.py'" in result["pytest_command"]
+
+
+def test_uv_cache_detection_posix_paths(monkeypatch):
+    from scripts.colmena_cli import _mcp_launch
+
+    for fake_exe in (
+        "/home/u/.cache/uv/archive-v0/abc/bin/python",
+        "/Users/u/Library/Caches/uv/archive-v0/abc/bin/python",
+        r"C:\Users\u\AppData\Local\uv\cache\archive-v0\abc\Scripts\python.exe",
+    ):
+        monkeypatch.setattr("sys.executable", fake_exe)
+        command, args = _mcp_launch()
+        assert command == "uvx", fake_exe
+        assert args == ["--from", "colmena-graph-mcp", "colmena-graph-mcp"]
+
+
+def test_ts_regex_literal_does_not_desync_masking(tmp_path: Path):
+    src = tmp_path / "x.ts"
+    src.write_text('const re = /"/;\nfunction realAfterRegex() {}\n', encoding="utf-8")
+    assert "realAfterRegex" in _fn_names(src)
+
+
+def test_ts_phantom_import_in_block_comment_ignored(tmp_path: Path):
+    src = tmp_path / "x.ts"
+    src.write_text(
+        "/*\nimport { ghost } from './ghost';\n*/\nimport { real } from './real';\n",
+        encoding="utf-8",
+    )
+    modules = [imp.module for imp in parse_file(str(src)).imports]
+    assert modules == ["./real"]
+
+
+def test_java_multiple_inline_methods_one_line(tmp_path: Path):
+    src = tmp_path / "H.java"
+    src.write_text("class H { void A() {} void B() {} }\n", encoding="utf-8")
+    names = _fn_names(src)
+    assert "A" in names and "B" in names
+
+
+def test_cpp_inline_methods_and_receiver_and_var_init_filter(tmp_path: Path):
+    src = tmp_path / "g.cpp"
+    src.write_text(
+        "class G { void alpha() {} void beta() { this->alpha(); } };\n"
+        "int x(5);\n"
+        "template <typename T> void tf(T);\n",
+        encoding="utf-8",
+    )
+    parsed = parse_file(str(src))
+    names = [fn.name for fn in parsed.functions]
+    assert "alpha" in names and "beta" in names
+    assert "x" not in names
+    assert "tf" in names
+    beta_fn = next(fn for fn in parsed.functions if fn.name == "beta")
+    assert "this.alpha" in beta_fn.calls
+
+
+def test_resolver_nested_explicit_and_super_receivers():
+    nodes = {
+        "caller": {"qualname": "Alpha.caller.inner", "module": "m"},
+        "alpha_cls": {"type": "class", "qualname": "Alpha", "module": "m", "bases": ["Beta"]},
+        "beta_cls": {"type": "class", "qualname": "Beta", "module": "m", "bases": []},
+        "beta_target": {"qualname": "Beta.target", "module": "m"},
+        "alpha_target": {"qualname": "Alpha.target", "module": "m"},
+    }
+    fn_lookup = {"target": ["beta_target", "alpha_target"]}
+    assert _resolve_call_target("self.target", "a.py", "m", "caller", {}, fn_lookup, nodes) == "alpha_target"
+    assert _resolve_call_target("Beta.target", "a.py", "m", "caller", {}, fn_lookup, nodes) == "beta_target"
+    assert _resolve_call_target("super.target", "a.py", "m", "caller", {}, fn_lookup, nodes) == "beta_target"
+
+
+def test_tsconfig_extends_cache_invalidates_on_base_change(tmp_path: Path):
+    from infra.code_intel.ontology_builder import _load_ts_config
+
+    (tmp_path / "base.json").write_text(
+        '{"compilerOptions": {"baseUrl": "src-old"}}', encoding="utf-8"
+    )
+    (tmp_path / "tsconfig.json").write_text('{"extends": "./base.json"}', encoding="utf-8")
+    first = _load_ts_config(str(tmp_path), "tsconfig.json")
+    assert first["base_url"] == "src-old"
+    base = tmp_path / "base.json"
+    base.write_text('{"compilerOptions": {"baseUrl": "src-new-longer"}}', encoding="utf-8")
+    st = base.stat()
+    os.utime(base, ns=(st.st_atime_ns, st.st_mtime_ns + 1_000_000_000))
+    second = _load_ts_config(str(tmp_path), "tsconfig.json")
+    assert second["base_url"] == "src-new-longer"
+
+
+@pytest.mark.asyncio
+async def test_read_file_denies_expanded_secret_shapes(tmp_path: Path, monkeypatch):
+    repo = tmp_path / "repo"
+    (repo / ".docker").mkdir(parents=True)
+    (repo / "prod.env").write_text("TOKEN=x\n", encoding="utf-8")
+    (repo / ".docker" / "config.json").write_text("{}\n", encoding="utf-8")
+    (repo / "credentials.ini").write_text("[default]\n", encoding="utf-8")
+    monkeypatch.setattr(srv, "_PROJECT_ROOT", str(repo))
+    monkeypatch.delenv("COLMENA_ALLOW_SECRET_FILES", raising=False)
+    for rel in ("prod.env", ".docker/config.json", "credentials.ini"):
+        payload = json.loads(await srv.read_file(rel))
+        assert "error" in payload, rel
 
 
 def test_cypher_guard_blocks_copy_and_multi_statement():

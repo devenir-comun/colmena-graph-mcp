@@ -18,8 +18,10 @@ may point at the wrong tests after lines move.
 from __future__ import annotations
 
 import json
+import os
 import re
 import shlex
+import subprocess
 from pathlib import Path
 
 from infra.code_intel.impact_analyzer import analyze_file_impact, analyze_impact
@@ -38,6 +40,21 @@ _CONFIDENCE_BY_REASON = {
 
 # Stale observed-coverage maps must not outrank static evidence.
 _STALE_OBSERVED_CONFIDENCE_CAP = 0.60
+
+
+def format_pytest_command(test_files: list[str]) -> str:
+    """Build a copy-pasteable pytest command for the host platform.
+
+    POSIX uses ``shlex`` quoting; Windows uses ``list2cmdline`` rules
+    (double quotes), since POSIX single quotes are literal in cmd.exe
+    and an unquoted ``&`` would split the command.
+    """
+    files = [str(f) for f in test_files]
+    if not files:
+        return "pytest tests/"
+    if os.name == "nt":
+        return subprocess.list2cmdline(["pytest", *files])
+    return "pytest " + shlex.join(files)
 
 _HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
 
@@ -329,7 +346,7 @@ def select_tests_for_changes(
     reduction_pct = round((1.0 - (selected_count / total)) * 100.0, 1) if total > 0 and selected_count > 0 else 0.0
     fallback = selected_count == 0
     pytest_cmd = (
-        "pytest " + shlex.join(item["test_file"] for item in ranked)
+        format_pytest_command([item["test_file"] for item in ranked])
         if not fallback
         else "pytest tests/"
     )

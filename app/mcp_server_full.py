@@ -11,10 +11,10 @@ import hashlib
 import json
 import os
 import re
-import shlex
 import sys
 import threading
 import time
+from pathlib import Path
 from typing import Any
 
 import structlog
@@ -54,6 +54,16 @@ _CURATED_TOOLS = {
     "find_coverage_blindspots",
     "find_hidden_coupling",
 }
+
+
+def _is_link_or_junction(path: str) -> bool:
+    """True for symlinks and Windows junctions (``islink`` misses junctions)."""
+    if os.path.islink(path):
+        return True
+    try:
+        return Path(path).is_junction()
+    except (OSError, RuntimeError):
+        return False
 
 
 def _data_dir() -> str:
@@ -200,13 +210,13 @@ def _source_fingerprint() -> str:
             dirnames[:] = [
                 d for d in dirnames
                 if not _skipped_source_dir(d, _SOURCE_SCAN_SKIP)
-                and not os.path.islink(os.path.join(dirpath, d))
+                and not _is_link_or_junction(os.path.join(dirpath, d))
             ]
             for filename in sorted(filenames):
                 if not is_source_file(filename):
                     continue
                 path = os.path.join(dirpath, filename)
-                if os.path.islink(path):
+                if _is_link_or_junction(path):
                     continue
                 try:
                     st = os.stat(path)
@@ -353,13 +363,15 @@ def _source_tree_sha256(root: str) -> str:
     try:
         for dirpath, dirnames, filenames in os.walk(root):
             dirnames[:] = sorted(
-                name for name in dirnames if not _skipped_source_dir(name, excluded)
+                name for name in dirnames
+                if not _skipped_source_dir(name, excluded)
+                and not _is_link_or_junction(os.path.join(dirpath, name))
             )
             for filename in sorted(filenames):
                 if not filename.endswith(".py"):
                     continue
                 path = os.path.join(dirpath, filename)
-                if os.path.islink(path):
+                if _is_link_or_junction(path):
                     continue
                 rel = os.path.relpath(path, root).replace("\\", "/")
                 digest.update(rel.encode("utf-8"))
@@ -443,7 +455,16 @@ def _coverage_status(cov_path: str) -> dict[str, Any]:
             reason=f"git HEAD changed ({str(stored_head)[:8]} -> {current_head[:8]})",
         )
     elif stored_head and current_head:
-        info["state"] = "fresh"
+        if isinstance(expected_tree, str) and expected_tree:
+            info["state"] = "fresh"
+        else:
+            # Legacy manifest without a tree hash cannot rule out
+            # uncommitted changes at the same HEAD: fail closed.
+            info.update(
+                state="partial",
+                reason="legacy coverage manifest without source_tree_sha256; "
+                "uncommitted changes cannot be verified",
+            )
     else:
         info["reason"] = "git HEAD unavailable to verify coverage freshness"
     if partial and info["state"] == "fresh":
@@ -507,7 +528,11 @@ async def search_code(query: str, limit: int = 10) -> str:
     if not graph:
         return json.dumps({"error": "ontology not built"})
     from infra.code_intel import search_symbols
-    return json.dumps(search_symbols(graph, query, limit), indent=2, default=str)
+    try:
+        safe_limit = max(1, min(int(limit), 100))
+    except (TypeError, ValueError):
+        safe_limit = 10
+    return json.dumps(search_symbols(graph, query, safe_limit), indent=2, default=str)
 
 
 @_tool
@@ -561,6 +586,7 @@ async def select_tests(
     if not graph:
         return json.dumps({"error": "ontology not built"})
     from infra.code_intel.test_selector import (
+        format_pytest_command,
         load_line_coverage_from_json,
         observed_coverage_from_line_coverage,
         parse_git_diff_changed_lines,
@@ -626,7 +652,7 @@ async def select_tests(
         )
         selected["fallback_full_suite"] = len(existing_tests) == 0
         selected["pytest_command"] = (
-            "pytest " + shlex.join(item["test_file"] for item in existing_tests)
+            format_pytest_command([item["test_file"] for item in existing_tests])
             if existing_tests
             else "pytest tests/"
         )
@@ -908,7 +934,12 @@ async def query_code_graph(cypher: str, limit: int = 50) -> str:
     except (TypeError, ValueError):
         safe_limit = 50
     try:
-        r = conn.execute(cypher)
+        # Bound materialization in the engine, not just the output slice:
+        # append LIMIT when the validated query has none.
+        exec_cypher = cypher.strip().rstrip(";").rstrip()
+        if not re.search(r"\bLIMIT\s+\d+", exec_cypher, re.IGNORECASE):
+            exec_cypher = f"{exec_cypher} LIMIT {safe_limit}"
+        r = conn.execute(exec_cypher)
         rows = r.get_all() if hasattr(r, 'get_all') else []
         clean = [[str(c) if not isinstance(c, (int, float, bool)) else c for c in row] for row in rows[:safe_limit]]
         return json.dumps({"data": clean}, indent=2, default=str)
@@ -925,9 +956,13 @@ async def find_hot_functions(threshold: int = 10, limit: int = 20) -> str:
     if not conn:
         return json.dumps({"error": "LadybugDB not available"})
     try:
+        safe_limit = max(1, min(int(limit), 500))
+    except (TypeError, ValueError):
+        safe_limit = 20
+    try:
         r = conn.execute("MATCH (f:CodeFunction) WHERE f.complexity > $threshold"
                          " RETURN f.name, f.module, f.complexity ORDER BY f.complexity DESC LIMIT $limit",
-                         {"threshold": threshold, "limit": limit})
+                         {"threshold": threshold, "limit": safe_limit})
         rows = r.get_all() if hasattr(r, 'get_all') else []
         return json.dumps([{"name": str(r[0]), "module": str(r[1]), "complexity": r[2]} for r in rows], indent=2)
     except Exception as e:
@@ -1084,7 +1119,13 @@ def _read_denied(safe: str) -> bool:
         return True
     if basename.endswith(_READ_SECRET_SUFFIXES):
         return True
-    if basename.startswith(("id_rsa", "id_ed25519", "id_ecdsa")) and not basename.endswith(".pub"):
+    if basename.startswith(("id_rsa", "id_ed25519", "id_ecdsa", "id_dsa")) and not basename.endswith(".pub"):
+        return True
+    if basename.endswith(".env") or "secret" in basename:
+        return True
+    if basename in {".netrc", ".git-credentials"} or basename.startswith("credentials"):
+        return True
+    if len(parts) >= 2 and parts[-2] == ".docker" and basename == "config.json":
         return True
     return False
 
@@ -1122,8 +1163,12 @@ async def read_file(path: str, offset: int = 0, limit: int = 100) -> str:
         numbered = "\n".join(
             f"{safe_offset + i + 1:4d} {line.rstrip()}" for i, line in enumerate(selected)
         )
-        return json.dumps({"path": safe, "total_lines": total_lines,
-                           "content": numbered}, indent=2)
+        payload: dict[str, Any] = {"path": safe, "total_lines": total_lines}
+        if len(numbered) > 200_000:
+            numbered = numbered[:200_000] + "\n... (truncated)"
+            payload["truncated"] = True
+        payload["content"] = numbered
+        return json.dumps(payload, indent=2)
     except Exception as e:
         return json.dumps({"error": str(e)[:200]})
 

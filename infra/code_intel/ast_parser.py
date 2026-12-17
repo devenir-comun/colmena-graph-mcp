@@ -160,11 +160,21 @@ def _extract_function_calls(node: ast.AST) -> list[str]:
             if isinstance(child.func, ast.Name):
                 calls.append(child.func.id)
             elif isinstance(child.func, ast.Attribute):
-                # Preserve self/cls receivers so resolution can prefer
-                # methods of the caller's own class over bare-name matches.
+                # Preserve receivers (self/cls/super/ExplicitClass/obj) so
+                # resolution can prefer the receiver's class over bare-name
+                # matches; unknown receivers fall back to the bare name.
                 recv = child.func.value
-                if isinstance(recv, ast.Name) and recv.id in {"self", "cls"}:
-                    calls.append(f"{recv.id}.{child.func.attr}")
+                recv_name = None
+                if isinstance(recv, ast.Name):
+                    recv_name = recv.id
+                elif (
+                    isinstance(recv, ast.Call)
+                    and isinstance(recv.func, ast.Name)
+                    and recv.func.id == "super"
+                ):
+                    recv_name = "super"
+                if recv_name:
+                    calls.append(f"{recv_name}.{child.func.attr}")
                 else:
                     calls.append(child.func.attr)
     return sorted(set(calls))
@@ -456,7 +466,9 @@ def _walk_ts_tree(cursor: Any, result: ParsedFile) -> None:
 
 
 _CALL_RE = re.compile(r"(?<![A-Za-z0-9_$])([A-Za-z_$][A-Za-z0-9_$]*)\s*\(")
-_RECV_CALL_RE = re.compile(r"\b(this|self|cls)\.([A-Za-z_$][A-Za-z0-9_$]*)\s*\(")
+_RECV_CALL_RE = re.compile(
+    r"\b(this|self|cls|super|[A-Z][A-Za-z0-9_$]*)(?:\.|->)(#?[A-Za-z_$][A-Za-z0-9_$]*)\s*\("
+)
 _RUST_KEYWORDS = {
     "if", "else", "for", "while", "loop", "match", "return", "break", "continue",
     "unsafe", "async", "await", "move", "let", "const", "static", "mut", "ref",
@@ -504,7 +516,7 @@ _TS_ARROW_RE = re.compile(
 )
 _TS_METHOD_RE = re.compile(
     r"^\s*(?:(?:public|private|protected|static|readonly|abstract|async|override|get|set)\s+)*"
-    r"([A-Za-z_$][\w$]*)\s*(?:<[^>]*>)?\s*\([^;]*\)\s*(?::\s*[^={]+)?\s*\{"
+    r"(#?[A-Za-z_$][\w$]*)\s*(?:<[^>]*>)?\s*\([^;]*\)\s*(?::\s*[^={]+)?\s*\{"
 )
 
 
@@ -889,10 +901,7 @@ def _parse_typescript(file_path: str, source: str, language: str) -> ParsedFile:
             (name for start, end, name in class_ranges if start <= line_no <= end), None
         )
         if enclosing is not None:
-            method_match = _TS_METHOD_RE.match(line) or _match_after_open_brace(
-                line, _TS_METHOD_RE
-            )
-            if method_match:
+            for method_match in _line_matches(line, _TS_METHOD_RE):
                 name = method_match.group(1)
                 if name not in _TS_KEYWORDS and name != enclosing:
                     end = _find_block_end(clean_lines, i, "typescript")
@@ -930,7 +939,7 @@ def _parse_typescript(file_path: str, source: str, language: str) -> ParsedFile:
                 exported=bool(re.match(r"^\s*export\b", line)),
             ))
 
-    result.imports = _parse_ts_imports(lines)
+    result.imports = _parse_ts_imports(_aligned_comment_lines(source, language, lines))
     refs: set[str] = set()
     for line in lines:
         stripped = line.strip()
@@ -987,20 +996,44 @@ _CPP_ENUM_RE = re.compile(
     r"^\s*(?:template\s*<[^>]*>\s*)?enum(?:\s+class)?\s+([A-Za-z_]\w*)\s*(?::[^{]+)?\{"
 )
 _CPP_FUNC_RE = re.compile(
-    r"(?m)^[ \t]*(?!(?:if|else|for|while|switch|catch|return|case|do|throw|delete|new|"
+    r"(?m)(?:^[ \t]*|[;{}][ \t]*)(?!(?:if|else|for|while|switch|catch|return|case|do|throw|delete|new|"
     r"namespace|class|struct|union|enum|typedef|using|template|static_assert|requires)\b)"
     r"[^;{}\n]*?(?<![A-Za-z0-9_:])([~A-Za-z_]\w*(?:::\w+)*)\s*\([^;{}]*\)\s*"
     r"(?:(?:const|volatile|noexcept|override|final|mutable)\s*)*"
     r"(?::\s*[^{;]*)?(?:->\s*[^{;]+)?\s*\{"
 )
 _CPP_DECL_RE = re.compile(
-    r"^[ \t]*(?!(?:if|else|for|while|switch|catch|return|case|do|throw|delete|new|"
-    r"namespace|class|struct|union|enum|typedef|using|template|static_assert|requires)\b)"
+    r"(?:^[ \t]*|[;{}][ \t]*)(?!(?:if|else|for|while|switch|catch|return|case|do|throw|delete|new|"
+    r"namespace|class|struct|union|enum|typedef|using|static_assert|requires)\b)"
     r"[^;{}\n]*?(?<![A-Za-z0-9_:])([~A-Za-z_]\w*(?:::\w+)*)\s*\([^;{}]*\)\s*"
     r"(?:(?:const|volatile|noexcept|override|final|mutable)\s*)*"
     r"(?:(?::\s*[^;=]*)?(?:->\s*[^;=]+)?\s*(?:=\s*(?:default|delete|0)\s*)?;)"
 )
 _CPP_INCLUDE_RE = re.compile(r'^\s*#\s*include\s*(["<])([^">]+)[">]')
+
+
+_REGEX_PREV_KEYWORDS = {
+    "return", "typeof", "case", "delete", "void", "in", "instanceof",
+    "new", "throw", "yield", "await", "else", "do",
+}
+
+
+def _regex_can_start(source: str, i: int) -> bool:
+    """Heuristic: can the ``/`` at ``i`` start a JS/TS regex literal?"""
+    j = i - 1
+    while j >= 0 and source[j] in " \t\r\n":
+        j -= 1
+    if j < 0:
+        return True
+    prev = source[j]
+    if prev.isalpha() or prev == "_":
+        k = j
+        while k >= 0 and (source[k].isalnum() or source[k] in "_$"):
+            k -= 1
+        return source[k + 1:j + 1] in _REGEX_PREV_KEYWORDS
+    if prev.isdigit() or prev in "_$)]}'\"`":
+        return False
+    return True
 
 
 def _mask_source(source: str, language: str) -> str:
@@ -1009,6 +1042,7 @@ def _mask_source(source: str, language: str) -> str:
     i = 0
     n = len(source)
     state: str | None = None
+    regex_in_class = False
     quotes = {'"'}
     if language in {"typescript", "javascript", "go"}:
         quotes |= {"'", "`"}
@@ -1026,6 +1060,29 @@ def _mask_source(source: str, language: str) -> str:
                 out[i] = " "
             i += 1
             continue
+        if state == "regex":
+            if ch == "\\" and i + 1 < n:
+                out[i] = " "
+                if source[i + 1] != "\n":
+                    out[i + 1] = " "
+                i += 2
+                continue
+            if ch == "\n":
+                state = None  # unterminated regex: resync at line end
+                i += 1
+                continue
+            if ch == "[":
+                regex_in_class = True
+            elif ch == "]":
+                regex_in_class = False
+            elif ch == "/" and not regex_in_class:
+                out[i] = " "
+                state = None
+                i += 1
+                continue
+            out[i] = " "
+            i += 1
+            continue
         if state in quotes:
             if ch == "\\" and i + 1 < n:
                 if out[i] != "\n":
@@ -1039,6 +1096,18 @@ def _mask_source(source: str, language: str) -> str:
                 state = None
             elif ch != "\n":
                 out[i] = " "
+            i += 1
+            continue
+        if (
+            language in {"typescript", "javascript"}
+            and ch == "/"
+            and i + 1 < n
+            and source[i + 1] not in "/*"
+            and _regex_can_start(source, i)
+        ):
+            out[i] = " "
+            regex_in_class = False
+            state = "regex"
             i += 1
             continue
         if ch == "/" and i + 1 < n and source[i + 1] == "/":
@@ -1060,9 +1129,91 @@ def _mask_source(source: str, language: str) -> str:
     return "".join(out)
 
 
+def _mask_comments_only(source: str, language: str) -> str:
+    """Blank comments only, preserving string contents and line offsets.
+
+    Used for import parsing: module specifiers are string literals that
+    full masking would erase, but commented-out imports must not count.
+    """
+    out = list(source)
+    i = 0
+    n = len(source)
+    state: str | None = None
+    regex_in_class = False
+    quotes = {'"'}
+    if language in {"typescript", "javascript", "go"}:
+        quotes |= {"'", "`"}
+    elif language in {"c", "cpp", "java", "kotlin", "csharp"}:
+        quotes |= {"'"}
+    while i < n:
+        ch = source[i]
+        if state == "regex":
+            if ch == "\\" and i + 1 < n:
+                i += 2
+                continue
+            if ch == "\n":
+                state = None
+            elif ch == "[":
+                regex_in_class = True
+            elif ch == "]":
+                regex_in_class = False
+            elif ch == "/" and not regex_in_class:
+                state = None
+            i += 1
+            continue
+        if state in quotes:
+            if ch == "\\" and i + 1 < n:
+                i += 2
+                continue
+            if ch == state:
+                state = None
+            i += 1
+            continue
+        if (
+            language in {"typescript", "javascript"}
+            and ch == "/"
+            and i + 1 < n
+            and source[i + 1] not in "/*"
+            and _regex_can_start(source, i)
+        ):
+            regex_in_class = False
+            state = "regex"
+            i += 1
+            continue
+        if ch == "/" and i + 1 < n and source[i + 1] == "/":
+            while i < n and source[i] != "\n":
+                out[i] = " "
+                i += 1
+            continue
+        if ch == "/" and i + 1 < n and source[i + 1] == "*":
+            out[i] = out[i + 1] = " "
+            i += 2
+            while i < n:
+                if source[i] == "*" and i + 1 < n and source[i + 1] == "/":
+                    out[i] = out[i + 1] = " "
+                    i += 2
+                    break
+                if source[i] != "\n":
+                    out[i] = " "
+                i += 1
+            continue
+        if ch in quotes:
+            state = ch
+        i += 1
+    return "".join(out)
+
+
 def _aligned_clean_lines(source: str, language: str, original_lines: list[str]) -> list[str]:
     """Comment/string-masked lines aligned 1:1 with ``original_lines``."""
     clean = _mask_source(source, language).splitlines()
+    if len(clean) < len(original_lines):
+        clean.extend([""] * (len(original_lines) - len(clean)))
+    return clean[: len(original_lines)]
+
+
+def _aligned_comment_lines(source: str, language: str, original_lines: list[str]) -> list[str]:
+    """Comment-masked lines (strings preserved) aligned with ``original_lines``."""
+    clean = _mask_comments_only(source, language).splitlines()
     if len(clean) < len(original_lines):
         clean.extend([""] * (len(original_lines) - len(clean)))
     return clean[: len(original_lines)]
@@ -1078,6 +1229,24 @@ def _match_after_open_brace(line: str, pattern: re.Pattern) -> Any:
     if idx < 0:
         return None
     return pattern.match(line[idx + 1:])
+
+
+def _line_matches(line: str, pattern: re.Pattern) -> list[Any]:
+    """All matches of a line-anchored pattern at segment boundaries.
+
+    Boundaries are line start and the position after each ``{``, ``}``
+    or ``;`` — this finds multiple inline declarations on one line such
+    as ``class H { void A() {} void B() {} }``.
+    """
+    starts = [0] + [i + 1 for i, ch in enumerate(line) if ch in "{};"]
+    out: list[Any] = []
+    seen: set[int] = set()
+    for start in starts:
+        match = pattern.match(line[start:])
+        if match and (start + match.start()) not in seen:
+            seen.add(start + match.start())
+            out.append(match)
+    return out
 
 
 def _collect_line_doc(lines: list[str], start_idx: int) -> str:
@@ -1230,7 +1399,7 @@ def _parse_go(file_path: str, source: str) -> ParsedFile:
         if cls is not None and func.name not in cls.methods:
             cls.methods.append(func.name)
 
-    result.imports = _parse_go_imports(lines)
+    result.imports = _parse_go_imports(_aligned_comment_lines(source, "go", lines))
     return result
 
 
@@ -1354,41 +1523,61 @@ def _parse_cpp(file_path: str, source: str, language: str) -> ParsedFile:
     # before the name, or a qualified ``Class::name``.
     defined_qualnames = {fn.qualname for fn in result.functions}
     for idx, line in enumerate(clean_lines):
-        decl = _CPP_DECL_RE.match(line)
-        if not decl:
-            continue
-        full_name = decl.group(1)
-        if full_name.isupper():
-            continue
-        name = full_name.split("::")[-1]
-        if name in _CPP_KEYWORDS:
-            continue
-        prefix = line[: decl.start(1)]
-        if "=" in prefix or prefix.rstrip().endswith(".") or "->" in prefix:
-            continue
-        enclosing = next(
-            (cls_name for s, e, cls_name in class_ranges if s <= idx + 1 <= e),
-            None,
-        )
-        has_type_prefix = bool(re.search(r"[A-Za-z_]\w*", prefix))
-        if enclosing is None and not (has_type_prefix or "::" in full_name):
-            continue
-        qualname = full_name
-        if enclosing and "::" not in full_name:
-            qualname = f"{enclosing}::{full_name}"
-        if qualname in defined_qualnames:
-            continue
-        defined_qualnames.add(qualname)
-        result.functions.append(ParsedFunction(
-            name=name,
-            file_path=file_path,
-            line_start=idx + 1,
-            line_end=idx + 1,
-            docstring=_collect_line_doc(lines, idx) or _collect_ts_doc(lines, idx),
-            complexity=0.0,
-            calls=[],
-            qualname=qualname,
-        ))
+        for decl in _CPP_DECL_RE.finditer(line):
+            full_name = decl.group(1)
+            if full_name.isupper():
+                continue
+            name = full_name.split("::")[-1]
+            if name in _CPP_KEYWORDS:
+                continue
+            arg_match = re.search(r"\(([^;{}]*)\)", decl.group(0))
+            arg_text = arg_match.group(1).strip() if arg_match else ""
+            if arg_text and (
+                arg_text[0].isdigit()
+                or arg_text[0] in "\"'"
+                or (arg_text[0] == "-" and arg_text[1:2].isdigit())
+            ):
+                continue  # variable direct-initialization: `int x(5);`
+            # Evaluate only the segment after the last boundary: a call
+            # like `{ return declared(); }` must not inherit the type
+            # prefix of the enclosing definition on the same line.
+            seg_start = max(
+                line.rfind("{", 0, decl.start(1)),
+                line.rfind("}", 0, decl.start(1)),
+                line.rfind(";", 0, decl.start(1)),
+            )
+            prefix = line[seg_start + 1: decl.start(1)]
+            seg_tokens = re.findall(r"[A-Za-z_]\w*", prefix)
+            if seg_tokens and seg_tokens[0] in {
+                "return", "if", "for", "while", "switch", "case", "throw",
+                "delete", "new", "co_await", "co_return", "co_yield",
+            }:
+                continue
+            if "=" in prefix or prefix.rstrip().endswith(".") or "->" in prefix:
+                continue
+            enclosing = next(
+                (cls_name for s, e, cls_name in class_ranges if s <= idx + 1 <= e),
+                None,
+            )
+            has_type_prefix = bool(seg_tokens)
+            if enclosing is None and not (has_type_prefix or "::" in full_name):
+                continue
+            qualname = full_name
+            if enclosing and "::" not in full_name:
+                qualname = f"{enclosing}::{full_name}"
+            if qualname in defined_qualnames:
+                continue
+            defined_qualnames.add(qualname)
+            result.functions.append(ParsedFunction(
+                name=name,
+                file_path=file_path,
+                line_start=idx + 1,
+                line_end=idx + 1,
+                docstring=_collect_line_doc(lines, idx) or _collect_ts_doc(lines, idx),
+                complexity=0.0,
+                calls=[],
+                qualname=qualname,
+            ))
 
     for func in result.functions:
         if "::" not in func.qualname:
@@ -1399,7 +1588,7 @@ def _parse_cpp(file_path: str, source: str, language: str) -> ParsedFile:
         if cls is not None and func.name not in cls.methods:
             cls.methods.append(func.name)
 
-    result.imports = _parse_cpp_includes(lines)
+    result.imports = _parse_cpp_includes(_aligned_comment_lines(source, language, lines))
     return result
 
 
@@ -1570,29 +1759,27 @@ def _parse_java(file_path: str, source: str) -> ParsedFile:
         )
         if enclosing is None:
             continue
-        match = _JAVA_FUNC_RE.match(line) or _match_after_open_brace(line, _JAVA_FUNC_RE)
-        if not match:
-            continue
-        name = match.group(1)
-        if name in _JAVA_KEYWORDS:
-            continue
-        end = _find_block_end(clean_lines, i, "java")
-        body = "\n".join(clean_lines[i:end])
-        result.functions.append(ParsedFunction(
-            name=name,
-            file_path=file_path,
-            line_start=i + 1,
-            line_end=end,
-            docstring=_collect_line_doc(lines, i) or _collect_ts_doc(lines, i),
-            complexity=_estimate_complexity(body, "java"),
-            calls=_extract_range_calls(clean_lines, i, end, "java", name),
-            qualname=f"{enclosing}.{name}",
-        ))
-        cls = classes_by_name.get(enclosing)
-        if cls is not None and name not in cls.methods:
-            cls.methods.append(name)
+        for match in _line_matches(line, _JAVA_FUNC_RE):
+            name = match.group(1)
+            if name in _JAVA_KEYWORDS:
+                continue
+            end = _find_block_end(clean_lines, i, "java")
+            body = "\n".join(clean_lines[i:end])
+            result.functions.append(ParsedFunction(
+                name=name,
+                file_path=file_path,
+                line_start=i + 1,
+                line_end=end,
+                docstring=_collect_line_doc(lines, i) or _collect_ts_doc(lines, i),
+                complexity=_estimate_complexity(body, "java"),
+                calls=_extract_range_calls(clean_lines, i, end, "java", name),
+                qualname=f"{enclosing}.{name}",
+            ))
+            cls = classes_by_name.get(enclosing)
+            if cls is not None and name not in cls.methods:
+                cls.methods.append(name)
 
-    result.imports = _parse_java_imports(lines)
+    result.imports = _parse_java_imports(_aligned_comment_lines(source, "java", lines))
     return result
 
 
@@ -1627,45 +1814,43 @@ def _parse_kotlin(file_path: str, source: str) -> ParsedFile:
         result.classes.append(cls)
 
     for i, line in enumerate(clean_lines):
-        match = _KT_FUN_RE.match(line) or _match_after_open_brace(line, _KT_FUN_RE)
-        if not match:
-            continue
-        receiver, name = match.group(1), match.group(2)
-        if name in _KT_KEYWORDS:
-            continue
-        enclosing = next(
-            (cls_name for start, end, cls_name in class_ranges if start <= i + 1 <= end),
-            None,
-        )
-        if "{" in line:
-            end = _find_block_end(clean_lines, i, "kotlin")
-        elif re.search(r"\)\s*(?::\s*[^=]+)?=\s*", line):
-            end = i + 1
-        else:
-            end = _find_block_end(clean_lines, i, "kotlin")
-        if receiver:
-            qualname = f"{receiver}.{name}"
-        elif enclosing:
-            qualname = f"{enclosing}.{name}"
-        else:
-            qualname = name
-        body = "\n".join(clean_lines[i:end])
-        result.functions.append(ParsedFunction(
-            name=name,
-            file_path=file_path,
-            line_start=i + 1,
-            line_end=end,
-            docstring=_collect_line_doc(lines, i) or _collect_ts_doc(lines, i),
-            complexity=_estimate_complexity(body, "kotlin"),
-            calls=_extract_range_calls(clean_lines, i, end, "kotlin", name),
-            qualname=qualname,
-        ))
-        if enclosing and not receiver:
-            cls = classes_by_name.get(enclosing)
-            if cls is not None and name not in cls.methods:
-                cls.methods.append(name)
+        for match in _line_matches(line, _KT_FUN_RE):
+            receiver, name = match.group(1), match.group(2)
+            if name in _KT_KEYWORDS:
+                continue
+            enclosing = next(
+                (cls_name for start, end, cls_name in class_ranges if start <= i + 1 <= end),
+                None,
+            )
+            if "{" in line:
+                end = _find_block_end(clean_lines, i, "kotlin")
+            elif re.search(r"\)\s*(?::\s*[^=]+)?=\s*", line):
+                end = i + 1
+            else:
+                end = _find_block_end(clean_lines, i, "kotlin")
+            if receiver:
+                qualname = f"{receiver}.{name}"
+            elif enclosing:
+                qualname = f"{enclosing}.{name}"
+            else:
+                qualname = name
+            body = "\n".join(clean_lines[i:end])
+            result.functions.append(ParsedFunction(
+                name=name,
+                file_path=file_path,
+                line_start=i + 1,
+                line_end=end,
+                docstring=_collect_line_doc(lines, i) or _collect_ts_doc(lines, i),
+                complexity=_estimate_complexity(body, "kotlin"),
+                calls=_extract_range_calls(clean_lines, i, end, "kotlin", name),
+                qualname=qualname,
+            ))
+            if enclosing and not receiver:
+                cls = classes_by_name.get(enclosing)
+                if cls is not None and name not in cls.methods:
+                    cls.methods.append(name)
 
-    result.imports = _parse_kotlin_imports(lines)
+    result.imports = _parse_kotlin_imports(_aligned_comment_lines(source, "kotlin", lines))
     return result
 
 
@@ -1707,29 +1892,27 @@ def _parse_csharp(file_path: str, source: str) -> ParsedFile:
         )
         if enclosing is None:
             continue
-        match = _CS_FUNC_RE.match(line) or _match_after_open_brace(line, _CS_FUNC_RE)
-        if not match:
-            continue
-        name = match.group(1)
-        if name in _CS_KEYWORDS:
-            continue
-        end = _find_block_end(clean_lines, i, "csharp")
-        body = "\n".join(clean_lines[i:end])
-        result.functions.append(ParsedFunction(
-            name=name,
-            file_path=file_path,
-            line_start=i + 1,
-            line_end=end,
-            docstring=_collect_line_doc(lines, i) or _collect_ts_doc(lines, i),
-            complexity=_estimate_complexity(body, "csharp"),
-            calls=_extract_range_calls(clean_lines, i, end, "csharp", name),
-            qualname=f"{enclosing}.{name}",
-        ))
-        cls = classes_by_name.get(enclosing)
-        if cls is not None and name not in cls.methods:
-            cls.methods.append(name)
+        for match in _line_matches(line, _CS_FUNC_RE):
+            name = match.group(1)
+            if name in _CS_KEYWORDS:
+                continue
+            end = _find_block_end(clean_lines, i, "csharp")
+            body = "\n".join(clean_lines[i:end])
+            result.functions.append(ParsedFunction(
+                name=name,
+                file_path=file_path,
+                line_start=i + 1,
+                line_end=end,
+                docstring=_collect_line_doc(lines, i) or _collect_ts_doc(lines, i),
+                complexity=_estimate_complexity(body, "csharp"),
+                calls=_extract_range_calls(clean_lines, i, end, "csharp", name),
+                qualname=f"{enclosing}.{name}",
+            ))
+            cls = classes_by_name.get(enclosing)
+            if cls is not None and name not in cls.methods:
+                cls.methods.append(name)
 
-    result.imports = _parse_cs_imports(lines)
+    result.imports = _parse_cs_imports(_aligned_comment_lines(source, "csharp", lines))
     return result
 
 

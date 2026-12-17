@@ -543,6 +543,8 @@ def _resolve_dotted_imports(
 
 
 _TS_CONFIG_CACHE: dict[str, dict[str, Any]] = {}
+# cache key -> [(abspath, stamp)] for the config and its `extends` chain
+_TS_CONFIG_DEPS: dict[str, list[tuple[str, str]]] = {}
 _GO_MOD_CACHE: dict[str, str] = {}
 _CARGO_NAMES_CACHE: dict[str, tuple[str, ...]] = {}
 
@@ -607,7 +609,12 @@ def _load_ts_config(root_dir: str, config_rel: str, seen: set[str] | None = None
         + "@" + _cache_stamp(config_path)
     )
     if key in _TS_CONFIG_CACHE:
-        return _TS_CONFIG_CACHE[key]
+        cached_deps = _TS_CONFIG_DEPS.get(key, [])
+        if all(_cache_stamp(Path(p)) == stamp for p, stamp in cached_deps):
+            return _TS_CONFIG_CACHE[key]
+        # An `extends` ancestor changed: drop stale entry and reload.
+        del _TS_CONFIG_CACHE[key]
+        _TS_CONFIG_DEPS.pop(key, None)
     active_seen = seen or set()
     if config_rel in active_seen:
         return {"base_url": None, "paths": {}}
@@ -620,13 +627,22 @@ def _load_ts_config(root_dir: str, config_rel: str, seen: set[str] | None = None
         data = {}
     config_dir = posixpath.dirname(config_rel)
     base: dict[str, Any] = {"base_url": None, "paths": {}}
+    deps: list[tuple[str, str]] = [
+        (os.path.normcase(os.path.abspath(str(config_path))), _cache_stamp(config_path))
+    ]
     extends = data.get("extends")
     if isinstance(extends, str) and extends.strip():
         ext_rel = _norm_join(config_dir, extends.strip())
         if not ext_rel.endswith(".json"):
             ext_rel += ".json"
-        if (Path(root_dir) / ext_rel).is_file():
+        ext_path = Path(root_dir) / ext_rel
+        if ext_path.is_file():
             base = _load_ts_config(root_dir, ext_rel, active_seen)
+            ext_key = (
+                os.path.normcase(os.path.abspath(str(ext_path)))
+                + "@" + _cache_stamp(ext_path)
+            )
+            deps.extend(_TS_CONFIG_DEPS.get(ext_key, []))
     compiler = data.get("compilerOptions")
     compiler = compiler if isinstance(compiler, dict) else {}
     base_url = base.get("base_url")
@@ -645,6 +661,7 @@ def _load_ts_config(root_dir: str, config_rel: str, seen: set[str] | None = None
             paths[str(pattern)] = resolved
     result = {"base_url": base_url, "paths": paths}
     _TS_CONFIG_CACHE[key] = result
+    _TS_CONFIG_DEPS[key] = deps
     return result
 
 
@@ -1285,28 +1302,72 @@ def _resolve_call_target(
     def ordered(candidates: list[str]) -> list[str]:
         return list(dict.fromkeys(candidates))
 
-    def class_prefix(qualname: str) -> str:
-        sep = "::" if "::" in qualname else "."
-        return qualname.rsplit(sep, 1)[0] if sep in qualname else ""
+    def norm_qual(qualname: str) -> str:
+        return qualname.replace("::", ".")
+
+    def class_of(qualname: str) -> str:
+        norm = norm_qual(qualname)
+        return norm.rsplit(".", 1)[0] if "." in norm else ""
+
+    def class_matches(candidate_class: str, want: str) -> bool:
+        return (
+            candidate_class == want
+            or candidate_class.startswith(want + ".")
+            or want.startswith(candidate_class + ".")
+        )
 
     receiver = None
     target_name = call_name
-    for prefix in ("self.", "cls.", "this."):
-        if call_name.startswith(prefix):
-            receiver = prefix[:-1]
-            target_name = call_name[len(prefix):]
-            break
+    if "." in call_name:
+        head, rest = call_name.split(".", 1)
+        if head and rest and all(ch.isalnum() or ch in "_$" for ch in head):
+            receiver = head
+            target_name = rest
 
     local = [cid for cid in file_fn_lookup.get(caller_file_key, {}).get(target_name, []) if cid != fid]
     candidates = [cid for cid in fn_lookup.get(target_name, []) if cid != fid]
 
     if receiver:
-        caller_class = class_prefix(str(nodes.get(fid, {}).get("qualname", "")))
-        if caller_class:
+        caller_norm = norm_qual(str(nodes.get(fid, {}).get("qualname", "")))
+        class_nodes = {
+            norm_qual(str(n.get("qualname", ""))): n
+            for n in nodes.values()
+            if n.get("type") == "class" and n.get("qualname")
+        }
+        caller_class = ""
+        for cq in class_nodes:
+            if caller_norm == cq or caller_norm.startswith(cq + "."):
+                if len(cq) > len(caller_class):
+                    caller_class = cq
+        if not caller_class and "." in caller_norm:
+            # No class node (e.g. synthetic graphs): first segment is the
+            # outermost class for `Alpha.caller.inner` nested functions.
+            caller_class = caller_norm.split(".", 1)[0]
+
+        if receiver in {"self", "cls", "this"}:
+            want_classes = [caller_class] if caller_class else []
+        elif receiver == "super":
+            want_classes = []
+            class_node = class_nodes.get(caller_class)
+            if class_node:
+                for base in class_node.get("bases", []) or []:
+                    simple = norm_qual(str(base)).split(".")[-1].split("[")[0].strip()
+                    if simple:
+                        want_classes.append(simple)
+        else:
+            # Explicit receiver: Beta.target(), obj.m() (unknown type ->
+            # no class match, falls back to bare-name resolution below).
+            want_classes = [receiver]
+
+        for want in want_classes:
             for pool in (local, candidates):
                 matches = [
                     cid for cid in pool
-                    if class_prefix(str(nodes.get(cid, {}).get("qualname", ""))) == caller_class
+                    if class_matches(class_of(str(nodes.get(cid, {}).get("qualname", ""))), want)
+                    or (
+                        receiver == "super"
+                        and class_of(str(nodes.get(cid, {}).get("qualname", ""))).rsplit(".", 1)[-1] == want
+                    )
                 ]
                 if matches:
                     return ordered(matches)[0]

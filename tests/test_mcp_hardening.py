@@ -279,6 +279,7 @@ def test_coverage_status_tracks_missing_fresh_stale_and_size_mismatch(
             {
                 "coverage_json": {"bytes": cov_path.stat().st_size},
                 "git": {"head": "aaaaaaaa"},
+                "source_tree_sha256": srv._source_tree_sha256(str(target_repo)),
             }
         ),
         encoding="utf-8",
@@ -295,6 +296,7 @@ def test_coverage_status_tracks_missing_fresh_stale_and_size_mismatch(
             {
                 "coverage_json": {"bytes": cov_path.stat().st_size},
                 "git": {"head": "aaaaaaaa"},
+                "source_tree_sha256": srv._source_tree_sha256(str(target_repo)),
                 "generation": {"pytest_exit_code": 1},
             }
         ),

@@ -97,12 +97,12 @@ def _python_source_snapshot(root: Path) -> tuple[float | None, str]:
     latest: float | None = None
     entries: list[str] = []
     try:
-        from infra.code_intel.ast_parser import is_skipped_dir, is_source_file
+        from infra.code_intel.ast_parser import _is_link_or_junction, is_skipped_dir, is_source_file
         for dirpath, dirnames, filenames in os.walk(root):
             dirnames[:] = [
                 d for d in dirnames
                 if not is_skipped_dir(d, _WALK_SKIP_DIRS)
-                and not os.path.islink(os.path.join(dirpath, d))
+                and not _is_link_or_junction(os.path.join(dirpath, d))
             ]
             for filename in filenames:
                 if not is_source_file(filename):
@@ -757,7 +757,14 @@ def _mcp_launch() -> tuple[str, list[str]]:
     """
     exe = Path(sys.executable)
     normalized = str(exe).replace("\\", "/").lower()
-    if "/uv/cache/" in normalized or "__uv_cache__" in normalized:
+    # uv cache layouts: Windows %LOCALAPPDATA%/uv/cache/archive-v0/...,
+    # Linux ~/.cache/uv/archive-v0/..., macOS ~/Library/Caches/uv/...
+    parts = [p for p in normalized.split("/") if p]
+    is_uv_cache = "__uv_cache__" in normalized or any(
+        {a, b} in ({"uv", "cache"}, {"uv", "caches"}, {"uv", ".cache"})
+        for a, b in zip(parts, parts[1:])
+    )
+    if is_uv_cache:
         return "uvx", ["--from", "colmena-graph-mcp", "colmena-graph-mcp"]
     entry = exe.with_name("colmena-graph-mcp.exe" if os.name == "nt" else "colmena-graph-mcp")
     if entry.is_file():
