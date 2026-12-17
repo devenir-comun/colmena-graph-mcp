@@ -433,4 +433,9 @@ Machine-readable record: [`validation/dogfood_2026-12-17.json`](validation/dogfo
   `pack_context` is for discovery, not a change oracle.
 - Audit is conservative and can miss reflection/dynamic-dispatch dead code.
 - All absolute timing/RSS numbers are from the stated Windows host; re-run on
-  your hardware/CI for comparable numbers.
+  your hardware/CI for comparable numbers. Peak RSS in cold-index tables is the
+  transient working-set spike during optional LadybugDB bulk insert; on `click`
+  the in-memory ontology build peaks at ~74 MB, post-index resident memory is
+  ~83 MB, and the transient storage-index spike is ~545 MB
+  (`validation/memory_profile_click_2026-12-17.json`). Reducing that transient
+  peak is an open optimization.

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "context-file",
+    "repo": "click",
+    "question": "Which repo-relative file defines the class `Context`? Reply with only the file path.",
+    "expected": ["src/click/core.py"]
+  },
+  {
+    "id": "echo-file",
+    "repo": "click",
+    "question": "Which repo-relative file defines the function `echo`? Reply with only the file path.",
+    "expected": ["src/click/utils.py"]
+  },
+  {
+    "id": "short-help-file",
+    "repo": "click",
+    "question": "Which repo-relative file defines `_make_default_short_help`? Reply with only the file path.",
+    "expected": ["src/click/utils.py"]
+  }
+]

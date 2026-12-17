@@ -91,7 +91,8 @@ Raw results, methodology, reproduce commands and caveats live in [`docs/VALIDATI
 - **Zod RTS at default depth:** only 5/12 confirmed bugs hit at `max_depth=2`; `max_depth=4` reaches 12/12 but with much lower suite reduction.
 - **Mutation testing:** historical frozen-population score **0.5333** vs pre-registered gate **0.70** → verdict `FAIL`; hunk-level recall remains unpromoted.
 - **`pack_context`:** improves touched-token precision but file-level precision is low; it is a discovery/context tool, not a change oracle.
-- **Pilots are pilots:** RepoMap (5 commits/repo) and GitNexus impact (1–2 commits/repo) are small, non-statistically-powered samples; GitNexus FTS was unavailable on Windows and 1.6.3 crashed natively.
+- **Pilots are pilots:** RepoMap (5 commits/repo), GitNexus impact (1–2 commits/repo) and Serena (single repo `click`) are small, non-statistically-powered samples; GitNexus FTS was unavailable on Windows and 1.6.3 crashed natively.
+- **Peak RSS nuance:** in-memory ontology building peaks around ~74 MB on `click`; the ~545 MB cold-index peak is a transient working-set spike during the optional LadybugDB bulk insert (post-index resident ~83 MB), and reducing it is an open optimization.
 - **Pending baselines:** pytest-testmon click/httpx run is not executed yet (`scripts/benchmark_testmon.py` included); Serena pilot is measured on click only (Python/LSP); codebase-memory-mcp failed natively on Windows before command execution (`could not load saved runtime settings`).
 - **RSPM:** archived experimental/optional per `ADR-002` (not shipped in MVP).
 

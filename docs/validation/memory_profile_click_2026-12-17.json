@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-17",
+  "platform": "Windows 11",
+  "python": "3.14.4",
+  "repo": "click",
+  "source_files": 91,
+  "measurements_mb": {
+    "after_import": 56.4,
+    "in_memory_ontology_after_build": 66.0,
+    "in_memory_ontology_peak": 74.1,
+    "after_ladybug_import": 52.0,
+    "after_ladybug_index_resident": 82.8,
+    "ladybug_index_peak_working_set": 545.1
+  },
+  "nodes": 2152,
+  "edges": 6166,
+  "note": "The ~545 MB peak occurs transiently during the optional real_ladybug bulk insert; the in-memory default peaks at ~74 MB and post-index resident memory is ~83 MB on click."
+}
