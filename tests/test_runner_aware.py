@@ -72,6 +72,27 @@ def test_impact_recommended_tests_are_real_graph_files(tmp_path: Path):
     assert "crates/alpha/tests/engine_test.rs" in result.recommended_tests
 
 
+def test_search_suggestions_on_empty_result(tmp_path: Path):
+    from infra.code_intel import search_symbols
+
+    (tmp_path / "book.py").write_text(
+        "class PerpBookSnapshot:\n    pass\n\n"
+        "class BookProxySignal:\n    pass\n\n"
+        "def submit_order():\n    return 1\n",
+        encoding="utf-8",
+    )
+    graph = build_ontology(str(tmp_path))
+    hits = search_symbols(graph, "OrderBook")
+    assert hits and all(h.get("suggested") for h in hits)
+    names = {h["name"] for h in hits}
+    assert "PerpBookSnapshot" in names
+    # Exact hits are not annotated as suggestions.
+    exact = search_symbols(graph, "submit_order")
+    assert exact and not any(h.get("suggested") for h in exact)
+    # Gibberish stays empty.
+    assert search_symbols(graph, "Zzqqxx") == []
+
+
 def test_build_test_command_fallback_by_changed_ext():
     assert build_test_command([], fallback_files=["src/lib.rs"]) == "cargo test"
     assert build_test_command([], fallback_files=["main.go"]) == "go test ./..."
