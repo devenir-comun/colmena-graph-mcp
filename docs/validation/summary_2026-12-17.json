@@ -4,7 +4,7 @@
   "environment": {
     "os": "Windows",
     "python": "3.14.4",
-    "ci": "GitHub Actions Linux/Windows Python 3.12/3.14"
+    "ci": "GitHub Actions Linux/Windows Python 3.12/3.13/3.14"
   },
   "tests": {
     "passed": 260,
