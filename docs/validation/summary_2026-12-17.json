@@ -1,19 +1,19 @@
 {
   "snapshot_date": "2026-12-17",
-  "code_baseline_commit": "252450e",
+  "code_baseline_commit": "v0.2.0",
   "environment": {
     "os": "Windows",
     "python": "3.14.4",
     "ci": "GitHub Actions Linux/Windows Python 3.12/3.14"
   },
   "tests": {
-    "passed": 258,
+    "passed": 260,
     "skipped": 3,
     "ruff": "clean",
     "mypy": "clean",
-    "ci_run": 50102784569,
-    "ci_conclusion": "success",
-    "ci_linux_passed": 261
+    "ci_run": null,
+    "ci_conclusion": "pending",
+    "ci_linux_passed": 263
   },
   "mcp_tools": {
     "curated": 13,

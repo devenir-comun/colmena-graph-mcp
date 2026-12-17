@@ -1,10 +1,10 @@
 {
   "generated_at": "2026-12-17T13:16:57-0300",
   "gitnexus_version": "1.6.12",
-  "node": "C:\\Users\\Fabrizio\\.nvm\\versions\\node\\v22.22.1\\bin\\node.EXE",
+  "node": "node",
   "repos": {
     "click": {
-      "repo": "D:\\colmena-eval\\click",
+      "repo": "click",
       "cold_index": {
         "commit": "656c391b60c93f2cb052967f7e9c66a8d678900d",
         "analyze_s": 249.09,
@@ -34,7 +34,7 @@
       }
     },
     "zod": {
-      "repo": "D:\\colmena-eval\\zod",
+      "repo": "zod",
       "cold_index": {
         "commit": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
         "analyze_s": 151.826,
@@ -67,7 +67,7 @@
       }
     },
     "gin": {
-      "repo": "D:\\colmena-eval\\gin",
+      "repo": "gin",
       "cold_index": {
         "commit": "c46982bef4e631cd6e8af239a581325625c73dcc",
         "analyze_s": 37.166,
@@ -99,7 +99,7 @@
       }
     },
     "fastapi": {
-      "repo": "D:\\colmena-eval\\fastapi",
+      "repo": "fastapi",
       "cold_index": {
         "commit": "fa942656050bc6f5db4b0191f8edb54cabc8a7af",
         "analyze_s": 43.554,

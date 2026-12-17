@@ -30,7 +30,15 @@ data/index_meta.json
 
 # Environment
 .env
-.env.local
+.env.*
+!.env.example
+
+# Local indexes and coverage artifacts (any path)
+*.lbug
+*.lbug.*
+*.duckdb
+coverage_contexts.json
+coverage_contexts.manifest.json
 
 # Data (regenerated from LadybugDB/DuckDB)
 data/*.lbug

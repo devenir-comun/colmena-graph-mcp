@@ -7,8 +7,8 @@ both wins and losses; this script does not alter the ranking formula.
 
 Example:
   python scripts/benchmark_gitnexus.py \
-    --repo click=D:/colmena-eval/click --repo zod=D:/colmena-eval/zod \
-    --repo gin=D:/colmena-eval/gin --repo fastapi=D:/colmena-eval/fastapi \
+    --repo click=/path/to/click --repo zod=/path/to/zod \
+    --repo gin=/path/to/gin --repo fastapi=/path/to/fastapi \
     --commits 30 --top-k 8 --out benchmark-results/gitnexus.json
 """
 from __future__ import annotations

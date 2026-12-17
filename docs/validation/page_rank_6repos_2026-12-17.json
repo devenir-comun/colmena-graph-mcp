@@ -2,7 +2,7 @@
   "generated_at": "2026-12-17T13:37:29-0300",
   "repos": {
     "click": {
-      "repo": "D:\\colmena-eval\\click",
+      "repo": "click",
       "commit": "656c391b60c93f2cb052967f7e9c66a8d678900d",
       "index": {
         "skipped": true
@@ -185,7 +185,7 @@
       }
     },
     "zod": {
-      "repo": "D:\\colmena-eval\\zod",
+      "repo": "zod",
       "commit": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
       "index": {
         "skipped": true
@@ -368,7 +368,7 @@
       }
     },
     "gin": {
-      "repo": "D:\\colmena-eval\\gin",
+      "repo": "gin",
       "commit": "c46982bef4e631cd6e8af239a581325625c73dcc",
       "index": {
         "skipped": true
@@ -551,7 +551,7 @@
       }
     },
     "trpc": {
-      "repo": "D:\\colmena-eval\\trpc",
+      "repo": "trpc",
       "commit": "5f78df5dc8a689833d593c1fad25422e1b9914b0",
       "index": {
         "skipped": true
@@ -734,7 +734,7 @@
       }
     },
     "fastapi": {
-      "repo": "D:\\colmena-eval\\fastapi",
+      "repo": "fastapi",
       "commit": "fa942656050bc6f5db4b0191f8edb54cabc8a7af",
       "index": {
         "skipped": true
@@ -917,7 +917,7 @@
       }
     },
     "axum": {
-      "repo": "D:\\colmena-eval\\axum",
+      "repo": "axum",
       "commit": "8fefe6eabf9958e163a21293e4a1b02b44e8afd6",
       "index": {
         "skipped": true

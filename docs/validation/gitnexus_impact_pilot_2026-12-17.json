@@ -4,7 +4,7 @@
   "note": "Limited pilot: click 1 commit / 4 seeds; zod 2/8; gin 2/5; fastapi 1/4; bootstrap resamples=0.",
   "repos": {
     "click": {
-      "repo": "D:\\colmena-eval\\click",
+      "repo": "click",
       "walk_forward": {
         "commits_requested": 1,
         "commits_evaluated": 1,
@@ -43,7 +43,7 @@
       }
     },
     "zod": {
-      "repo": "D:\\colmena-eval\\zod",
+      "repo": "zod",
       "walk_forward": {
         "commits_requested": 2,
         "commits_evaluated": 2,
@@ -82,7 +82,7 @@
       }
     },
     "gin": {
-      "repo": "D:\\colmena-eval\\gin",
+      "repo": "gin",
       "walk_forward": {
         "commits_requested": 2,
         "commits_evaluated": 2,
@@ -121,7 +121,7 @@
       }
     },
     "fastapi": {
-      "repo": "D:\\colmena-eval\\fastapi",
+      "repo": "fastapi",
       "walk_forward": {
         "commits_requested": 2,
         "commits_evaluated": 1,

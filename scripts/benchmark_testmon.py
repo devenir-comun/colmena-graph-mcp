@@ -8,8 +8,8 @@ optional external baseline: no extra dependency is added to the product.
 
 Example:
   python scripts/benchmark_testmon.py \
-    --python D:/colmena-eval/venv-testmon/Scripts/python.exe \
-    --repo click=D:/colmena-eval/click --repo httpx=D:/colmena-eval/httpx \
+    --python /path/to/venv/bin/python \
+    --repo click=/path/to/click --repo httpx=/path/to/httpx \
     --commits 10 --out benchmark-results/testmon.json
 """
 from __future__ import annotations

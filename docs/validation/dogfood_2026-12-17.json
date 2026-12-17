@@ -1,6 +1,6 @@
 {
   "date": "2026-12-17",
-  "code_commit": "252450e",
+  "code_commit": "v0.2.0",
   "dogfood_repo": "colmena-workflow",
   "self_dogfood": {
     "source_files": 89,
@@ -9,7 +9,7 @@
     "modules": 5,
     "coverage_contexts": {
       "mode": "safe",
-      "tests_passed": 258,
+      "tests_passed": 260,
       "tests_skipped": 3,
       "coverage_state": "fresh"
     },
