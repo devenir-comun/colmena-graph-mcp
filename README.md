@@ -1,6 +1,6 @@
 # Colmena Graph MCP
 
-[![CI](https://github.com/devenir-comun/colmena-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/devenir-comun/colmena-mcp/actions/workflows/ci.yml)
+[![CI](https://github.com/devenir-comun/colmena-graph-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/devenir-comun/colmena-graph-mcp/actions/workflows/ci.yml)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![PyPI](https://img.shields.io/pypi/v/colmena-graph-mcp)](https://pypi.org/project/colmena-graph-mcp/)

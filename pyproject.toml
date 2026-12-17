@@ -62,11 +62,11 @@ dev = [
 all = ["colmena-graph-mcp[storage,analytics,polyglot,memory,bench,dev]"]
 
 [project.urls]
-Homepage = "https://github.com/devenir-comun/colmena-mcp"
-Repository = "https://github.com/devenir-comun/colmena-mcp"
-Issues = "https://github.com/devenir-comun/colmena-mcp/issues"
-Documentation = "https://github.com/devenir-comun/colmena-mcp/tree/main/docs"
-Changelog = "https://github.com/devenir-comun/colmena-mcp/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/devenir-comun/colmena-graph-mcp"
+Repository = "https://github.com/devenir-comun/colmena-graph-mcp"
+Issues = "https://github.com/devenir-comun/colmena-graph-mcp/issues"
+Documentation = "https://github.com/devenir-comun/colmena-graph-mcp/tree/main/docs"
+Changelog = "https://github.com/devenir-comun/colmena-graph-mcp/blob/main/CHANGELOG.md"
 
 [project.scripts]
 colmena = "scripts.colmena_cli:main"

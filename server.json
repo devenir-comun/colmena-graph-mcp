@@ -4,7 +4,7 @@
   "title": "Colmena Graph MCP",
   "description": "Deterministic local code intelligence MCP: blast-radius, context packing and test selection.",
   "repository": {
-    "url": "https://github.com/devenir-comun/colmena-mcp",
+    "url": "https://github.com/devenir-comun/colmena-graph-mcp",
     "source": "github"
   },
   "version": "0.2.1",
