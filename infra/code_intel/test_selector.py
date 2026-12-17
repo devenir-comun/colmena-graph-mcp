@@ -134,7 +134,6 @@ def build_test_command(
     if ext in _TS_EXTS:
         return _quote_argv(["npx", "vitest", "run", *files])
     return format_pytest_command(files)
->>>>>>> 64392e3 (feat(tests): runner-aware test commands and graph-real recommended tests)
 
 _HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
 
