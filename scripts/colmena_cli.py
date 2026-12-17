@@ -18,7 +18,7 @@ Usage:
     colmena memory ingest|lookup|apply|prune|list [--path P] ...
     colmena audit [--path P] [--format md|json]
     colmena serve [--full] [--path P]
-    colmena mcp install [--path P] [--full] [--write]
+    colmena mcp install [--path P] [--full] [--client opencode|claude] [--write]
 """
 
 from __future__ import annotations
@@ -744,10 +744,20 @@ def cmd_audit(args) -> int:
     return 0
 
 
-def _mcp_config(root: Path, full: bool) -> dict:
+def _mcp_config(root: Path, full: bool, client: str = "opencode") -> dict:
     env = {"COLMENA_TARGET_REPO": str(root)}
     if full:
         env["COLMENA_MCP_FULL"] = "1"
+    if client == "claude":
+        return {
+            "mcpServers": {
+                "colmena": {
+                    "command": sys.executable,
+                    "args": ["-P", "-m", "app.mcp_server_full"],
+                    "env": env,
+                }
+            }
+        }
     return {
         "mcp": {
             "colmena": {
@@ -762,16 +772,40 @@ def _mcp_config(root: Path, full: bool) -> dict:
     }
 
 
+def _read_json_mapping(path: Path) -> dict:
+    if not path.is_file():
+        return {}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError(f"{path} is not a JSON object")
+    return data
+
+
 def cmd_mcp_install(args) -> int:
     root = _target_root(args.path)
-    config = _mcp_config(root, args.full)
+    client = getattr(args, "client", "opencode") or "opencode"
+    config = _mcp_config(root, args.full, client=client)
     text = json.dumps(config, indent=2)
     print(text)
     if args.write:
-        colmena_dir = root / ".colmena"
-        colmena_dir.mkdir(parents=True, exist_ok=True)
-        out = colmena_dir / "mcp.opencode.json"
-        out.write_text(text + "\n", encoding="utf-8")
+        if client == "claude":
+            out = root / ".mcp.json"
+            try:
+                existing = _read_json_mapping(out)
+            except (OSError, ValueError) as exc:
+                print(f"Cannot update {out}: {exc}", file=sys.stderr)
+                return 1
+            servers = existing.setdefault("mcpServers", {})
+            if not isinstance(servers, dict):
+                print(f"Cannot update {out}: mcpServers is not an object", file=sys.stderr)
+                return 1
+            servers.update(config["mcpServers"])
+            out.write_text(json.dumps(existing, indent=2) + "\n", encoding="utf-8")
+        else:
+            colmena_dir = root / ".colmena"
+            colmena_dir.mkdir(parents=True, exist_ok=True)
+            out = colmena_dir / "mcp.opencode.json"
+            out.write_text(text + "\n", encoding="utf-8")
         print(f"Wrote {out}", file=sys.stderr)
     return 0
 
@@ -944,10 +978,16 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("mcp", help="MCP installation helpers")
     mcp_sub = p.add_subparsers(dest="mcp_command")
-    pi = mcp_sub.add_parser("install", help="Print or write an OpenCode MCP config snippet")
+    pi = mcp_sub.add_parser("install", help="Print or write an MCP client config")
     pi.add_argument("--path", default=".")
     pi.add_argument("--full", action="store_true")
     pi.add_argument("--write", action="store_true")
+    pi.add_argument(
+        "--client",
+        choices=("opencode", "claude"),
+        default="opencode",
+        help="Client config format (default: opencode)",
+    )
     pi.set_defaults(func=cmd_mcp_install)
 
     return parser

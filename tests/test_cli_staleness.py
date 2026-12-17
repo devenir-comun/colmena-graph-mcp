@@ -182,6 +182,32 @@ def test_mcp_install_prints_target_repo_and_full_profile(tmp_path, capsys):
     assert (repo / ".colmena" / "mcp.opencode.json").is_file()
 
 
+def test_mcp_install_claude_client_prints_and_writes_config(tmp_path, capsys):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    assert cli.main(["mcp", "install", "--path", str(repo), "--client", "claude", "--write"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    server = payload["mcpServers"]["colmena"]
+    assert server["command"] == sys.executable
+    assert server["args"] == ["-P", "-m", "app.mcp_server_full"]
+    assert server["env"]["COLMENA_TARGET_REPO"] == str(repo.resolve())
+    out = repo / ".mcp.json"
+    assert out.is_file()
+    assert json.loads(out.read_text(encoding="utf-8"))["mcpServers"]["colmena"] == server
+
+
+def test_mcp_install_claude_merges_existing_mcp_json(tmp_path, capsys):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    existing = {"mcpServers": {"other": {"command": "echo"}}}
+    (repo / ".mcp.json").write_text(json.dumps(existing), encoding="utf-8")
+    assert cli.main(["mcp", "install", "--path", str(repo), "--client", "claude", "--write"]) == 0
+    capsys.readouterr()
+    servers = json.loads((repo / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]
+    assert servers["other"] == {"command": "echo"}
+    assert servers["colmena"]["command"] == sys.executable
+
+
 @pytest.mark.skipif(shutil.which("git") is None, reason="git is not available")
 def test_index_status_detects_git_head_change(tmp_path):
     repo = tmp_path / "repo"
