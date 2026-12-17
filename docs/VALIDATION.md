@@ -17,8 +17,9 @@
   ×1) where symlink creation is unavailable; all three run and pass on Linux.
 - `ruff check .`, `mypy app core infra`, `lint-imports --config .importlinter`:
   clean.
-- GitHub Actions CI on the clean public repo: lint, full test job, and
-  base-install smoke matrix on Ubuntu/Windows × Python 3.12/3.13/3.14.
+- GitHub Actions CI on the clean public repo (run `50118739382`): lint, full
+  test job, and base-install smoke matrix on Ubuntu/Windows × Python
+  3.12/3.13/3.14. The documentation-only follow-up run is also green.
 - Clean-install smoke (`python -m scripts.install_smoke`) verifies CLI
   init/index/doctor/staleness, `mcp install`, and MCP stdio handshakes exposing
   exactly **13 curated** and **18 full** tools with no optional extras.
