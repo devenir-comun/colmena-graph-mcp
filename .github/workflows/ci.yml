@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [master]
+    branches: [main]
   pull_request:
-    branches: [master]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -60,13 +60,16 @@ jobs:
         run: |
           python - <<'PY'
           import pathlib, re, sys
-          pat = re.compile(r"[A-Za-z]:\\Users\\|/Users/[A-Za-z0-9_.-]+/|D:[\\/]+colmena-workflow")
-          skip = {".venv", "build", "__pycache__", ".git", "data", "dist"}
+          pat = re.compile(
+              r"[A-Za-z]:\\Users\\|/Users/[A-Za-z0-9_.-]+/|"
+              r"[A-Za-z]:[\\/]+colmena-workflow|[A-Za-z]:[\\/]+colmena-eval"
+          )
+          skip = {".venv", "build", "__pycache__", ".git", "data", "dist", ".colmena"}
           hits = []
           for p in pathlib.Path(".").rglob("*"):
               if not p.is_file() or (skip & set(p.parts)):
                   continue
-              if p.suffix not in {".py", ".md", ".yml", ".yaml", ".toml"}:
+              if p.suffix.lower() not in {".py", ".md", ".yml", ".yaml", ".toml", ".json"}:
                   continue
               if p.name == "ci.yml":
                   continue
@@ -104,7 +107,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        python-version: ["3.12", "3.14"]
+        python-version: ["3.12", "3.13", "3.14"]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:

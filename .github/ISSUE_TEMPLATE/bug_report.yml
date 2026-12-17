@@ -1,0 +1,41 @@
+name: Bug Report
+description: Report a bug in indexing, MCP tools, or test selection
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Concise description of the bug and expected behavior.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "OS (Windows 11 / Ubuntu 24.04), Python 3.12, Colmena v0.2.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Target repository language
+      options:
+        - Python
+        - TypeScript / JavaScript
+        - Go
+        - Rust
+        - Polyglot / Monorepo
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `colmena doctor`
+      render: shell
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Commands or a small repository snippet that reproduces the issue.
+      render: shell
