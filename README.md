@@ -101,7 +101,7 @@ python scripts/bench_quick.py --repo click=/path/to/full-clone-of-click
 
 | Check | Result |
 |---|---|
-| Correctness | **277 passed, 3 skipped** Windows; **280 passed** Linux CI (skips are symlink tests on Windows); ruff/mypy/import-linter clean |
+| Correctness | **280 passed** Windows CI; **279 passed, 1 skipped** Linux CI (Windows-junction-only test); local Windows without symlink support 277 passed, 3 skipped; ruff/mypy/import-linter clean |
 | Runtime footprint | Base dependency tree: **6 packages** (`pydantic`, `structlog` + 4 transitive) vs 29 dependency packages with the previous full MCP SDK stack (30 installed including the project); no cryptography/HTTP/OAuth deps |
 | MCP context cost | `tools/list` schemas with enriched 0.2.3+ descriptions/params (unchanged in 0.3.0): **3,378 tokens curated** (13 tools, 15.4 KB) vs **4,476 tokens full** (18 tools, 20.4 KB) with `cl100k_base` (Python 3.14; serialization varies slightly by interpreter/SDK) |
 | Memory (optional LadybugDB bulk index) | click peak RSS **133.5 MB** (was 545?561 MB); 133?166 MB end-to-end across six repos with a 64 MiB pool + 1 writer thread |
