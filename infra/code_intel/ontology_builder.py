@@ -355,7 +355,74 @@ def canonicalize_edges(edges: list[dict]) -> list[dict]:
     return unique
 
 
+_MANIFEST_PKG_CACHE: dict[str, tuple[str, str | None]] = {}
+
+
+def _manifest_package_name(manifest: Path) -> str | None:
+    """Package/module name declared by a Cargo.toml, package.json or go.mod."""
+    key = os.path.normcase(os.path.abspath(str(manifest)))
+    stamp = _cache_stamp(manifest)
+    hit = _MANIFEST_PKG_CACHE.get(key)
+    if hit and hit[0] == stamp:
+        return hit[1]
+    name: str | None = None
+    try:
+        # utf-8-sig: manifests written on Windows often carry a BOM,
+        # which tomllib/json reject.
+        text = manifest.read_text(encoding="utf-8-sig", errors="replace")
+        if manifest.name == "go.mod":
+            match = re.search(r"^\s*module\s+(\S+)", text, re.MULTILINE)
+            if match:
+                name = match.group(1).strip()
+        elif manifest.suffix.lower() == ".toml":
+            import tomllib
+
+            data = tomllib.loads(text)
+            pkg = data.get("package") if isinstance(data, dict) else None
+            if isinstance(pkg, dict) and isinstance(pkg.get("name"), str) and pkg["name"].strip():
+                name = pkg["name"].strip()
+        elif manifest.suffix.lower() == ".json":
+            data = json.loads(text)
+            if isinstance(data, dict) and isinstance(data.get("name"), str) and data["name"].strip():
+                name = data["name"].strip()
+    except Exception:
+        name = None
+    _MANIFEST_PKG_CACHE[key] = (stamp, name)
+    return name
+
+
+def _nearest_manifest_module(file_path: str, root_dir: str, manifest_name: str) -> str | None:
+    abs_dir = Path(os.path.abspath(os.path.dirname(file_path)))
+    abs_root = Path(os.path.abspath(root_dir))
+    for _ in range(64):
+        cand = abs_dir / manifest_name
+        if cand.is_file():
+            named = _manifest_package_name(cand)
+            if named:
+                return named
+        if abs_dir == abs_root:
+            break
+        parent = abs_dir.parent
+        if parent == abs_dir:
+            break
+        abs_dir = parent
+    return None
+
+
 def _module_from_path(file_path: str, root_dir: str) -> str:
+    # Manifest-driven modules: Rust crates, Go modules and JS/TS packages
+    # keep their declared identity instead of collapsing to the first
+    # path component (e.g. every crate under crates/quant-harness/*).
+    ext = Path(file_path).suffix.lower()
+    manifest = {".rs": "Cargo.toml", ".go": "go.mod"}.get(ext)
+    if manifest:
+        named = _nearest_manifest_module(file_path, root_dir, manifest)
+        if named:
+            return named
+    elif ext in {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"}:
+        named = _nearest_manifest_module(file_path, root_dir, "package.json")
+        if named:
+            return named
     rel = os.path.relpath(file_path, root_dir)
     parts = rel.replace("\\", "/").split("/")
     if len(parts) >= 3 and parts[0] in {"crates", "packages", "apps", "services", "libs"}:
@@ -437,11 +504,11 @@ def _build_module_objects(graph: OntologyGraph, module_files: dict[str, list[str
         )
         total_fns = sum(
             1 for n in graph.nodes.values()
-            if n.get("type") == "function" and n.get("file", "").startswith(mod_name)
+            if n.get("type") == "function" and n.get("module", "") == mod_name
         )
         total_cls = sum(
             1 for n in graph.nodes.values()
-            if n.get("type") == "class" and n.get("file", "").startswith(mod_name)
+            if n.get("type") == "class" and n.get("module", "") == mod_name
         )
         om.function_count = total_fns
         om.class_count = total_cls

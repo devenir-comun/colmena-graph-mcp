@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.2.2 ? 2026-12-17
+
+- **Manifest-driven modules:** Rust files use the nearest `Cargo.toml`
+  `package.name`, Go files use the `go.mod` module path, and TS/JS files use
+  the nearest `package.json` `name`; Python and path fallback are unchanged.
+  Manifests are read as `utf-8-sig` (BOM-tolerant) and cached by mtime+size;
+  module function/class counts now tally by node `module` instead of path
+  prefix (fixes zero-count modules under manifest names).
+- **Runner-aware test commands:** `select_tests` and `impact_analysis`
+  recommendations emit `cargo test -p <crate> --test <stem>` grouped by
+  crate, `go test ./<dir>/...`, `npx vitest run`, or pytest by dominant test
+  language; `_infer_recommended_tests` returns only real graph test files
+  instead of inventing `tests/test_<stem>.py` paths (legacy synthesis only
+  without a graph).
+- **Search suggestions when empty:** `search_code` falls back to token-overlap
+  and fuzzy name suggestions annotated `suggested: true` only when the normal
+  exact/prefix/substring/docstring ranking has no hits; exact results remain
+  unchanged.
+- **Tests:** 317 passed, 3 skipped locally (Linux CI 320 passed); ruff, mypy
+  and import-linter clean.
+
 ## 0.2.1 — 2026-12-17
 
 - **First release as `colmena-graph-mcp`:** version bumped to 0.2.1 because

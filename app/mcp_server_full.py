@@ -31,7 +31,7 @@ try:
 
     __version__ = _dist_version("colmena-graph-mcp")
 except Exception:  # source checkout without installed metadata
-    __version__ = "0.2.1"
+    __version__ = "0.2.2"
 
 _PROJECT_ROOT = os.path.abspath(os.environ.get("COLMENA_TARGET_REPO") or os.getcwd())
 
@@ -587,7 +587,7 @@ async def select_tests(
     if not graph:
         return json.dumps({"error": "ontology not built"})
     from infra.code_intel.test_selector import (
-        format_pytest_command,
+        build_test_command,
         load_line_coverage_from_json,
         observed_coverage_from_line_coverage,
         parse_git_diff_changed_lines,
@@ -652,10 +652,15 @@ async def select_tests(
             else 0.0
         )
         selected["fallback_full_suite"] = len(existing_tests) == 0
-        selected["pytest_command"] = (
-            format_pytest_command([item["test_file"] for item in existing_tests])
-            if existing_tests
-            else "pytest tests/"
+        _file_modules = {
+            str(n.get("name", "")).replace("\\", "/"): str(n.get("module", ""))
+            for n in graph.nodes.values()
+            if n.get("type") == "file"
+        }
+        selected["pytest_command"] = build_test_command(
+            [item["test_file"] for item in existing_tests],
+            file_modules=_file_modules,
+            fallback_files=[str(f) for f in norm_changed],
         )
         selected["missing_test_files"] = missing_tests
     indexed = _indexed_file_paths(graph)

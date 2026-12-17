@@ -89,7 +89,7 @@ python scripts/bench_quick.py --repo click=/path/to/full-clone-of-click
 
 | Check | Result |
 |---|---|
-| Correctness | **307 passed, 3 skipped** Windows; **310 passed** Linux CI (skips are symlink tests on Windows); ruff/mypy/import-linter clean |
+| Correctness | **317 passed, 3 skipped** Windows; **320 passed** Linux CI (skips are symlink tests on Windows); ruff/mypy/import-linter clean |
 | MCP context cost | `tools/list` schemas: **1,708 tokens curated** (13 tools, 7.7 KB) vs **2,204 tokens full** (18 tools, 10.0 KB) with `cl100k_base` (Python 3.12; 1,692/2,188 on 3.13 ? serialization varies slightly by interpreter/SDK) |
 | Memory (optional LadybugDB bulk index) | click peak RSS **133.5 MB** (was 545?561 MB); 133?166 MB end-to-end across six repos with a 64 MiB pool + 1 writer thread |
 | Serena 2.1 (LSP MCP) pilot | click project index 4.3 s, 427.6 MB peak RSS, 5.0 MB cache; MCP startup 1.5 s, 3 tools / 952 `cl100k` tokens (REPL interface) |

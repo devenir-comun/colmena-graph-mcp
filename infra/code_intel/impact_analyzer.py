@@ -45,7 +45,7 @@ class ImpactResult:
             if self.hot_fragile
             else "none"
         )
-        tests_str = ", ".join(self.recommended_tests[:5]) if self.recommended_tests else "run pytest"
+        tests_str = ", ".join(self.recommended_tests[:5]) if self.recommended_tests else "run the relevant test suite"
         return (
             f"Blast radius de {self.symbol} [{self.risk_level.upper()}]:\n"
             f"- L1 Directo (1 hop): {len(self.direct_callers)} callers, {len(self.callees)} callees\n"
@@ -336,24 +336,90 @@ def _find_hot_fragile(
     return hot
 
 
-def _infer_recommended_tests(affected_modules: list[str], matches: list[tuple[str, dict]]) -> list[str]:
+def _infer_recommended_tests(
+    affected_modules: list[str],
+    matches: list[tuple[str, dict]],
+    graph: OntologyGraph | None = None,
+    affected_file_ids: set[str] | None = None,
+    caller_nodes: list[dict] | None = None,
+) -> list[str]:
+    """Recommend real test files from the graph; never invent paths.
+
+    Order: test files importing an affected file, test files containing
+    direct callers, brace-convention matches (`test_<stem>.*`,
+    `<stem>_test.*`, `<stem>.test.*`) anywhere in the graph, then test
+    files in affected modules. Without a graph, falls back to the legacy
+    Python-only synthesis for Python files.
+    """
     tests: list[str] = []
     seen: set[str] = set()
+
+    def _add(path: str) -> None:
+        norm = path.replace("\\", "/")
+        if norm and norm not in seen:
+            seen.add(norm)
+            tests.append(norm)
+
+    if graph is None:
+        for _, node in matches:
+            fpath = str(node.get("file", "") or "")
+            if fpath.endswith(".py"):
+                stem = fpath.replace("\\", "/").split("/")[-1][: -len(".py")]
+                _add(f"tests/test_{stem}.py")
+        for mod in affected_modules:
+            if mod and mod not in {"unknown", "__root__", "tests"}:
+                _add(f"tests/test_{mod}.py")
+        return tests
+
+    from infra.code_intel.test_selector import _is_test_file
+
+    file_nodes = {
+        nid: node for nid, node in graph.nodes.items() if node.get("type") == "file"
+    }
+    test_files = {
+        nid: str(node.get("name", "")).replace("\\", "/")
+        for nid, node in file_nodes.items()
+        if _is_test_file(str(node.get("name", "")))
+    }
+    test_file_set = set(test_files.values())
+    affected_ids = set(affected_file_ids or set())
+
+    # 1. Test files that import an affected file.
+    for edge in graph.edges:
+        if edge.get("type") == "imports_file" and edge.get("to") in affected_ids:
+            src = test_files.get(str(edge.get("from", "")))
+            if src:
+                _add(src)
+    # 2. Test files containing a direct caller.
+    for node in caller_nodes or []:
+        fpath = str(node.get("file", "") or "").replace("\\", "/")
+        if fpath in test_file_set:
+            _add(fpath)
+    # 3. Naming-convention matches anywhere in the graph.
+    graph_file_names = {
+        str(node.get("name", "")).replace("\\", "/") for node in file_nodes.values()
+    }
     for _, node in matches:
-        fpath = str(node.get("file", "") or "")
-        if fpath:
-            stem = fpath.replace("\\", "/").split("/")[-1].replace(".py", "")
-            candidate = f"tests/test_{stem}.py"
-            if candidate not in seen:
-                seen.add(candidate)
-                tests.append(candidate)
-    for mod in affected_modules:
-        if mod and mod not in {"unknown", "__root__", "tests"}:
-            candidate = f"tests/test_{mod}.py"
-            if candidate not in seen:
-                seen.add(candidate)
-                tests.append(candidate)
-    return tests
+        fpath = str(node.get("file", "") or "").replace("\\", "/")
+        if not fpath:
+            continue
+        fname = fpath.split("/")[-1]
+        stem = fname.rsplit(".", 1)[0] if "." in fname else fname
+        for candidate in (
+            f"test_{stem}.py", f"{stem}_test.go", f"{stem}_test.rs",
+            f"{stem}.test.ts", f"{stem}.test.tsx", f"{stem}.test.js",
+            f"{stem}.spec.ts", f"{stem}.spec.tsx", f"{stem}.spec.js",
+        ):
+            for known in sorted(graph_file_names):
+                if known.split("/")[-1] == candidate and known in test_file_set:
+                    _add(known)
+    # 4. Test files in affected modules.
+    affected_set = {m for m in affected_modules if m and m not in {"unknown", "__root__"}}
+    for nid in sorted(test_files):
+        node = file_nodes.get(nid, {})
+        if str(node.get("module", "")) in affected_set:
+            _add(test_files[nid])
+    return tests[:10]
 
 
 def analyze_impact(
@@ -377,7 +443,10 @@ def analyze_impact(
     all_transitive = _bfs_transitive_callers(graph, symbol_ids, affected, max_depth=max_depth)
     hot_fragile = _find_hot_fragile(all_direct, all_transitive, all_callees, hot_threshold=hot_threshold)
     sorted_affected = sorted(m for m in affected if m) or ["unknown"]
-    rec_tests = _infer_recommended_tests(sorted_affected, matches)
+    rec_tests = _infer_recommended_tests(
+        sorted_affected, matches, graph=graph,
+        affected_file_ids=set(our_files), caller_nodes=all_direct,
+    )
 
     total = len(all_direct) + len(all_transitive) + len(all_callees) + len(file_deps)
     return ImpactResult(

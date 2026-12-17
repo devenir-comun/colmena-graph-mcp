@@ -46,7 +46,48 @@ def search_symbols(graph: OntologyGraph, query: str, limit: int = 20) -> list[di
         }
         ranked.append((rank, len(lname), lname, str(nid), entry))
     ranked.sort(key=lambda item: item[:4])
-    return [item[4] for item in ranked[:limit]]
+    if ranked:
+        return [item[4] for item in ranked[:limit]]
+
+    # No hits: suggest near-matches by token overlap / fuzzy name similarity
+    # (e.g. "OrderBook" -> PerpBookSnapshot, BookProxySignal, submit_order).
+    import difflib
+    import re
+
+    def _tokens(text: str) -> set[str]:
+        spaced = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1 \2", text)
+        spaced = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", spaced)
+        return {t.lower() for t in re.findall(r"[A-Za-z]+|[0-9]+", spaced)}
+
+    def _alnum(text: str) -> str:
+        return re.sub(r"[^a-z0-9]", "", text.lower())
+
+    q_tokens = _tokens(query)
+    q_alnum = _alnum(query)
+    scored: list[tuple[int, float, int, str, dict]] = []
+    for nid, node in graph.nodes.items():
+        name = str(node.get("name", "") or "")
+        if not name:
+            continue
+        tokens = _tokens(name)
+        overlap = len(q_tokens & tokens)
+        shared_long = any(len(t) >= 3 for t in (q_tokens & tokens))
+        ratio = difflib.SequenceMatcher(None, q_alnum, _alnum(name)).ratio()
+        if not ((overlap and shared_long) or ratio >= 0.78):
+            continue
+        entry = {
+            "id": nid,
+            "name": name,
+            "type": node.get("type"),
+            "file": node.get("file") or node.get("path"),
+            "module": node.get("module"),
+            "docstring": str(node.get("docstring", "") or "")[:150],
+            "loc": node.get("loc"),
+            "suggested": True,
+        }
+        scored.append((-overlap, -ratio, len(name), name.lower(), entry))
+    scored.sort(key=lambda item: item[:4])
+    return [item[4] for item in scored[:limit]]
 
 
 def compute_invariants(graph: OntologyGraph) -> dict:

@@ -1144,7 +1144,7 @@
   "followup_validation": {
     "note": "Post-v0.2.0 validation follow-up (repo main ahead of tag; see individual raw JSON files).",
     "tests_local": {
-      "passed": 307,
+      "passed": 317,
       "skipped": 3,
       "ruff": "clean",
       "mypy": "clean",

@@ -1,8 +1,8 @@
 # Colmena MCP — Validation & Measured Results
 
-> Snapshot: **2026-12-17** (v0.2.0 cleanup baseline + v0.2.1 hardening/validation
-> follow-up; validated on Windows Python 3.12/3.14 plus CI test suites on
-> Linux/Windows Python 3.12 and clean-install smoke on 3.12/3.13/3.14).
+> Snapshot: **2026-12-17** (v0.2.0 cleanup baseline + v0.2.1/v0.2.2 hardening and
+> validation follow-ups; validated on Windows Python 3.12/3.14 plus CI test
+> suites on Linux/Windows Python 3.12 and clean-install smoke on 3.12/3.13/3.14).
 > Historical lab records below are intentionally archived from the pre-release
 > validation campaign and are not part of the clean public git history.
 > These are observed validation numbers, not CI perf gates. Absolute timings
@@ -12,15 +12,15 @@
 
 ## 1. Correctness, tests and CI
 
-- Unit/integration suite: **260 passed, 3 skipped** on Windows Python 3.14
-  (`263 passed` on Linux CI). The 3 Windows skips are the symlink-creation
+- Unit/integration suite: **317 passed, 3 skipped** on Windows Python 3.12
+  (`320 passed` on Linux CI). The 3 Windows skips are the symlink-creation
   tests (`tests/test_symlink_safety.py` ×2 and `tests/test_mcp_hardening.py`
   ×1) where symlink creation is unavailable; all three run and pass on Linux.
 - `ruff check .`, `mypy app core infra`, `lint-imports --config .importlinter`:
   clean.
-- GitHub Actions CI on the clean public repo (run `50118739382`): lint, full
-  test job, and base-install smoke matrix on Ubuntu/Windows × Python
-  3.12/3.13/3.14. The documentation-only follow-up run is also green.
+- GitHub Actions CI: lint (ruff/mypy/import-linter/public hygiene), full
+  test job on Ubuntu/Windows Python 3.12, and base-install smoke matrix on
+  Ubuntu/Windows ? Python 3.12/3.13/3.14.
 - Clean-install smoke (`python -m scripts.install_smoke`) verifies CLI
   init/index/doctor/staleness, `mcp install`, and MCP stdio handshakes exposing
   exactly **13 curated** and **18 full** tools with no optional extras.
