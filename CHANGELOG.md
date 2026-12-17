@@ -48,9 +48,11 @@
 - **Distribution rename:** PyPI distribution and console entry point renamed
   `colmena-mcp` → `colmena-graph-mcp` to avoid colliding with unrelated
   `colmena-mcp` projects (crates.io, Glama/Node). Internal packages
-  (`app`/`core`/`infra`/`scripts`), the `colmena` CLI name, brand assets, and
-  the GitHub repository URL are unchanged. The 0.2.0 release below remains
-  published as `colmena-mcp` on PyPI.
+  (`app`/`core`/`infra`/`scripts`), the `colmena` CLI name and brand assets
+  are unchanged. The GitHub repository was also renamed
+  `devenir-comun/colmena-mcp` ? `devenir-comun/colmena-graph-mcp` (GitHub
+  redirects old URLs). The 0.2.0 release below remains published as legacy
+  `colmena-mcp` on PyPI.
 - **Bounded bulk-index memory:** `scripts/initialize_and_index.py` opens the
   LadybugDB staging DB with `buffer_pool_size=64 MiB` and
   `max_num_threads=1`. End-to-end cold bulk-index peak RSS on `click` drops
