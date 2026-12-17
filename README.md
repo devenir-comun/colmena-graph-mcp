@@ -75,6 +75,7 @@ Raw results, methodology, reproduce commands and caveats live in [`docs/VALIDATI
 | Check | Result |
 |---|---|
 | Correctness | **260 passed, 3 skipped** Windows; **263 passed** Linux CI (skips are symlink tests on Windows); ruff/mypy/import-linter clean |
+| MCP context cost | `tools/list` schemas: **1,692 tokens curated** (13 tools, 7.6 KB) vs **2,188 tokens full** (18 tools, 10.0 KB) with `cl100k_base` |
 | Impact ranking vs PageRank | Six repos, **N ≥ 35** evaluated commits each: Colmena wins or ties MRR in **6/6** (significant gains in zod, gin, fastapi) |
 | `pack_context` vs Aider `RepoMap` | Pilot (5 commits × 4 repos, 2k/4k): Colmena recall higher in **7/8** cells, touched-token precision higher in **8/8** |
 | GitNexus 1.6.12 | Cold index + impact pilot measured on click/zod/gin/fastapi; directional Colmena advantage in 3/4 with far fewer output tokens; small-N caveats documented |

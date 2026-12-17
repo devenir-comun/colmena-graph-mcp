@@ -1043,5 +1043,20 @@
         "gitnexus_mean_impacted": 346.2
       }
     }
+  },
+  "mcp_tools_tokens": {
+    "curated": {
+      "tools": 13,
+      "bytes": 7649,
+      "tokens_cl100k": 1692,
+      "tokens_o200k": 1759
+    },
+    "full": {
+      "tools": 18,
+      "bytes": 9957,
+      "tokens_cl100k": 2188,
+      "tokens_o200k": 2274
+    },
+    "method": "MCP tools/list serialized JSON; cl100k_base/o200k_base via tiktoken"
   }
 }

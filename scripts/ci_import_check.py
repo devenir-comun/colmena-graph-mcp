@@ -44,6 +44,7 @@ MODULES = [
     "scripts.benchmark_gitnexus",
     "scripts.benchmark_repomap",
     "scripts.benchmark_testmon",
+    "scripts.benchmark_mcp_tools_tokens",
     "scripts.install_smoke",
 ]
 

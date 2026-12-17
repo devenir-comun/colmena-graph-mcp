@@ -1,0 +1,183 @@
+{
+  "curated": {
+    "profile": "curated",
+    "tool_count": 13,
+    "json_bytes": 7649,
+    "json_chars": 7649,
+    "proxy_chars_div4": 1912,
+    "tokens": {
+      "cl100k_base": 1692,
+      "o200k_base": 1759
+    },
+    "tools": [
+      {
+        "name": "search_code",
+        "bytes": 430,
+        "tokens_cl100k": 95
+      },
+      {
+        "name": "explain_symbol",
+        "bytes": 393,
+        "tokens_cl100k": 85
+      },
+      {
+        "name": "impact_analysis",
+        "bytes": 470,
+        "tokens_cl100k": 110
+      },
+      {
+        "name": "impact_analysis_batch",
+        "bytes": 506,
+        "tokens_cl100k": 107
+      },
+      {
+        "name": "select_tests",
+        "bytes": 1139,
+        "tokens_cl100k": 247
+      },
+      {
+        "name": "verify_claim",
+        "bytes": 689,
+        "tokens_cl100k": 157
+      },
+      {
+        "name": "find_coverage_blindspots",
+        "bytes": 530,
+        "tokens_cl100k": 122
+      },
+      {
+        "name": "find_hidden_coupling",
+        "bytes": 509,
+        "tokens_cl100k": 114
+      },
+      {
+        "name": "pack_context",
+        "bytes": 906,
+        "tokens_cl100k": 199
+      },
+      {
+        "name": "pr_risk_report",
+        "bytes": 924,
+        "tokens_cl100k": 220
+      },
+      {
+        "name": "get_code_stats",
+        "bytes": 327,
+        "tokens_cl100k": 72
+      },
+      {
+        "name": "get_system_health",
+        "bytes": 367,
+        "tokens_cl100k": 81
+      },
+      {
+        "name": "read_file",
+        "bytes": 471,
+        "tokens_cl100k": 107
+      }
+    ]
+  },
+  "full": {
+    "profile": "full",
+    "tool_count": 18,
+    "json_bytes": 9957,
+    "json_chars": 9957,
+    "proxy_chars_div4": 2489,
+    "tokens": {
+      "cl100k_base": 2188,
+      "o200k_base": 2274
+    },
+    "tools": [
+      {
+        "name": "search_code",
+        "bytes": 430,
+        "tokens_cl100k": 95
+      },
+      {
+        "name": "explain_symbol",
+        "bytes": 393,
+        "tokens_cl100k": 85
+      },
+      {
+        "name": "impact_analysis",
+        "bytes": 470,
+        "tokens_cl100k": 110
+      },
+      {
+        "name": "impact_analysis_batch",
+        "bytes": 506,
+        "tokens_cl100k": 107
+      },
+      {
+        "name": "select_tests",
+        "bytes": 1139,
+        "tokens_cl100k": 247
+      },
+      {
+        "name": "verify_claim",
+        "bytes": 689,
+        "tokens_cl100k": 157
+      },
+      {
+        "name": "find_coverage_blindspots",
+        "bytes": 530,
+        "tokens_cl100k": 122
+      },
+      {
+        "name": "find_hidden_coupling",
+        "bytes": 509,
+        "tokens_cl100k": 114
+      },
+      {
+        "name": "pack_context",
+        "bytes": 906,
+        "tokens_cl100k": 199
+      },
+      {
+        "name": "pr_risk_report",
+        "bytes": 924,
+        "tokens_cl100k": 220
+      },
+      {
+        "name": "get_code_stats",
+        "bytes": 327,
+        "tokens_cl100k": 72
+      },
+      {
+        "name": "find_circular_dependencies",
+        "bytes": 427,
+        "tokens_cl100k": 93
+      },
+      {
+        "name": "query_code_graph",
+        "bytes": 463,
+        "tokens_cl100k": 106
+      },
+      {
+        "name": "find_hot_functions",
+        "bytes": 449,
+        "tokens_cl100k": 94
+      },
+      {
+        "name": "find_high_coupling_modules",
+        "bytes": 432,
+        "tokens_cl100k": 94
+      },
+      {
+        "name": "get_dependency_chain",
+        "bytes": 542,
+        "tokens_cl100k": 119
+      },
+      {
+        "name": "get_system_health",
+        "bytes": 367,
+        "tokens_cl100k": 81
+      },
+      {
+        "name": "read_file",
+        "bytes": 471,
+        "tokens_cl100k": 107
+      }
+    ]
+  }
+}

@@ -220,6 +220,20 @@ JSON: [`validation/page_rank_6repos_2026-12-17.json`](validation/page_rank_6repo
   PageRank in gin (+.275) and fastapi (+.088) and is statistically
   indistinguishable from PageRank MRR in the other four repos.
 
+### 3.1b MCP `tools/list` context cost
+
+Measured from the real stdio MCP handshake (`scripts/benchmark_mcp_tools_tokens.py`);
+raw JSON: [`validation/mcp_tools_tokens_2026-12-17.json`](validation/mcp_tools_tokens_2026-12-17.json).
+
+| Profile | Tools | JSON bytes | `cl100k_base` tokens | `o200k_base` tokens | chars/4 proxy |
+|---|---:|---:|---:|---:|---:|
+| Curated | 13 | 7,649 | **1,692** | 1,759 | 1,912 |
+| Full | 18 | 9,957 | **2,188** | 2,274 | 2,489 |
+
+The 13-tool curated profile stays under 3,000 tokens (1,692 with `cl100k_base`).
+The heaviest schemas are `select_tests` (247), `pr_risk_report` (220),
+`pack_context` (199), and `verify_claim` (157).
+
 ### 3.2 `pack_context` vs real Aider `RepoMap` baseline (pilot)
 
 Harness: `scripts/benchmark_repomap.py` using the real
