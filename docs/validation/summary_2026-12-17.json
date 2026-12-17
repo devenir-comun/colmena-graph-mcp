@@ -1116,5 +1116,29 @@
     "nodes": 2152,
     "edges": 6166,
     "note": "The ~545 MB peak occurs transiently during the optional real_ladybug bulk insert; the in-memory default peaks at ~74 MB and post-index resident memory is ~83 MB on click."
+  },
+  "llm_e2e_smoke": {
+    "model": "stepfun-ai/step-5-preview",
+    "repo": "click",
+    "task_count": 3,
+    "baseline": {
+      "passed": 3,
+      "total": 3,
+      "pass_rate": 1.0,
+      "mean_total_tokens": 1565.0,
+      "mean_tool_calls": 1.33,
+      "mean_steps": 2.0,
+      "mean_elapsed_s": 35.25
+    },
+    "mcp": {
+      "passed": 3,
+      "total": 3,
+      "pass_rate": 1.0,
+      "mean_total_tokens": 9419.7,
+      "mean_tool_calls": 3.0,
+      "mean_steps": 3.33,
+      "mean_elapsed_s": 87.01
+    },
+    "note": "Small smoke benchmark; not a statistically powered SWE-bench run."
   }
 }

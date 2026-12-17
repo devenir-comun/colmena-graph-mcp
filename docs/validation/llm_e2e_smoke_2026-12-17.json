@@ -1,0 +1,124 @@
+{
+  "generated_at": "2026-12-17T15:36:50-0300",
+  "model": "stepfun-ai/step-5-preview",
+  "repo": "click",
+  "task_count": 3,
+  "note": "Small smoke benchmark; not a statistically powered SWE-bench run.",
+  "arms": {
+    "baseline": {
+      "arm": "baseline",
+      "tool_count": 3,
+      "tasks": [
+        {
+          "id": "context-file",
+          "passed": true,
+          "answer": "src/click/core.py",
+          "steps": 2,
+          "tool_calls": [
+            "grep_files"
+          ],
+          "prompt_tokens": 934,
+          "completion_tokens": 126,
+          "total_tokens": 1060,
+          "elapsed_s": 27.45
+        },
+        {
+          "id": "echo-file",
+          "passed": true,
+          "answer": "`src/click/utils.py` defines the function `echo` (at line 235).",
+          "steps": 2,
+          "tool_calls": [
+            "grep_files",
+            "grep_files"
+          ],
+          "prompt_tokens": 2387,
+          "completion_tokens": 87,
+          "total_tokens": 2474,
+          "elapsed_s": 49.32
+        },
+        {
+          "id": "short-help-file",
+          "passed": true,
+          "answer": "src/click/utils.py",
+          "steps": 2,
+          "tool_calls": [
+            "grep_files"
+          ],
+          "prompt_tokens": 1068,
+          "completion_tokens": 93,
+          "total_tokens": 1161,
+          "elapsed_s": 28.97
+        }
+      ],
+      "summary": {
+        "passed": 3,
+        "total": 3,
+        "pass_rate": 1.0,
+        "mean_total_tokens": 1565.0,
+        "mean_tool_calls": 1.33,
+        "mean_steps": 2.0,
+        "mean_elapsed_s": 35.25
+      }
+    },
+    "mcp": {
+      "arm": "mcp",
+      "tool_count": 16,
+      "tasks": [
+        {
+          "id": "context-file",
+          "passed": true,
+          "answer": "src/click/core.py",
+          "steps": 4,
+          "tool_calls": [
+            "search_code",
+            "grep_files",
+            "read_file",
+            "grep_files"
+          ],
+          "prompt_tokens": 11059,
+          "completion_tokens": 259,
+          "total_tokens": 11318,
+          "elapsed_s": 168.31
+        },
+        {
+          "id": "echo-file",
+          "passed": true,
+          "answer": "src/click/utils.py",
+          "steps": 4,
+          "tool_calls": [
+            "search_code",
+            "grep_files",
+            "read_file",
+            "read_file"
+          ],
+          "prompt_tokens": 11899,
+          "completion_tokens": 277,
+          "total_tokens": 12176,
+          "elapsed_s": 49.85
+        },
+        {
+          "id": "short-help-file",
+          "passed": true,
+          "answer": "src/click/utils.py",
+          "steps": 2,
+          "tool_calls": [
+            "grep_files"
+          ],
+          "prompt_tokens": 4686,
+          "completion_tokens": 79,
+          "total_tokens": 4765,
+          "elapsed_s": 42.87
+        }
+      ],
+      "summary": {
+        "passed": 3,
+        "total": 3,
+        "pass_rate": 1.0,
+        "mean_total_tokens": 9419.7,
+        "mean_tool_calls": 3.0,
+        "mean_steps": 3.33,
+        "mean_elapsed_s": 87.01
+      }
+    }
+  }
+}

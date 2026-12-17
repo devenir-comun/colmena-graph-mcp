@@ -314,6 +314,27 @@ tool work with the native error `could not load saved runtime settings`
 is made for this competitor on Windows; a Linux/WSL or native-install run is
 required for a fair comparison.
 
+### 3.5 LLM end-to-end smoke (NVIDIA Step-5 preview)
+
+Harness: `scripts/benchmark_llm_e2e.py`; tasks:
+[`validation/llm_smoke_tasks_2026-12-17.json`](validation/llm_smoke_tasks_2026-12-17.json);
+raw: [`validation/llm_e2e_smoke_2026-12-17.json`](validation/llm_e2e_smoke_2026-12-17.json).
+
+Same model (`stepfun-ai/step-5-preview`) answered 3 file-lookup questions on
+`click` with native file tools in both arms; the MCP arm additionally exposed
+the 13 curated Colmena tools.
+
+| Arm | Passed | Mean total tokens | Mean tool calls | Mean steps | Mean elapsed |
+|---|---:|---:|---:|---:|---:|
+| Native tools only | 3/3 | 1,565 | 1.33 | 2.0 | 35.3 s |
+| Native tools + Colmena MCP | 3/3 | 9,420 | 3.00 | 3.33 | 87.0 s |
+
+This is a smoke, not a SWE-bench/RepoBench evaluation: on trivial file lookup
+the 13-tool schema and extra turns increased token use; the model still
+preferred native grep/read. It is an honest baseline for a future multi-file
+bug-fix benchmark on Multi-SWE-bench/RepoBench-R/Terminal-Bench; no agent-first
+cost-saving claim is made from these 3 tasks.
+
 ## 4. Latency, storage and Windows concurrency
 
 - Cache/index fixes:
