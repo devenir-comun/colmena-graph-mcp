@@ -367,7 +367,9 @@ def _manifest_package_name(manifest: Path) -> str | None:
         return hit[1]
     name: str | None = None
     try:
-        text = manifest.read_text(encoding="utf-8", errors="replace")
+        # utf-8-sig: manifests written on Windows often carry a BOM,
+        # which tomllib/json reject.
+        text = manifest.read_text(encoding="utf-8-sig", errors="replace")
         if manifest.name == "go.mod":
             match = re.search(r"^\s*module\s+(\S+)", text, re.MULTILINE)
             if match:
@@ -502,11 +504,11 @@ def _build_module_objects(graph: OntologyGraph, module_files: dict[str, list[str
         )
         total_fns = sum(
             1 for n in graph.nodes.values()
-            if n.get("type") == "function" and n.get("file", "").startswith(mod_name)
+            if n.get("type") == "function" and n.get("module", "") == mod_name
         )
         total_cls = sum(
             1 for n in graph.nodes.values()
-            if n.get("type") == "class" and n.get("file", "").startswith(mod_name)
+            if n.get("type") == "class" and n.get("module", "") == mod_name
         )
         om.function_count = total_fns
         om.class_count = total_cls

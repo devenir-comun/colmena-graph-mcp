@@ -48,6 +48,17 @@ def test_ts_files_use_package_json_name(tmp_path: Path):
     assert modules["src/index.ts"] == "@scope/web"
 
 
+def test_bom_cargo_toml_still_yields_package_name(tmp_path: Path):
+    crate = tmp_path / "crates" / "bom"
+    (crate / "src").mkdir(parents=True)
+    (crate / "Cargo.toml").write_text(
+        '[package]\nname = "bom-pkg"\nversion = "0.1.0"\n', encoding="utf-8-sig"
+    )
+    (crate / "src" / "lib.rs").write_text("pub fn f() {}\n", encoding="utf-8")
+    modules = _file_modules(tmp_path)
+    assert modules["crates/bom/src/lib.rs"] == "bom-pkg"
+
+
 def test_python_module_naming_unchanged(tmp_path: Path):
     pkg = tmp_path / "mypkg"
     pkg.mkdir()
