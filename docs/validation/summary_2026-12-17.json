@@ -11,8 +11,8 @@
     "skipped": 3,
     "ruff": "clean",
     "mypy": "clean",
-    "ci_run": null,
-    "ci_conclusion": "pending",
+    "ci_run": 50118739382,
+    "ci_conclusion": "success",
     "ci_linux_passed": 263
   },
   "mcp_tools": {
