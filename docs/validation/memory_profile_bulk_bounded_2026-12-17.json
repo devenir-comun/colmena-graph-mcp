@@ -1,0 +1,183 @@
+{
+  "date": "2026-12-17",
+  "platform": "Windows 11, Python 3.14.4",
+  "root_cause": "real_ladybug Database defaults buffer_pool_size=0 (~80% system RAM) and default worker threads; COPY during bulk insert transiently allocated ~545-561 MB on click.",
+  "fix": "scripts/initialize_and_index.py::_bulk_index_db opens Database with buffer_pool_size=64 MiB and max_num_threads=1.",
+  "before_click_peak_rss_mb": {
+    "historical_memory_profile": 545.1,
+    "stage_profile_default": 561.4
+  },
+  "after_end_to_end_bulk_index": [
+    {
+      "repo": "click",
+      "rc": 0,
+      "peak_rss_mb": 133.5,
+      "elapsed_s_wall_including_process_start": 3.2,
+      "db_bytes": 8613888
+    },
+    {
+      "repo": "zod",
+      "rc": 0,
+      "peak_rss_mb": 141.1,
+      "elapsed_s_wall_including_process_start": 4.31,
+      "db_bytes": 10878976
+    },
+    {
+      "repo": "gin",
+      "rc": 0,
+      "peak_rss_mb": 133.1,
+      "elapsed_s_wall_including_process_start": 2.83,
+      "db_bytes": 8617984
+    },
+    {
+      "repo": "trpc",
+      "rc": 0,
+      "peak_rss_mb": 166.3,
+      "elapsed_s_wall_including_process_start": 4.92,
+      "db_bytes": 11472896
+    },
+    {
+      "repo": "fastapi",
+      "rc": 0,
+      "peak_rss_mb": 156.5,
+      "elapsed_s_wall_including_process_start": 6.37,
+      "db_bytes": 11591680
+    },
+    {
+      "repo": "axum",
+      "rc": 0,
+      "peak_rss_mb": 141.3,
+      "elapsed_s_wall_including_process_start": 3.11,
+      "db_bytes": 10424320
+    }
+  ],
+  "tuning_trials": [
+    {
+      "label": "default (auto)",
+      "mb": 0,
+      "threads": 0,
+      "rc": 0,
+      "peak_rss_mb": 561.4,
+      "stage_rss_mb": {
+        "start": 58.0,
+        "ontology_built": 67.8,
+        "rows_extracted": 68.0,
+        "db_opened": 121.7,
+        "ddl_done": 175.0,
+        "copied_CodeModule": 185.4,
+        "copied_CodeFile": 188.1,
+        "copied_CodeFunction": 192.4,
+        "copied_CodeClass": 194.4,
+        "copied_BELONGS_TO_MODULE": 196.7,
+        "copied_CONTAINS_FUNCTION": 197.4,
+        "copied_CONTAINS_CLASS": 197.8,
+        "copied_FUNCTION_CALLS": 198.8,
+        "copied_IMPORTS_FILE": 199.1,
+        "checkpointed": 199.4,
+        "db_closed": 108.5
+      },
+      "elapsed_s": 1.946,
+      "db_bytes": 8613888
+    },
+    {
+      "label": "64MB pool, 1 thread",
+      "mb": 64,
+      "threads": 1,
+      "rc": 0,
+      "peak_rss_mb": 139.8,
+      "stage_rss_mb": {
+        "start": 57.8,
+        "ontology_built": 67.6,
+        "rows_extracted": 67.6,
+        "db_opened": 69.3,
+        "ddl_done": 106.9,
+        "copied_CodeModule": 109.0,
+        "copied_CodeFile": 112.0,
+        "copied_CodeFunction": 117.1,
+        "copied_CodeClass": 117.8,
+        "copied_BELONGS_TO_MODULE": 116.9,
+        "copied_CONTAINS_FUNCTION": 117.2,
+        "copied_CONTAINS_CLASS": 117.5,
+        "copied_FUNCTION_CALLS": 118.1,
+        "copied_IMPORTS_FILE": 118.4,
+        "checkpointed": 119.0,
+        "db_closed": 76.5
+      },
+      "elapsed_s": 1.097,
+      "db_bytes": 8613888
+    },
+    {
+      "label": "64MB pool, default threads",
+      "mb": 64,
+      "threads": 0,
+      "rc": 1,
+      "peak_rss_mb": 418.6,
+      "stage_rss_mb": {
+        "start": 57.8,
+        "ontology_built": 68.4,
+        "rows_extracted": 68.5,
+        "db_opened": 69.7,
+        "ddl_done": 107.6,
+        "copied_CodeModule": 119.4
+      },
+      "elapsed_s": null,
+      "db_bytes": null,
+      "stderr_tail": "ath.as_posix()}' (PARALLEL=FALSE, HEADER=TRUE)\")\n    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Fabrizio\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\site-packages\\real_ladybug\\connection.py\", line 132, in execute\n    query_result_internal = self._connection.query(query)\nRuntimeError: Assertion failed in file \"D:\\t\\cibw-sdist-4x3m5cvr\\sdist\\real_ladybug-source\\src\\storage\\buffer_manager\\buffer_manager.cpp\" on line 64: UNREACHABLE_CODE"
+    },
+    {
+      "label": "128MB pool, 1 thread",
+      "mb": 128,
+      "threads": 1,
+      "rc": 0,
+      "peak_rss_mb": 150.8,
+      "stage_rss_mb": {
+        "start": 57.6,
+        "ontology_built": 68.5,
+        "rows_extracted": 68.6,
+        "db_opened": 86.0,
+        "ddl_done": 123.0,
+        "copied_CodeModule": 124.8,
+        "copied_CodeFile": 126.7,
+        "copied_CodeFunction": 131.2,
+        "copied_CodeClass": 132.1,
+        "copied_BELONGS_TO_MODULE": 132.7,
+        "copied_CONTAINS_FUNCTION": 133.1,
+        "copied_CONTAINS_CLASS": 133.3,
+        "copied_FUNCTION_CALLS": 134.0,
+        "copied_IMPORTS_FILE": 134.2,
+        "checkpointed": 134.8,
+        "db_closed": 92.1
+      },
+      "elapsed_s": 0.999,
+      "db_bytes": 8613888
+    },
+    {
+      "label": "32MB pool, 1 thread",
+      "mb": 32,
+      "threads": 1,
+      "rc": 0,
+      "peak_rss_mb": 136.2,
+      "stage_rss_mb": {
+        "start": 57.5,
+        "ontology_built": 67.6,
+        "rows_extracted": 67.7,
+        "db_opened": 69.2,
+        "ddl_done": 107.2,
+        "copied_CodeModule": 108.8,
+        "copied_CodeFile": 110.3,
+        "copied_CodeFunction": 114.7,
+        "copied_CodeClass": 116.1,
+        "copied_BELONGS_TO_MODULE": 116.8,
+        "copied_CONTAINS_FUNCTION": 117.1,
+        "copied_CONTAINS_CLASS": 117.4,
+        "copied_FUNCTION_CALLS": 118.0,
+        "copied_IMPORTS_FILE": 118.3,
+        "checkpointed": 118.6,
+        "db_closed": 75.6
+      },
+      "elapsed_s": 1.171,
+      "db_bytes": 8613888
+    }
+  ],
+  "note": "All six repos complete with bounded memory; 64MB pool with default threads failed in real_ladybug buffer_manager (UNREACHABLE_CODE), so both limits are set together."
+}

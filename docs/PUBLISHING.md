@@ -44,8 +44,9 @@ profile works without `[storage]` or `[analytics]`.
 
 ## 3. Version and release commit
 
-- [ ] `pyproject.toml` version matches the release tag (`v0.2.0` for the initial
-      public release).
+- [ ] `pyproject.toml` version matches the release tag (next release is
+      `v0.2.1`; `v0.2.0` was already consumed by the legacy `colmena-mcp`
+      distribution — do not move or reuse that tag).
 - [ ] `README.md`, `CHANGELOG.md`, `docs/VALIDATION.md`, and
       `docs/validation/*.json` reflect the release commit and test/CI numbers.
 - [ ] `.github/workflows/ci.yml` is green on `main` for Linux/Windows and
@@ -55,10 +56,11 @@ profile works without `[storage]` or `[analytics]`.
 ## 4. PyPI Trusted Publishing (OIDC)
 
 Before pushing the first release tag, configure the **pending trusted
-publisher** on PyPI for project `colmena-mcp`:
+publisher** on PyPI for project `colmena-graph-mcp`:
 
 - Owner: the GitHub organization hosting this repository (`devenir-comun`)
-- Repository: `colmena-mcp`
+- Repository: `colmena-mcp` (the GitHub repository keeps its original name;
+  only the PyPI distribution was renamed to `colmena-graph-mcp`)
 - Workflow filename: `release.yml`
 - Environment name: `pypi`
 
@@ -69,8 +71,8 @@ No PyPI API token is stored in GitHub Secrets; the workflow uses
 ## 5. Publish
 
 ```bash
-git tag -a v0.2.0 -m "v0.2.0 — Multi-language local code intelligence MCP"
-git push origin v0.2.0
+git tag -a v0.2.1 -m "v0.2.1 — Multi-language local code intelligence MCP"
+git push origin v0.2.1
 ```
 
 The release workflow builds the wheel/sdist, runs `twine check`, installs the
@@ -79,7 +81,7 @@ publishes to PyPI, and creates the GitHub Release with the built artifacts.
 
 After the workflow succeeds:
 
-- [ ] `python -m pip install colmena-mcp==0.2.0` works in a clean venv.
+- [ ] `python -m pip install colmena-graph-mcp==0.2.1` works in a clean venv.
 - [ ] `colmena --help`, `colmena doctor --path <repo>`, and
       `colmena mcp install --path <repo> --client opencode` work from the wheel.
 - [ ] Verify the PyPI page links to the new repository and Apache-2.0

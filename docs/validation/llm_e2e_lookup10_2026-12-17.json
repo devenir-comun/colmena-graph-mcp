@@ -1,0 +1,326 @@
+{
+  "generated_at": "2026-12-17T17:18:24-0300",
+  "model": "stepfun-ai/step-5-preview",
+  "repo": "click",
+  "task_count": 10,
+  "note": "Small smoke benchmark; not a statistically powered SWE-bench run.",
+  "arms": {
+    "baseline": {
+      "arm": "baseline",
+      "tool_count": 3,
+      "tasks": [
+        {
+          "id": "context-file",
+          "passed": true,
+          "answer": "src/click/core.py",
+          "steps": 2,
+          "tool_calls": [
+            "grep_files"
+          ],
+          "prompt_tokens": 934,
+          "completion_tokens": 111,
+          "total_tokens": 1045,
+          "elapsed_s": 50.42
+        },
+        {
+          "id": "echo-file",
+          "passed": true,
+          "answer": "src/click/utils.py",
+          "steps": 3,
+          "tool_calls": [
+            "grep_files",
+            "read_file"
+          ],
+          "prompt_tokens": 1797,
+          "completion_tokens": 338,
+          "total_tokens": 2135,
+          "elapsed_s": 71.28
+        },
+        {
+          "id": "short-help-file",
+          "passed": true,
+          "answer": "src/click/utils.py",
+          "steps": 2,
+          "tool_calls": [
+            "grep_files"
+          ],
+          "prompt_tokens": 1068,
+          "completion_tokens": 101,
+          "total_tokens": 1169,
+          "elapsed_s": 47.1
+        },
+        {
+          "id": "clirunner-file",
+          "passed": true,
+          "answer": "src/click/testing.py",
+          "steps": 3,
+          "tool_calls": [
+            "grep_files",
+            "read_file"
+          ],
+          "prompt_tokens": 1555,
+          "completion_tokens": 133,
+          "total_tokens": 1688,
+          "elapsed_s": 59.24
+        },
+        {
+          "id": "abort-file",
+          "passed": true,
+          "answer": "src/click/exceptions.py",
+          "steps": 4,
+          "tool_calls": [
+            "grep_files",
+            "read_file",
+            "read_file"
+          ],
+          "prompt_tokens": 2486,
+          "completion_tokens": 285,
+          "total_tokens": 2771,
+          "elapsed_s": 97.6
+        },
+        {
+          "id": "completion-item-file",
+          "passed": true,
+          "answer": "src/click/shell_completion.py",
+          "steps": 2,
+          "tool_calls": [
+            "grep_files"
+          ],
+          "prompt_tokens": 929,
+          "completion_tokens": 59,
+          "total_tokens": 988,
+          "elapsed_s": 49.58
+        },
+        {
+          "id": "parameter-source-file",
+          "passed": true,
+          "answer": "`src/click/core.py` defines the `ParameterSource` enum (line 200).",
+          "steps": 2,
+          "tool_calls": [
+            "grep_files",
+            "grep_files"
+          ],
+          "prompt_tokens": 1737,
+          "completion_tokens": 82,
+          "total_tokens": 1819,
+          "elapsed_s": 46.63
+        },
+        {
+          "id": "command-decorator-file",
+          "passed": true,
+          "answer": "src/click/decorators.py",
+          "steps": 3,
+          "tool_calls": [
+            "grep_files",
+            "read_file"
+          ],
+          "prompt_tokens": 2563,
+          "completion_tokens": 187,
+          "total_tokens": 2750,
+          "elapsed_s": 69.84
+        },
+        {
+          "id": "clirunner-test-file",
+          "passed": true,
+          "answer": "tests/test_testing.py",
+          "steps": 3,
+          "tool_calls": [
+            "grep_files",
+            "read_file"
+          ],
+          "prompt_tokens": 4041,
+          "completion_tokens": 155,
+          "total_tokens": 4196,
+          "elapsed_s": 71.5
+        },
+        {
+          "id": "formatting-test-file",
+          "passed": true,
+          "answer": "tests/test_formatting.py",
+          "steps": 3,
+          "tool_calls": [
+            "grep_files",
+            "list_files",
+            "read_file"
+          ],
+          "prompt_tokens": 2688,
+          "completion_tokens": 149,
+          "total_tokens": 2837,
+          "elapsed_s": 81.21
+        }
+      ],
+      "summary": {
+        "passed": 10,
+        "total": 10,
+        "pass_rate": 1.0,
+        "mean_total_tokens": 2139.8,
+        "mean_tool_calls": 1.9,
+        "mean_steps": 2.7,
+        "mean_elapsed_s": 64.44
+      }
+    },
+    "mcp": {
+      "arm": "mcp",
+      "tool_count": 16,
+      "tasks": [
+        {
+          "id": "context-file",
+          "passed": true,
+          "answer": "src/click/core.py",
+          "steps": 4,
+          "tool_calls": [
+            "search_code",
+            "grep_files",
+            "read_file"
+          ],
+          "prompt_tokens": 10124,
+          "completion_tokens": 238,
+          "total_tokens": 10362,
+          "elapsed_s": 112.2
+        },
+        {
+          "id": "echo-file",
+          "passed": true,
+          "answer": "src/click/utils.py",
+          "steps": 3,
+          "tool_calls": [
+            "search_code",
+            "grep_files",
+            "read_file"
+          ],
+          "prompt_tokens": 7811,
+          "completion_tokens": 219,
+          "total_tokens": 8030,
+          "elapsed_s": 82.54
+        },
+        {
+          "id": "short-help-file",
+          "passed": true,
+          "answer": "`src/click/utils.py`",
+          "steps": 2,
+          "tool_calls": [
+            "grep_files"
+          ],
+          "prompt_tokens": 4686,
+          "completion_tokens": 91,
+          "total_tokens": 4777,
+          "elapsed_s": 58.13
+        },
+        {
+          "id": "clirunner-file",
+          "passed": true,
+          "answer": "src/click/testing.py",
+          "steps": 3,
+          "tool_calls": [
+            "grep_files",
+            "read_file"
+          ],
+          "prompt_tokens": 7751,
+          "completion_tokens": 198,
+          "total_tokens": 7949,
+          "elapsed_s": 89.24
+        },
+        {
+          "id": "abort-file",
+          "passed": true,
+          "answer": "src/click/exceptions.py",
+          "steps": 4,
+          "tool_calls": [
+            "grep_files",
+            "search_code",
+            "read_file",
+            "read_file"
+          ],
+          "prompt_tokens": 11863,
+          "completion_tokens": 320,
+          "total_tokens": 12183,
+          "elapsed_s": 116.53
+        },
+        {
+          "id": "completion-item-file",
+          "passed": true,
+          "answer": "src/click/shell_completion.py",
+          "steps": 3,
+          "tool_calls": [
+            "search_code",
+            "grep_files",
+            "read_file"
+          ],
+          "prompt_tokens": 7824,
+          "completion_tokens": 208,
+          "total_tokens": 8032,
+          "elapsed_s": 80.54
+        },
+        {
+          "id": "parameter-source-file",
+          "passed": true,
+          "answer": "src/click/core.py",
+          "steps": 3,
+          "tool_calls": [
+            "grep_files",
+            "search_code",
+            "read_file"
+          ],
+          "prompt_tokens": 7759,
+          "completion_tokens": 221,
+          "total_tokens": 7980,
+          "elapsed_s": 80.05
+        },
+        {
+          "id": "command-decorator-file",
+          "passed": true,
+          "answer": "src/click/decorators.py",
+          "steps": 3,
+          "tool_calls": [
+            "grep_files",
+            "search_code",
+            "read_file"
+          ],
+          "prompt_tokens": 8317,
+          "completion_tokens": 157,
+          "total_tokens": 8474,
+          "elapsed_s": 90.82
+        },
+        {
+          "id": "clirunner-test-file",
+          "passed": true,
+          "answer": "tests/test_testing.py",
+          "steps": 3,
+          "tool_calls": [
+            "grep_files",
+            "search_code",
+            "read_file"
+          ],
+          "prompt_tokens": 9683,
+          "completion_tokens": 265,
+          "total_tokens": 9948,
+          "elapsed_s": 87.39
+        },
+        {
+          "id": "formatting-test-file",
+          "passed": true,
+          "answer": "tests/test_formatting.py",
+          "steps": 3,
+          "tool_calls": [
+            "grep_files",
+            "list_files",
+            "grep_files"
+          ],
+          "prompt_tokens": 7398,
+          "completion_tokens": 225,
+          "total_tokens": 7623,
+          "elapsed_s": 87.28
+        }
+      ],
+      "summary": {
+        "passed": 10,
+        "total": 10,
+        "pass_rate": 1.0,
+        "mean_total_tokens": 8535.8,
+        "mean_tool_calls": 2.8,
+        "mean_steps": 3.1,
+        "mean_elapsed_s": 88.47
+      }
+    }
+  }
+}

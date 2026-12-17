@@ -1,0 +1,35 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.devenir-comun/colmena-graph-mcp",
+  "title": "Colmena Graph MCP",
+  "description": "Deterministic local code intelligence MCP: blast-radius, context packing and test selection.",
+  "repository": {
+    "url": "https://github.com/devenir-comun/colmena-mcp",
+    "source": "github"
+  },
+  "version": "0.2.1",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "colmena-graph-mcp",
+      "version": "0.2.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "description": "Target repository to index and serve (absolute path).",
+          "isRequired": false,
+          "format": "string",
+          "name": "COLMENA_TARGET_REPO"
+        },
+        {
+          "description": "Set to 1 to expose the full 18-tool profile (requires the storage extra).",
+          "isRequired": false,
+          "format": "string",
+          "name": "COLMENA_MCP_FULL"
+        }
+      ]
+    }
+  ]
+}

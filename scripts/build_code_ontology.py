@@ -18,7 +18,7 @@ def main():
         import duckdb
     except ModuleNotFoundError as exc:  # optional [analytics] extra
         raise SystemExit(
-            "duckdb is required for build_code_ontology; install colmena-mcp[analytics]"
+            "duckdb is required for build_code_ontology; install colmena-graph-mcp[analytics]"
         ) from exc
     from infra.code_intel import build_ontology
     from infra.code_intel.ast_parser import parse_file
@@ -33,7 +33,7 @@ def main():
     os.makedirs(os.path.dirname(DB_PATH) or ".", exist_ok=True)
     if os.path.exists(DB_PATH):
         os.remove(DB_PATH)
-    con = duckdb.connect(DB_PATH)
+    con = duckdb.connect(DB_PATH, config={"enable_external_access": "false"})
 
     # Symbols table
     con.execute("CREATE TABLE symbols (kind VARCHAR, name VARCHAR, path VARCHAR, parent_class VARCHAR DEFAULT '')")
@@ -105,7 +105,7 @@ def main():
     print(f"\nCreated {DB_PATH}")
 
     # Summary
-    con = duckdb.connect(DB_PATH, read_only=True)
+    con = duckdb.connect(DB_PATH, read_only=True, config={"enable_external_access": "false"})
     for t in ["symbols", "functions", "files", "modules", "function_calls", "imports"]:
         c = con.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
         print(f"  {t}: {c} rows")

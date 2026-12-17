@@ -55,8 +55,20 @@ _DISCOVERY_SKIP_DIRS = {
 
 
 def _has_python_files(path: Path) -> bool:
+    from infra.code_intel.ast_parser import _is_link_or_junction
+
     try:
-        return any(path.rglob("*.py"))
+        for dirpath, dirnames, filenames in os.walk(path):
+            dirnames[:] = [
+                d for d in dirnames
+                if not _is_link_or_junction(os.path.join(dirpath, d))
+            ]
+            for filename in filenames:
+                if filename.endswith(".py") and not _is_link_or_junction(
+                    os.path.join(dirpath, filename)
+                ):
+                    return True
+        return False
     except OSError:
         return False
 

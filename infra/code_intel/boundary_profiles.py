@@ -11,7 +11,7 @@ import re
 from typing import Any, cast
 from urllib.parse import urlsplit
 
-from infra.code_intel.ast_parser import SOURCE_EXTENSIONS, is_skipped_dir, is_source_file
+from infra.code_intel.ast_parser import SOURCE_EXTENSIONS, _is_link_or_junction, is_skipped_dir, is_source_file
 
 PROFILE_NAMES = ("fastapi", "openapi", "event-bus")
 _ROLE_REL = {
@@ -71,11 +71,11 @@ def _walk_profile_files(repo: Path) -> list[str]:
     for dirpath, dirnames, filenames in os.walk(repo):
         dirnames[:] = [
             name for name in dirnames
-            if not is_skipped_dir(name) and not os.path.islink(os.path.join(dirpath, name))
+            if not is_skipped_dir(name) and not _is_link_or_junction(os.path.join(dirpath, name))
         ]
         for filename in filenames:
             path = Path(dirpath) / filename
-            if path.suffix.lower() not in allowed or path.is_symlink():
+            if path.suffix.lower() not in allowed or _is_link_or_junction(str(path)):
                 continue
             files.append(path.relative_to(repo).as_posix())
     return sorted(files)

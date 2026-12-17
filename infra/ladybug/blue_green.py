@@ -213,7 +213,7 @@ def _publish_locked(base: Path, changed_files: list[str], root_dir: str, t0: flo
         new_path.unlink(missing_ok=True)
         raise ModuleNotFoundError(
             "real_ladybug is required to publish a LadybugDB snapshot; "
-            "install colmena-mcp[storage]",
+            "install colmena-graph-mcp[storage]",
             name="real_ladybug",
         )
     checkpoint_started = time.perf_counter()

@@ -14,5 +14,6 @@
   },
   "nodes": 2152,
   "edges": 6166,
-  "note": "The ~545 MB peak occurs transiently during the optional real_ladybug bulk insert; the in-memory default peaks at ~74 MB and post-index resident memory is ~83 MB on click."
+  "note": "The ~545 MB peak occurs transiently during the optional real_ladybug bulk insert; the in-memory default peaks at ~74 MB and post-index resident memory is ~83 MB on click. Historical pre-fix measurement; bounded bulk index is 133.5 MB end-to-end (see superseded_by).",
+  "superseded_by": "memory_profile_bulk_bounded_2026-12-17.json"
 }

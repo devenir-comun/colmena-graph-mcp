@@ -8,12 +8,20 @@ Confidence tiers:
 - transitive_import (0.75): test file transitively imports the changed file (2-hop IMPORTS_FILE).
 - call_graph (0.70): test function calls a symbol defined in the changed file (FUNCTION_CALLS).
 - convention (0.40): test filename matches the changed file's stem.
+
+When the observed-coverage map is stale (``observed_coverage_is_fresh``
+is False), observed_* confidences are capped at 0.60 and static
+analysis still runs for that file: a map generated before later commits
+may point at the wrong tests after lines move.
 """
 
 from __future__ import annotations
 
 import json
+import os
 import re
+import shlex
+import subprocess
 from pathlib import Path
 
 from infra.code_intel.impact_analyzer import analyze_file_impact, analyze_impact
@@ -29,6 +37,33 @@ _CONFIDENCE_BY_REASON = {
     "call_graph": 0.70,
     "convention": 0.40,
 }
+
+# Stale observed-coverage maps must not outrank static evidence.
+_STALE_OBSERVED_CONFIDENCE_CAP = 0.60
+
+
+def _quote_windows_arg(arg: str) -> str:
+    quoted = subprocess.list2cmdline([arg])
+    if any(ch in arg for ch in "&|<>^()") and not (
+        len(quoted) >= 2 and quoted[0] == '"' and quoted[-1] == '"'
+    ):
+        quoted = '"' + quoted.replace('"', '\\"') + '"'
+    return quoted
+
+
+def format_pytest_command(test_files: list[str]) -> str:
+    """Build a copy-pasteable pytest command for the host platform.
+
+    POSIX uses ``shlex`` quoting; Windows uses ``list2cmdline`` rules plus
+    conservative double-quoting for cmd.exe metacharacters (``& | < > ^ ( )``)
+    since POSIX single quotes are literal in cmd.exe.
+    """
+    files = [str(f) for f in test_files]
+    if not files:
+        return "pytest tests/"
+    if os.name == "nt":
+        return " ".join(_quote_windows_arg(arg) for arg in ["pytest", *files])
+    return "pytest " + shlex.join(files)
 
 _HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
 
@@ -233,6 +268,8 @@ def select_tests_for_changes(
         if test_file not in test_set:
             return
         conf = _CONFIDENCE_BY_REASON[reason]
+        if not observed_coverage_is_fresh and reason.startswith("observed_"):
+            conf = min(conf, _STALE_OBSERVED_CONFIDENCE_CAP)
         entry = scores.setdefault(test_file, {"confidence": 0.0, "reasons": set()})
         if conf > entry["confidence"]:
             entry["confidence"] = conf
@@ -258,12 +295,14 @@ def select_tests_for_changes(
                     if symbol_hits:
                         for tf in sorted(symbol_hits):
                             _add(tf.replace("\\", "/"), "observed_symbol")
-                        continue
+                        if observed_coverage_is_fresh:
+                            continue
                 line_hits = sorted({tf for ln in lines_for_file for tf in line_map.get(ln, [])})
                 if line_hits:
                     for tf in line_hits:
                         _add(tf.replace("\\", "/"), "observed_line")
-                    continue
+                    if observed_coverage_is_fresh:
+                        continue
 
         # 0b. File-level observed test coverage (highest confidence after direct test edit)
         observed_for_file = list(observed_coverage.get(norm, [])) if observed_coverage else []
@@ -316,7 +355,7 @@ def select_tests_for_changes(
     reduction_pct = round((1.0 - (selected_count / total)) * 100.0, 1) if total > 0 and selected_count > 0 else 0.0
     fallback = selected_count == 0
     pytest_cmd = (
-        "pytest " + " ".join(item["test_file"] for item in ranked)
+        format_pytest_command([item["test_file"] for item in ranked])
         if not fallback
         else "pytest tests/"
     )

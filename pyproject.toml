@@ -3,8 +3,8 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "colmena-mcp"
-version = "0.2.0"
+name = "colmena-graph-mcp"
+version = "0.2.1"
 description = "Colmena — local deterministic, $0-LLM code-intelligence MCP server for coding agents"
 requires-python = ">=3.12"
 authors = [{name = "devenir-comun contributors"}]
@@ -42,6 +42,7 @@ polyglot = [
 ]
 bench = [
     "psutil>=7.0.0",
+    "tiktoken>=0.7.0",
 ]
 memory = [
     "pydantic>=2.0.0",
@@ -58,7 +59,7 @@ dev = [
     "duckdb>=2.0.0",
     "import-linter>=2.0",
 ]
-all = ["colmena-mcp[storage,analytics,polyglot,memory,bench,dev]"]
+all = ["colmena-graph-mcp[storage,analytics,polyglot,memory,bench,dev]"]
 
 [project.urls]
 Homepage = "https://github.com/devenir-comun/colmena-mcp"
@@ -69,7 +70,7 @@ Changelog = "https://github.com/devenir-comun/colmena-mcp/blob/main/CHANGELOG.md
 
 [project.scripts]
 colmena = "scripts.colmena_cli:main"
-colmena-mcp = "app.mcp_server_full:main"
+colmena-graph-mcp = "app.mcp_server_full:main"
 
 [tool.setuptools.packages.find]
 include = ["app*", "core*", "infra*", "scripts*"]

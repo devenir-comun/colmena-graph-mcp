@@ -1,5 +1,73 @@
 # Changelog
 
+## 0.2.1 — 2026-12-17
+
+- **First release as `colmena-graph-mcp`:** version bumped to 0.2.1 because
+  0.2.0 was already published as the legacy `colmena-mcp` distribution
+  (tag `v0.2.0` intentionally not moved).
+- **Installer fix (P0):** `colmena mcp install --client opencode --write` now
+  merges into `opencode.json` under `mcp.servers.colmena` (the shape OpenCode
+  loads) instead of `.colmena/mcp.opencode.json` (never read); the emitted
+  launch command is the stable `colmena-graph-mcp` entry point or `uvx`, never an
+  ephemeral uv-cache interpreter. `colmena-graph-mcp --help`/`--version` work and
+  the handshake reports the package version.
+- **Parser honesty + masking:** TS/JS and Rust structural scans now run over
+  comment/string-masked source (no ghost functions from comments/strings);
+  inline one-line methods (`class H { void Run() {} }`) are extracted for
+  Java/Kotlin/C#/TS. Docs now state the non-Python scanners are regex-based,
+  not AST/tree-sitter dispatch.
+- **Round-3/4 parser & security follow-ups:** verbatim/triple/raw strings
+  (Rust raw/nested comments, C# `@"..."`, Kotlin/Java `"""`), C++ digit
+  separators/raw strings, JSX apostrophes, import-ghost filtering on code
+  positions, inheritance-aware `self/this/cls/super/base` resolution, C++
+  call-vs-declaration guard; `query_code_graph` LIMIT clamping/rejection,
+  expanded case-insensitive `read_file` secret policy, JSONC/custom-uv-cache
+  installer handling with contained atomic writes, junction-safe coverage
+  hashing, and Windows `pytest_command` metachar quoting.
+- **Template-literal brace masking fix:** `${...}` openings are blanked with the
+  expression delimiter so masked TS function ranges no longer extend to EOF;
+  found by SCIP call-edge validation (`zod` 2,428 call edges, 67.0%
+  corroborated) and covered by a regression test.
+- **Windows junction containment:** the source scanner skips junctions, not
+  just symlinks (`os.path.islink` misses junctions).
+- **`read_file` secret policy:** `.env*` (except templates), `.git/**`,
+  key/pem/credential-shaped files are denied by default
+  (`COLMENA_ALLOW_SECRET_FILES=1` opts out); reads are size-capped (10 MiB)
+  and streamed instead of loading the whole file.
+- **Stale coverage:** observed-coverage confidences are capped at 0.60 and
+  static analysis still runs when the coverage map is stale.
+- **Reproducibility:** `tiktoken` added to the `[bench]` extra;
+  `scripts/bench_quick.py` reproduces the MCP `tools/list` token counts and
+  the grep/PageRank localization comparison in one command. Added
+  `server.json` for the official MCP Registry.
+- **Round-2 hardening:** receiver-aware call resolution (`self.`/`cls.`/
+  `this.` tokens prefer the caller's own class), C++ header declarations,
+  tsconfig/go.mod/Cargo cache invalidation by mtime+size, clamped
+  `query_code_graph`/`pack_context` limits, `shlex`-quoted `pytest_command`,
+  deterministic graph invariants, DuckDB script external access disabled.
+- **Distribution rename:** PyPI distribution and console entry point renamed
+  `colmena-mcp` → `colmena-graph-mcp` to avoid colliding with unrelated
+  `colmena-mcp` projects (crates.io, Glama/Node). Internal packages
+  (`app`/`core`/`infra`/`scripts`), the `colmena` CLI name, brand assets, and
+  the GitHub repository URL are unchanged. The 0.2.0 release below remains
+  published as `colmena-mcp` on PyPI.
+- **Bounded bulk-index memory:** `scripts/initialize_and_index.py` opens the
+  LadybugDB staging DB with `buffer_pool_size=64 MiB` and
+  `max_num_threads=1`. End-to-end cold bulk-index peak RSS on `click` drops
+  from ~545–561 MB to ~133.5 MB; six repos measure 133–166 MB. Added
+  `tests/test_bulk_index_memory_config.py`.
+- **pytest-testmon harness fixes:** `scripts/benchmark_testmon.py` now imports
+  the snapshot (`src/` or root) via `PYTHONPATH`, actually passes the prepared
+  env, parses pytest verbose lines with `re.MULTILINE`, and uses
+  `--testmon-forceselect`/`--color=no` so repository `-m` selectors do not
+  silently deactivate selection. Measured on 10 recent `click` commits.
+- **Validation follow-ups documented:** codebase-memory-mcp 0.13.0 on
+  WSL2/Linux (click), SCIP type-aware call-edge pilot on zod, Zod RTS depth
+  curve (depth 2/3/4/5), bounded-memory profile, and a 10-task NVIDIA Step-5
+  lookup smoke; raw JSON under `docs/validation/`. README/VALIDATION/TOOLS now
+  state the SCIP call-graph precision caveat and replace the old pending
+  baselines.
+
 ## 0.2.0 — 2026-12-17
 
 - **Initial public clean-history release** under the `devenir-comun` GitHub

@@ -543,8 +543,19 @@ def _resolve_dotted_imports(
 
 
 _TS_CONFIG_CACHE: dict[str, dict[str, Any]] = {}
+# cache key -> [(abspath, stamp)] for the config and its `extends` chain
+_TS_CONFIG_DEPS: dict[str, list[tuple[str, str]]] = {}
 _GO_MOD_CACHE: dict[str, str] = {}
 _CARGO_NAMES_CACHE: dict[str, tuple[str, ...]] = {}
+
+
+def _cache_stamp(path: Path) -> str:
+    """mtime+size stamp so long-lived MCP servers do not serve stale config."""
+    try:
+        st = path.stat()
+        return f"{st.st_mtime_ns}:{st.st_size}"
+    except OSError:
+        return "missing"
 
 
 def _strip_jsonc(text: str) -> str:
@@ -592,14 +603,22 @@ def _norm_join(base: str, tail: str) -> str:
 
 
 def _load_ts_config(root_dir: str, config_rel: str, seen: set[str] | None = None) -> dict[str, Any]:
-    key = os.path.normcase(os.path.abspath(os.path.join(root_dir, config_rel)))
+    config_path = Path(root_dir) / config_rel
+    key = (
+        os.path.normcase(os.path.abspath(str(config_path)))
+        + "@" + _cache_stamp(config_path)
+    )
     if key in _TS_CONFIG_CACHE:
-        return _TS_CONFIG_CACHE[key]
+        cached_deps = _TS_CONFIG_DEPS.get(key, [])
+        if all(_cache_stamp(Path(p)) == stamp for p, stamp in cached_deps):
+            return _TS_CONFIG_CACHE[key]
+        # An `extends` ancestor changed: drop stale entry and reload.
+        del _TS_CONFIG_CACHE[key]
+        _TS_CONFIG_DEPS.pop(key, None)
     active_seen = seen or set()
     if config_rel in active_seen:
         return {"base_url": None, "paths": {}}
     active_seen.add(config_rel)
-    config_path = Path(root_dir) / config_rel
     try:
         data = json.loads(_strip_jsonc(config_path.read_text(encoding="utf-8", errors="replace")))
     except (OSError, ValueError):
@@ -608,13 +627,34 @@ def _load_ts_config(root_dir: str, config_rel: str, seen: set[str] | None = None
         data = {}
     config_dir = posixpath.dirname(config_rel)
     base: dict[str, Any] = {"base_url": None, "paths": {}}
+    deps: list[tuple[str, str]] = [
+        (os.path.normcase(os.path.abspath(str(config_path))), _cache_stamp(config_path))
+    ]
     extends = data.get("extends")
-    if isinstance(extends, str) and extends.strip():
-        ext_rel = _norm_join(config_dir, extends.strip())
+    extends_list: list[Any] = (
+        [extends] if isinstance(extends, str)
+        else extends if isinstance(extends, list)
+        else []
+    )
+    for ext_entry in extends_list:
+        if not isinstance(ext_entry, str) or not ext_entry.strip():
+            continue
+        ext_rel = _norm_join(config_dir, ext_entry.strip())
         if not ext_rel.endswith(".json"):
             ext_rel += ".json"
-        if (Path(root_dir) / ext_rel).is_file():
-            base = _load_ts_config(root_dir, ext_rel, active_seen)
+        ext_path = Path(root_dir) / ext_rel
+        ext_abs = os.path.normcase(os.path.abspath(str(ext_path)))
+        if not ext_path.is_file():
+            # Record the missing base so creating it later invalidates us.
+            deps.append((ext_abs, "missing"))
+            continue
+        loaded = _load_ts_config(root_dir, ext_rel, active_seen)
+        if loaded.get("base_url") is not None:
+            base["base_url"] = loaded["base_url"]
+        if isinstance(loaded.get("paths"), dict):
+            base["paths"].update(loaded["paths"])
+        ext_key = ext_abs + "@" + _cache_stamp(ext_path)
+        deps.extend(_TS_CONFIG_DEPS.get(ext_key, [(ext_abs, _cache_stamp(ext_path))]))
     compiler = data.get("compilerOptions")
     compiler = compiler if isinstance(compiler, dict) else {}
     base_url = base.get("base_url")
@@ -633,6 +673,7 @@ def _load_ts_config(root_dir: str, config_rel: str, seen: set[str] | None = None
             paths[str(pattern)] = resolved
     result = {"base_url": base_url, "paths": paths}
     _TS_CONFIG_CACHE[key] = result
+    _TS_CONFIG_DEPS[key] = deps
     return result
 
 
@@ -828,7 +869,7 @@ def _find_go_module(root_dir: str, src_rel: str) -> tuple[str, str]:
         rel = posixpath.join(current, "go.mod") if current else "go.mod"
         path = Path(root_dir) / rel
         if path.is_file():
-            key = os.path.normcase(os.path.abspath(str(path)))
+            key = os.path.normcase(os.path.abspath(str(path))) + "@" + _cache_stamp(path)
             cached = _GO_MOD_CACHE.get(key)
             if cached is None:
                 text = path.read_text(encoding="utf-8", errors="replace")
@@ -842,7 +883,7 @@ def _find_go_module(root_dir: str, src_rel: str) -> tuple[str, str]:
 
 
 def _read_cargo_names(cargo_path: Path) -> tuple[str, ...]:
-    key = os.path.normcase(os.path.abspath(str(cargo_path)))
+    key = os.path.normcase(os.path.abspath(str(cargo_path))) + "@" + _cache_stamp(cargo_path)
     if key in _CARGO_NAMES_CACHE:
         return _CARGO_NAMES_CACHE[key]
     names: set[str] = set()
@@ -1265,16 +1306,129 @@ def _resolve_call_target(
     fn_lookup: dict[str, list[str]],
     nodes: dict[str, dict],
 ) -> str | None:
-    """Resolve calls deterministically, preferring lexical/local and same-module candidates."""
+    """Resolve calls deterministically, preferring lexical/local and same-module candidates.
+
+    ``self.X`` / ``cls.X`` / ``this.X`` call tokens prefer methods defined
+    on the caller's own class before falling back to bare-name resolution.
+    """
     def ordered(candidates: list[str]) -> list[str]:
         return list(dict.fromkeys(candidates))
 
-    local = [cid for cid in file_fn_lookup.get(caller_file_key, {}).get(call_name, []) if cid != fid]
+    def norm_qual(qualname: str) -> str:
+        return qualname.replace("::", ".")
+
+    def class_of(qualname: str) -> str:
+        norm = norm_qual(qualname)
+        return norm.rsplit(".", 1)[0] if "." in norm else ""
+
+    def class_matches(candidate_class: str, want: str) -> bool:
+        return (
+            candidate_class == want
+            or candidate_class.startswith(want + ".")
+            or want.startswith(candidate_class + ".")
+        )
+
+    receiver = None
+    target_name = call_name
+    if "." in call_name:
+        head, rest = call_name.split(".", 1)
+        if head and rest and all(ch.isalnum() or ch in "_$" for ch in head):
+            receiver = head
+            target_name = rest
+
+    local = [cid for cid in file_fn_lookup.get(caller_file_key, {}).get(target_name, []) if cid != fid]
+    candidates = [cid for cid in fn_lookup.get(target_name, []) if cid != fid]
+
+    if receiver:
+        caller_norm = norm_qual(str(nodes.get(fid, {}).get("qualname", "")))
+        class_nodes = {
+            norm_qual(str(n.get("qualname", ""))): n
+            for n in nodes.values()
+            if n.get("type") == "class" and n.get("qualname")
+        }
+        caller_class = ""
+        for cq in class_nodes:
+            if caller_norm == cq or caller_norm.startswith(cq + "."):
+                if len(cq) > len(caller_class):
+                    caller_class = cq
+        if not caller_class and "." in caller_norm:
+            # No class node (e.g. synthetic graphs): first segment is the
+            # outermost class for `Alpha.caller.inner` nested functions.
+            caller_class = caller_norm.split(".", 1)[0]
+
+        def _base_names(cls_name: str) -> list[str]:
+            node = class_nodes.get(cls_name)
+            if node is None:
+                node = next(
+                    (n for q, n in class_nodes.items() if q.rsplit(".", 1)[-1] == cls_name),
+                    None,
+                )
+            out: list[str] = []
+            for base in (node or {}).get("bases", []) or []:
+                simple = norm_qual(str(base)).split(".")[-1].split("[")[0].strip()
+                if simple and simple not in out:
+                    out.append(simple)
+            return out
+
+        def _class_hierarchy(cls_name: str) -> list[str]:
+            out: list[str] = []
+            queue = [cls_name] if cls_name else []
+            seen: set[str] = set()
+            while queue:
+                cur = queue.pop(0)
+                if not cur or cur in seen:
+                    continue
+                seen.add(cur)
+                out.append(cur)
+                queue.extend(_base_names(cur))
+            return out
+
+        strict_receiver = receiver in {"self", "cls", "this", "super", "base"}
+        if receiver in {"self", "cls", "this"}:
+            want_classes = _class_hierarchy(caller_class)
+        elif receiver in {"super", "base"}:
+            want_classes = []
+            if caller_class:
+                for base in _base_names(caller_class):
+                    want_classes.extend(_class_hierarchy(base))
+        else:
+            # Explicit receiver: Beta.target(), obj.m() (unknown type ->
+            # no class match, falls back to bare-name resolution below).
+            want_classes = [receiver]
+
+        for want in want_classes:
+            for pool in (local, candidates):
+                # Exact class wins over nested-class prefix matches.
+                exact = [
+                    cid for cid in pool
+                    if class_of(str(nodes.get(cid, {}).get("qualname", ""))) == want
+                ]
+                if exact:
+                    return ordered(exact)[0]
+                matches = [
+                    cid for cid in pool
+                    if class_matches(class_of(str(nodes.get(cid, {}).get("qualname", ""))), want)
+                    or (
+                        receiver in {"super", "base"}
+                        and class_of(str(nodes.get(cid, {}).get("qualname", ""))).rsplit(".", 1)[-1] == want
+                    )
+                    or (
+                        receiver not in {"self", "cls", "this"}
+                        and class_of(str(nodes.get(cid, {}).get("qualname", ""))).rsplit(".", 1)[-1]
+                        == want.rsplit(".", 1)[-1]
+                    )
+                ]
+                if matches:
+                    return ordered(matches)[0]
+        if strict_receiver and want_classes:
+            # Receiver-aware calls must resolve within the caller's hierarchy;
+            # never fall back to an unrelated same-named method elsewhere.
+            return None
+
     if local:
         # Preserve the legacy "last lexical definition wins" local behavior.
         return ordered(local)[-1]
 
-    candidates = [cid for cid in fn_lookup.get(call_name, []) if cid != fid]
     if not candidates:
         return None
     same_module = [cid for cid in candidates if nodes.get(cid, {}).get("module") == mod_name]

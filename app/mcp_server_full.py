@@ -14,6 +14,7 @@ import re
 import sys
 import threading
 import time
+from pathlib import Path
 from typing import Any
 
 import structlog
@@ -24,6 +25,13 @@ structlog.configure(
     cache_logger_on_first_use=True,
 )
 log = structlog.get_logger()
+
+try:
+    from importlib.metadata import version as _dist_version
+
+    __version__ = _dist_version("colmena-graph-mcp")
+except Exception:  # source checkout without installed metadata
+    __version__ = "0.2.1"
 
 _PROJECT_ROOT = os.path.abspath(os.environ.get("COLMENA_TARGET_REPO") or os.getcwd())
 
@@ -46,6 +54,16 @@ _CURATED_TOOLS = {
     "find_coverage_blindspots",
     "find_hidden_coupling",
 }
+
+
+def _is_link_or_junction(path: str) -> bool:
+    """True for symlinks and Windows junctions (``islink`` misses junctions)."""
+    if os.path.islink(path):
+        return True
+    try:
+        return Path(path).is_junction()
+    except (OSError, RuntimeError):
+        return False
 
 
 def _data_dir() -> str:
@@ -74,7 +92,7 @@ def _safe_path(path: str) -> str | None:
     return None
 
 
-mcp = MCPServer("Colmena-MCP")
+mcp = MCPServer("Colmena-Graph-MCP", version=__version__)
 
 
 def _tool(fn):
@@ -192,13 +210,13 @@ def _source_fingerprint() -> str:
             dirnames[:] = [
                 d for d in dirnames
                 if not _skipped_source_dir(d, _SOURCE_SCAN_SKIP)
-                and not os.path.islink(os.path.join(dirpath, d))
+                and not _is_link_or_junction(os.path.join(dirpath, d))
             ]
             for filename in sorted(filenames):
                 if not is_source_file(filename):
                     continue
                 path = os.path.join(dirpath, filename)
-                if os.path.islink(path):
+                if _is_link_or_junction(path):
                     continue
                 try:
                     st = os.stat(path)
@@ -345,13 +363,15 @@ def _source_tree_sha256(root: str) -> str:
     try:
         for dirpath, dirnames, filenames in os.walk(root):
             dirnames[:] = sorted(
-                name for name in dirnames if not _skipped_source_dir(name, excluded)
+                name for name in dirnames
+                if not _skipped_source_dir(name, excluded)
+                and not _is_link_or_junction(os.path.join(dirpath, name))
             )
             for filename in sorted(filenames):
                 if not filename.endswith(".py"):
                     continue
                 path = os.path.join(dirpath, filename)
-                if os.path.islink(path):
+                if _is_link_or_junction(path):
                     continue
                 rel = os.path.relpath(path, root).replace("\\", "/")
                 digest.update(rel.encode("utf-8"))
@@ -435,7 +455,17 @@ def _coverage_status(cov_path: str) -> dict[str, Any]:
             reason=f"git HEAD changed ({str(stored_head)[:8]} -> {current_head[:8]})",
         )
     elif stored_head and current_head:
-        info["state"] = "fresh"
+        if isinstance(expected_tree, str) and expected_tree:
+            info["state"] = "fresh"
+        else:
+            # Legacy manifest without a tree hash cannot rule out
+            # uncommitted changes at the same HEAD: fail closed.
+            info.update(
+                state="partial",
+                partial=True,
+                reason="legacy coverage manifest without source_tree_sha256; "
+                "uncommitted changes cannot be verified",
+            )
     else:
         info["reason"] = "git HEAD unavailable to verify coverage freshness"
     if partial and info["state"] == "fresh":
@@ -499,7 +529,11 @@ async def search_code(query: str, limit: int = 10) -> str:
     if not graph:
         return json.dumps({"error": "ontology not built"})
     from infra.code_intel import search_symbols
-    return json.dumps(search_symbols(graph, query, limit), indent=2, default=str)
+    try:
+        safe_limit = max(1, min(int(limit), 100))
+    except (TypeError, ValueError):
+        safe_limit = 10
+    return json.dumps(search_symbols(graph, query, safe_limit), indent=2, default=str)
 
 
 @_tool
@@ -553,6 +587,7 @@ async def select_tests(
     if not graph:
         return json.dumps({"error": "ontology not built"})
     from infra.code_intel.test_selector import (
+        format_pytest_command,
         load_line_coverage_from_json,
         observed_coverage_from_line_coverage,
         parse_git_diff_changed_lines,
@@ -618,7 +653,7 @@ async def select_tests(
         )
         selected["fallback_full_suite"] = len(existing_tests) == 0
         selected["pytest_command"] = (
-            "pytest " + " ".join(item["test_file"] for item in existing_tests)
+            format_pytest_command([item["test_file"] for item in existing_tests])
             if existing_tests
             else "pytest tests/"
         )
@@ -735,6 +770,12 @@ async def pack_context(seed_file: str, token_budget: int = 3000, top_k: int = 8,
         }, indent=2)
     from infra.code_intel.context_packer import pack_context as _pack
 
+    try:
+        safe_budget = max(1, min(int(token_budget), 50_000))
+        safe_seed_budget = max(0, min(int(seed_token_budget), 50_000))
+        safe_top_k = max(1, min(int(top_k), 50))
+    except (TypeError, ValueError):
+        return json.dumps({"error": "token_budget/top_k must be integers"})
     cochange = _get_cochange_matrix(max_commits=120, min_count=2)
     try:
         packed = _pack(
@@ -742,9 +783,9 @@ async def pack_context(seed_file: str, token_budget: int = 3000, top_k: int = 8,
             rel_seed,
             root_dir=_PROJECT_ROOT,
             cochange_matrix=cochange,
-            token_budget=token_budget,
-            top_k=top_k,
-            seed_token_budget=seed_token_budget if seed_token_budget > 0 else None,
+            token_budget=safe_budget,
+            top_k=safe_top_k,
+            seed_token_budget=safe_seed_budget if safe_seed_budget > 0 else None,
         )
     except (ValueError, OSError) as exc:
         return json.dumps({"error": str(exc)[:200], "repo_root": _PROJECT_ROOT})
@@ -879,6 +920,53 @@ async def find_circular_dependencies(max_depth: int = 4) -> str:
 
 # GG GRAPH (5) GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
 
+def _mask_cypher_for_limit_scan(query: str) -> str:
+    """Mask string literals, identifiers and comments preserving length/positions."""
+    out = list(query)
+    i = 0
+    n = len(query)
+    while i < n:
+        ch = query[i]
+        if ch in {"'", '"', "`"}:
+            quote = ch
+            out[i] = " "
+            i += 1
+            while i < n:
+                if quote != "`" and query[i] == "\\" and i + 1 < n:
+                    out[i] = out[i + 1] = " "
+                    i += 2
+                    continue
+                if query[i] == quote:
+                    out[i] = " "
+                    i += 1
+                    if quote != "`" and i < n and query[i] == quote:
+                        out[i] = " "
+                        i += 1
+                        continue
+                    break
+                if query[i] != "\n":
+                    out[i] = " "
+                i += 1
+            continue
+        if query.startswith("//", i) or query.startswith("--", i):
+            while i < n and query[i] != "\n":
+                out[i] = " "
+                i += 1
+            continue
+        if query.startswith("/*", i):
+            while i < n:
+                if query.startswith("*/", i):
+                    out[i] = out[i + 1] = " "
+                    i += 2
+                    break
+                if query[i] != "\n":
+                    out[i] = " "
+                i += 1
+            continue
+        i += 1
+    return "".join(out)
+
+
 @_tool
 async def query_code_graph(cypher: str, limit: int = 50) -> str:
     """Execute Cypher against LadybugDB code graph (strictly read-only)."""
@@ -890,9 +978,37 @@ async def query_code_graph(cypher: str, limit: int = 50) -> str:
     if not conn:
         return json.dumps({"error": "LadybugDB not available"})
     try:
-        r = conn.execute(cypher)
+        safe_limit = max(1, min(int(limit), 500))
+    except (TypeError, ValueError):
+        safe_limit = 50
+    try:
+        # Bound materialization in the engine, not just the output slice:
+        # clamp every numeric LIMIT and inject one when the validated query
+        # has none, ignoring LIMIT tokens inside strings/comments/backticks.
+        raw = cypher.strip()
+        if raw.endswith(";"):
+            raw = raw[:-1].rstrip()
+        masked = _mask_cypher_for_limit_scan(raw)
+        limit_tokens = list(re.finditer(r"\bLIMIT\b", masked, re.IGNORECASE))
+        numeric_limits = list(re.finditer(r"\bLIMIT\s+(\d+)\b", masked, re.IGNORECASE))
+        if len(numeric_limits) < len(limit_tokens):
+            return json.dumps({"error": "LIMIT must be an integer literal"})
+        if numeric_limits:
+            parts: list[str] = []
+            last = 0
+            for match in numeric_limits:
+                start, end = match.span(1)
+                parts.append(raw[last:start])
+                parts.append(str(min(int(match.group(1)), safe_limit)))
+                last = end
+            parts.append(raw[last:])
+            exec_cypher = "".join(parts)
+        else:
+            # Newline protects against a trailing // line comment swallowing LIMIT.
+            exec_cypher = f"{raw}\nLIMIT {safe_limit}"
+        r = conn.execute(exec_cypher)
         rows = r.get_all() if hasattr(r, 'get_all') else []
-        clean = [[str(c) if not isinstance(c, (int, float, bool)) else c for c in row] for row in rows[:limit]]
+        clean = [[str(c) if not isinstance(c, (int, float, bool)) else c for c in row] for row in rows[:safe_limit]]
         return json.dumps({"data": clean}, indent=2, default=str)
     except Exception as e:
         return json.dumps({"error": str(e)[:300]})
@@ -907,9 +1023,13 @@ async def find_hot_functions(threshold: int = 10, limit: int = 20) -> str:
     if not conn:
         return json.dumps({"error": "LadybugDB not available"})
     try:
+        safe_limit = max(1, min(int(limit), 500))
+    except (TypeError, ValueError):
+        safe_limit = 20
+    try:
         r = conn.execute("MATCH (f:CodeFunction) WHERE f.complexity > $threshold"
                          " RETURN f.name, f.module, f.complexity ORDER BY f.complexity DESC LIMIT $limit",
-                         {"threshold": threshold, "limit": limit})
+                         {"threshold": threshold, "limit": safe_limit})
         rows = r.get_all() if hasattr(r, 'get_all') else []
         return json.dumps([{"name": str(r[0]), "module": str(r[1]), "complexity": r[2]} for r in rows], indent=2)
     except Exception as e:
@@ -1026,6 +1146,91 @@ async def get_system_health() -> str:
     return json.dumps(result, indent=2, default=str)
 
 
+_READ_MAX_BYTES = 10 * 1024 * 1024
+_READ_SECRET_SUFFIXES = (
+    ".pem", ".key", ".p12", ".pfx", ".ppk", ".p8", ".jks",
+    ".keystore", ".tfstate", ".tfvars",
+)
+_READ_SECRET_BASENAMES = {
+    ".npmrc",
+    ".pypirc",
+    ".netrc",
+    ".git-credentials",
+    ".yarnrc.yml",
+    ".envrc",
+    "credentials",
+    "credentials.json",
+    "credentials.ini",
+    "auth.json",
+    "secrets.json",
+    "secrets.yaml",
+    "secrets.yml",
+    "service-account.json",
+}
+_READ_SECRET_DIRS = {".git", ".ssh", ".aws", ".kube", ".docker", ".gnupg"}
+_READ_ENV_TEMPLATE_BASENAMES = {".env.example", ".env.sample", ".env.template"}
+_SECRET_SUFFIX_RE = re.compile(
+    r"\.(?:pem|key|p12|pfx|ppk|p8|jks|keystore|tfstate|tfvars)(?:\.|$)"
+)
+
+
+def _read_parts_denied(rel: str) -> bool:
+    parts = [p for p in rel.replace("\\", "/").split("/") if p not in ("", ".")]
+    lower = [p.lower() for p in parts]
+    if any(p in _READ_SECRET_DIRS for p in lower):
+        if not (lower and lower[-1] in _READ_ENV_TEMPLATE_BASENAMES):
+            return True
+    basename = lower[-1] if lower else ""
+    if not basename:
+        return False
+    if basename in _READ_ENV_TEMPLATE_BASENAMES:
+        return False
+    if basename.startswith(".env") or basename.endswith(".env") or ".env." in basename:
+        return True
+    if basename in _READ_SECRET_BASENAMES:
+        return True
+    if basename.startswith(("credentials", "service-account")):
+        return True
+    if _SECRET_SUFFIX_RE.search(basename):
+        return True
+    if basename.startswith(("id_rsa", "id_ed25519", "id_ecdsa", "id_dsa")) and not basename.endswith(".pub"):
+        return True
+    if "secret" in basename:
+        return True
+    if len(lower) >= 2 and lower[-2] == ".docker" and basename == "config.json":
+        return True
+    return False
+
+
+def _read_denied(safe: str, requested: str | None = None) -> bool:
+    """Secret policy for read_file: traversal containment is not enough.
+
+    ``COLMENA_ALLOW_SECRET_FILES=1`` opts out (explicit operator choice);
+    by default, credentials-shaped files inside the repo are denied. Both the
+    resolved path and the lexically requested path are checked so a symlink
+    named ``.env`` cannot alias a benign file.
+    """
+    if os.environ.get("COLMENA_ALLOW_SECRET_FILES", "").strip().lower() in {
+        "1", "true", "yes", "on",
+    }:
+        return False
+    root = os.path.realpath(_PROJECT_ROOT)
+    candidates = [safe]
+    if requested:
+        req_abs = requested if os.path.isabs(requested) else os.path.join(root, requested)
+        candidates.append(os.path.normpath(req_abs))
+    for candidate in candidates:
+        try:
+            rel = os.path.relpath(candidate, root)
+        except ValueError:
+            return True
+        if rel == ".." or rel.startswith(".." + os.sep) or os.path.isabs(rel):
+            return True
+        if _read_parts_denied(rel):
+            return True
+    return False
+
+
 @_tool
 async def read_file(path: str, offset: int = 0, limit: int = 100) -> str:
     """Read lines from a file within the project."""
@@ -1034,17 +1239,37 @@ async def read_file(path: str, offset: int = 0, limit: int = 100) -> str:
         return json.dumps({"error": "path outside project root"})
     if not os.path.exists(safe):
         return json.dumps({"error": "file not found"})
+    if not os.path.isfile(safe):
+        return json.dumps({"error": "not a file"})
+    if _read_denied(safe, path):
+        return json.dumps({"error": "path denied by read_file secret policy", "path": safe})
     try:
+        size = os.path.getsize(safe)
+        if size > _READ_MAX_BYTES:
+            return json.dumps({
+                "error": "file too large for read_file",
+                "path": safe,
+                "size_bytes": size,
+                "max_bytes": _READ_MAX_BYTES,
+            })
         safe_offset = max(0, int(offset))
         safe_limit = max(1, min(int(limit), 500))
+        selected: list[str] = []
+        total_lines = 0
         with open(safe, 'r', encoding='utf-8', errors='replace') as f:
-            lines = f.readlines()
-        selected = lines[safe_offset:safe_offset + safe_limit]
+            for idx, line in enumerate(f):
+                total_lines = idx + 1
+                if safe_offset <= idx < safe_offset + safe_limit:
+                    selected.append(line)
         numbered = "\n".join(
             f"{safe_offset + i + 1:4d} {line.rstrip()}" for i, line in enumerate(selected)
         )
-        return json.dumps({"path": safe, "total_lines": len(lines),
-                           "content": numbered}, indent=2)
+        payload: dict[str, Any] = {"path": safe, "total_lines": total_lines}
+        if len(numbered) > 200_000:
+            numbered = numbered[:200_000] + "\n... (truncated)"
+            payload["truncated"] = True
+        payload["content"] = numbered
+        return json.dumps(payload, indent=2)
     except Exception as e:
         return json.dumps({"error": str(e)[:200]})
 
@@ -1052,9 +1277,22 @@ async def read_file(path: str, offset: int = 0, limit: int = 100) -> str:
 # ── Entry point ──────────────────────────────────────────────────────────────
 
 def main() -> None:
+    if any(arg in sys.argv for arg in ("--version", "-V")):
+        print(f"colmena-graph-mcp {__version__}")
+        return
+    if any(arg in sys.argv for arg in ("--help", "-h")):
+        print(
+            "Usage: colmena-graph-mcp [--full]\n\n"
+            "Colmena MCP server (stdio). Clients launch this command; "
+            "it waits for MCP messages on stdin.\n"
+            "  --full       expose the full 18-tool profile (LadybugDB tools)\n"
+            "  --version    print version and exit\n"
+            "  --help       print this help and exit"
+        )
+        return
     if "--full" in sys.argv:
         sys.argv = [arg for arg in sys.argv if arg != "--full"]
-    log.info("colmena-mcp.starting", profile="full" if _FULL_MODE else "curated")
+    log.info("colmena-graph-mcp.starting", profile="full" if _FULL_MODE else "curated")
     mcp.run()
 
 

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -33,7 +34,9 @@ if str(ROOT) not in sys.path:
 from scripts import benchmark_e2e as bench  # noqa: E402
 
 _PASS_COUNT_RE = re.compile(r"(\d+) passed")
-_TEST_LINE_RE = re.compile(r"^(tests/\S+::\S+)\s+(?:PASSED|FAILED|ERROR)")
+_TEST_LINE_RE = re.compile(
+    r"^(tests/[^\s:]+::\S+)\s+(?:PASSED|FAILED|ERROR)", re.MULTILINE
+)
 
 
 def _extract(repo: Path, commit: str, dest: Path) -> bool:
@@ -42,9 +45,18 @@ def _extract(repo: Path, commit: str, dest: Path) -> bool:
 
 def _run_pytest(python: str, snapshot: Path, args: list[str], timeout: float = 600.0) -> tuple[int, str, float]:
     started = time.perf_counter()
+    env = os.environ.copy()
+    # Import the package under test from the snapshot (src-layout repos like
+    # click need snapshot/src; flat-layout repos need the snapshot root), not
+    # from any installed copy in the benchmark environment.
+    entries = [str(snapshot / "src") if (snapshot / "src").is_dir() else str(snapshot)]
+    if env.get("PYTHONPATH"):
+        entries.append(env["PYTHONPATH"])
+    env["PYTHONPATH"] = os.pathsep.join(entries)
     proc = subprocess.run(
         [python, "-m", "pytest", *args],
         cwd=str(snapshot),
+        env=env,
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -75,7 +87,13 @@ def _run_repo(
             child = root / f"c{index}"
             if not (_extract(repo, commit["parent"], parent) and _extract(repo, commit["sha"], child)):
                 continue
-            rc, out, baseline_s = _run_pytest(python, parent, ["-q", "--testmon", "--tb=no"])
+            # --testmon-forceselect keeps selection active even when the
+            # repository's pytest addopts use -m/-k selectors (e.g. click's
+            # `-m 'not stress'`), while still honoring those selectors.
+            rc, out, baseline_s = _run_pytest(
+                python, parent,
+                ["-q", "--testmon", "--testmon-forceselect", "--tb=no", "--color=no"],
+            )
             match = _PASS_COUNT_RE.search(out)
             total_tests = int(match.group(1)) if match else 0
             if rc != 0 or total_tests == 0:
@@ -87,7 +105,11 @@ def _run_repo(
                 continue
             _copy_files(child, parent, commit["files"])
             rc2, out2, selected_s = _run_pytest(
-                python, parent, ["-v", "--testmon", "--tb=no", "-p", "no:cacheprovider"]
+                python, parent,
+                [
+                    "-v", "--testmon", "--testmon-forceselect", "--tb=no",
+                    "--color=no", "-p", "no:cacheprovider",
+                ],
             )
             selected = sorted(set(_TEST_LINE_RE.findall(out2)))
             changed_tests = [

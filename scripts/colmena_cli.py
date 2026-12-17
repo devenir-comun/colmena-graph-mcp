@@ -97,17 +97,19 @@ def _python_source_snapshot(root: Path) -> tuple[float | None, str]:
     latest: float | None = None
     entries: list[str] = []
     try:
-        from infra.code_intel.ast_parser import is_skipped_dir, is_source_file
+        from infra.code_intel.ast_parser import _is_link_or_junction, is_skipped_dir, is_source_file
         for dirpath, dirnames, filenames in os.walk(root):
             dirnames[:] = [
                 d for d in dirnames
                 if not is_skipped_dir(d, _WALK_SKIP_DIRS)
-                and not os.path.islink(os.path.join(dirpath, d))
+                and not _is_link_or_junction(os.path.join(dirpath, d))
             ]
             for filename in filenames:
                 if not is_source_file(filename):
                     continue
                 path = os.path.join(dirpath, filename)
+                if _is_link_or_junction(path):
+                    continue
                 try:
                     st = os.stat(path)
                 except OSError:
@@ -744,41 +746,147 @@ def cmd_audit(args) -> int:
     return 0
 
 
+def _mcp_launch() -> tuple[str, list[str]]:
+    """Return a stable (command, args) pair for launching the MCP server.
+
+    Under ``uvx`` the interpreter lives in an ephemeral cache archive that
+    can be deleted at any time, so emitting ``sys.executable`` there
+    produces a config that dies with the cache. Emit ``uvx`` instead.
+    In a pip/pipx/``uv tool`` install the ``colmena-graph-mcp`` console entry
+    point next to the interpreter is stable. Only a bare source checkout
+    falls back to ``python -m app.mcp_server_full`` (``-P`` prevents the
+    target repo from shadowing the installed packages via sys.path[0]).
+    """
+    exe = Path(sys.executable)
+    normalized = str(exe).replace("\\", "/").lower()
+    # uv cache layouts: Windows %LOCALAPPDATA%/uv/cache/archive-v0/...,
+    # Linux ~/.cache/uv/archive-v0/..., custom UV_CACHE_DIR, or the
+    # __uv_cache__ placeholder used in tests. The archive-v0 segment is
+    # present even when UV_CACHE_DIR points elsewhere.
+    parts = [p for p in normalized.split("/") if p]
+    is_uv_cache = (
+        "__uv_cache__" in normalized
+        or "archive-v0" in parts
+        or any(
+            {a, b} in ({"uv", "cache"}, {"uv", "caches"}, {"uv", ".cache"})
+            for a, b in zip(parts, parts[1:])
+        )
+    )
+    if not is_uv_cache and os.environ.get("UV_CACHE_DIR"):
+        env_cache = (
+            os.path.normcase(os.path.abspath(os.environ["UV_CACHE_DIR"]))
+            .replace("\\", "/").lower().rstrip("/")
+        )
+        if env_cache and normalized.startswith(env_cache + "/"):
+            is_uv_cache = True
+    if is_uv_cache:
+        return "uvx", ["--from", "colmena-graph-mcp", "colmena-graph-mcp"]
+    entry = exe.with_name("colmena-graph-mcp.exe" if os.name == "nt" else "colmena-graph-mcp")
+    if entry.is_file():
+        return str(entry), []
+    return str(exe), ["-P", "-m", "app.mcp_server_full"]
+
+
 def _mcp_config(root: Path, full: bool, client: str = "opencode") -> dict:
     env = {"COLMENA_TARGET_REPO": str(root)}
     if full:
         env["COLMENA_MCP_FULL"] = "1"
+    command, args = _mcp_launch()
     if client == "claude":
         return {
             "mcpServers": {
                 "colmena": {
-                    "command": sys.executable,
-                    "args": ["-P", "-m", "app.mcp_server_full"],
+                    "command": command,
+                    "args": args,
                     "env": env,
                 }
             }
         }
+    # OpenCode (current schema) reads ``mcp.servers.*`` from
+    # ``opencode.json``/``opencode.jsonc`` in the project root. The legacy
+    # flat ``mcp.colmena`` shape and ``.colmena/mcp.opencode.json`` were
+    # never loaded by OpenCode.
     return {
         "mcp": {
-            "colmena": {
-                "type": "local",
-                # -P prevents the target repo (cwd) from shadowing the installed
-                # `app`/`core`/`infra`/`scripts` packages via sys.path[0].
-                "command": [sys.executable, "-P", "-m", "app.mcp_server_full"],
-                "cwd": str(root),
-                "environment": env,
+            "servers": {
+                "colmena": {
+                    "type": "local",
+                    "command": [command, *args],
+                    "cwd": str(root),
+                    "environment": env,
+                }
             }
         }
     }
 
 
+def _strip_jsonc(text: str) -> str:
+    """Strip // and /* */ comments from JSONC while respecting strings."""
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    quote: str | None = None
+    while i < n:
+        ch = text[i]
+        if quote is not None:
+            out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                out.append(text[i + 1])
+                i += 2
+                continue
+            if ch == quote:
+                quote = None
+            i += 1
+            continue
+        if ch in {'"', "'"}:
+            quote = ch
+            out.append(ch)
+            i += 1
+            continue
+        if text.startswith("//", i):
+            while i < n and text[i] not in "\r\n":
+                i += 1
+            continue
+        if text.startswith("/*", i):
+            i += 2
+            while i < n and not text.startswith("*/", i):
+                i += 1
+            i += 2
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
 def _read_json_mapping(path: Path) -> dict:
     if not path.is_file():
         return {}
-    data = json.loads(path.read_text(encoding="utf-8"))
+    raw = path.read_text(encoding="utf-8-sig")
+    data = json.loads(_strip_jsonc(raw))
     if not isinstance(data, dict):
         raise ValueError(f"{path} is not a JSON object")
     return data
+
+
+def _safe_write_text(path: Path, root: Path, text: str) -> None:
+    """Write atomically and refuse symlink/hardlink escapes outside root."""
+    root_real = Path(os.path.realpath(str(root)))
+    target_real = Path(os.path.realpath(str(path)))
+    if not (target_real == root_real or root_real in target_real.parents):
+        raise ValueError(f"refusing to write outside project root: {path}")
+    parent_real = Path(os.path.realpath(str(path.parent)))
+    if not (parent_real == root_real or root_real in parent_real.parents):
+        raise ValueError(f"refusing to write outside project root: {path}")
+    tmp = path.with_name(f"{path.name}.tmp.{os.getpid()}")
+    try:
+        tmp.write_text(text, encoding="utf-8")
+        os.replace(tmp, path)
+    except Exception:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+        raise
 
 
 def cmd_mcp_install(args) -> int:
@@ -800,12 +908,37 @@ def cmd_mcp_install(args) -> int:
                 print(f"Cannot update {out}: mcpServers is not an object", file=sys.stderr)
                 return 1
             servers.update(config["mcpServers"])
-            out.write_text(json.dumps(existing, indent=2) + "\n", encoding="utf-8")
+            try:
+                _safe_write_text(out, root, json.dumps(existing, indent=2) + "\n")
+            except (OSError, ValueError) as exc:
+                print(f"Cannot write {out}: {exc}", file=sys.stderr)
+                return 1
         else:
-            colmena_dir = root / ".colmena"
-            colmena_dir.mkdir(parents=True, exist_ok=True)
-            out = colmena_dir / "mcp.opencode.json"
-            out.write_text(text + "\n", encoding="utf-8")
+            json_path = root / "opencode.json"
+            jsonc_path = root / "opencode.jsonc"
+            out = json_path if json_path.exists() or not jsonc_path.exists() else jsonc_path
+            try:
+                existing = _read_json_mapping(out)
+            except (OSError, ValueError) as exc:
+                print(f"Cannot update {out}: {exc}", file=sys.stderr)
+                return 1
+            mcp_cfg = existing.setdefault("mcp", {})
+            if not isinstance(mcp_cfg, dict):
+                print(f"Cannot update {out}: 'mcp' is not an object", file=sys.stderr)
+                return 1
+            # Drop the legacy flat V1 entry this tool used to emit; it is
+            # superseded by mcp.servers.colmena below.
+            mcp_cfg.pop("colmena", None)
+            servers = mcp_cfg.setdefault("servers", {})
+            if not isinstance(servers, dict):
+                print(f"Cannot update {out}: 'mcp.servers' is not an object", file=sys.stderr)
+                return 1
+            servers.update(config["mcp"]["servers"])
+            try:
+                _safe_write_text(out, root, json.dumps(existing, indent=2) + "\n")
+            except (OSError, ValueError) as exc:
+                print(f"Cannot write {out}: {exc}", file=sys.stderr)
+                return 1
         print(f"Wrote {out}", file=sys.stderr)
     return 0
 
@@ -829,6 +962,15 @@ def cmd_serve(args) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Colmena MCP CLI")
+    try:
+        from importlib.metadata import version as _dist_version
+
+        _cli_version = _dist_version("colmena-graph-mcp")
+    except Exception:  # source checkout without installed metadata
+        _cli_version = "0.2.1"
+    parser.add_argument(
+        "--version", action="version", version=f"colmena-graph-mcp {_cli_version}"
+    )
     sub = parser.add_subparsers(dest="command")
 
     p = sub.add_parser("init", help="Initialize a .colmena workspace")
