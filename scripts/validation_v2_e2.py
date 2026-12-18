@@ -56,7 +56,8 @@ def _is_test_file(rel: str) -> bool:
 
 def _git(repo: Path, *args: str, timeout: float = 300) -> subprocess.CompletedProcess:
     return subprocess.run(
-        ["git", "-C", str(repo), *args], capture_output=True, text=True, timeout=timeout,
+        ["git", "-C", str(repo), *args], capture_output=True, text=True,
+        encoding="utf-8", errors="replace", timeout=timeout,
     )
 
 
@@ -90,26 +91,26 @@ class Runner:
             env["PYTHONPATH"] = str(self.wt / "src") + os.pathsep + env.get("PYTHONPATH", "")
             r = subprocess.run(
                 [sys.executable, "-m", "pytest", "-q", "--tb=no", "-p", "no:cacheprovider", rel],
-                cwd=self.wt, capture_output=True, text=True, timeout=600, env=env,
+                cwd=self.wt, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600, env=env,
             )
             return r.returncode == 0, (r.stdout + r.stderr)[-2000:]
         if self.kind == "go":
             pkg_dir = str(Path(rel).parent)
             r = subprocess.run(
                 ["go", "test", f"./{pkg_dir}/..."],
-                cwd=self.wt, capture_output=True, text=True, timeout=900,
+                cwd=self.wt, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900,
             )
             return r.returncode == 0, (r.stdout + r.stderr)[-2000:]
         if self.kind == "vitest":
             r = subprocess.run(
                 ["npx", "vitest", "run", rel],
-                cwd=self.wt, capture_output=True, text=True, timeout=900,
+                cwd=self.wt, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900,
             )
             return r.returncode == 0, (r.stdout + r.stderr)[-2000:]
         if self.kind == "cargo":
             r = subprocess.run(
                 ["cargo", "test", "--quiet"],
-                cwd=self.wt, capture_output=True, text=True, timeout=1800,
+                cwd=self.wt, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1800,
             )
             return r.returncode == 0, (r.stdout + r.stderr)[-2000:]
         raise ValueError(self.kind)
