@@ -1,0 +1,72 @@
+{
+  "zod": {
+    "url": "https://github.com/colinhacks/zod.git",
+    "pin_kind": "tag",
+    "tag": "v4.6.7",
+    "commit_date": "2026-10-12",
+    "sha": "b500a2ee95134f81d74da7911d7378dd2853d042"
+  },
+  "trpc": {
+    "url": "https://github.com/trpc/trpc.git",
+    "pin_kind": "tag",
+    "tag": "v11.37.1",
+    "commit_date": "2026-12-17",
+    "sha": "933338b6684c2ac1de55672384d5d0d507ee5089"
+  },
+  "axios": {
+    "url": "https://github.com/axios/axios.git",
+    "pin_kind": "tag",
+    "tag": "v1.22.0",
+    "commit_date": "2026-12-02",
+    "sha": "c3ce6ee3de8fe82bed2141f14846e2722021865a"
+  },
+  "preact": {
+    "url": "https://github.com/preactjs/preact.git",
+    "pin_kind": "tag",
+    "tag": "11.3.0",
+    "commit_date": "2026-12-05",
+    "sha": "961992ede77efea32797e0ed466eca2e5b492773"
+  },
+  "gin": {
+    "url": "https://github.com/gin-gonic/gin.git",
+    "pin_kind": "tag",
+    "tag": "v1.12.0",
+    "commit_date": "2026-02-28",
+    "sha": "73726dc606796a025971fe451f0aa6f1b9b847f6"
+  },
+  "chi": {
+    "url": "https://github.com/go-chi/chi.git",
+    "pin_kind": "tag",
+    "tag": "v5.5.0",
+    "commit_date": "2026-10-14",
+    "sha": "3a33ba578e0dd93444e0ff386cc26e665d92e31e"
+  },
+  "axum": {
+    "url": "https://github.com/tokio-rs/axum.git",
+    "pin_kind": "tag",
+    "tag": "axum-v0.8.9",
+    "commit_date": "2026-04-06",
+    "sha": "c59208c86fded335cd85e388030ad59347b0e5ae"
+  },
+  "clap": {
+    "url": "https://github.com/clap-rs/clap.git",
+    "pin_kind": "tag",
+    "tag": "v4.6.10",
+    "commit_date": "2026-11-24",
+    "sha": "54fac10c7b2287eed9eff478105f86dc69aaf0a4"
+  },
+  "click": {
+    "url": "https://github.com/pallets/click.git",
+    "pin_kind": "tag",
+    "tag": "8.5.1",
+    "commit_date": "2026-11-05",
+    "sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+  },
+  "rich": {
+    "url": "https://github.com/Textualize/rich.git",
+    "pin_kind": "tag",
+    "tag": "v15.0.0",
+    "commit_date": "2026-04-12",
+    "sha": "6ac483cbea39cab124dfd3483bba70ffafb71050"
+  }
+}
