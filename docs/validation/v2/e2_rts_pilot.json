@@ -1,0 +1,681 @@
+{
+  "experiment": "E2",
+  "claim_label": "pilot (target below powered N=50/repo unless confirmed counters reach it)",
+  "depths": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "per_repo": [
+    {
+      "repo": "click",
+      "kind": "pytest",
+      "funnel": {
+        "candidates_fix_subject": 396,
+        "eligible_src_test": 52,
+        "attempted": 52,
+        "confirmed": 2
+      },
+      "confirmed": [
+        {
+          "sha": "99ef35e3b4919b5dc33d1ee4b1e04b437b6307a5",
+          "parent": "14fa50aefbfe7b8b1b978d7ea8c02f5b14d60032",
+          "src_files": [
+            "click/exceptions.py"
+          ],
+          "failing_test_files": [
+            "tests/test_arguments.py",
+            "tests/test_options.py"
+          ],
+          "depths": {
+            "1": {
+              "caught": false,
+              "recall_failing_files": 0.0,
+              "selected_n": 0,
+              "reduction_pct": 100.0,
+              "fallback_full": true
+            },
+            "2": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 14,
+              "reduction_pct": 12.5,
+              "fallback_full": false
+            },
+            "3": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 14,
+              "reduction_pct": 12.5,
+              "fallback_full": false
+            },
+            "4": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 14,
+              "reduction_pct": 12.5,
+              "fallback_full": false
+            },
+            "5": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 14,
+              "reduction_pct": 12.5,
+              "fallback_full": false
+            }
+          }
+        },
+        {
+          "sha": "e4bb120808d6effa31d7291da5c72f09511de564",
+          "parent": "70c449386b91261f4c5fa43b87f0a84692535525",
+          "src_files": [
+            "click/core.py",
+            "click/formatting.py"
+          ],
+          "failing_test_files": [
+            "tests/test_options.py"
+          ],
+          "depths": {
+            "1": {
+              "caught": false,
+              "recall_failing_files": 0.0,
+              "selected_n": 8,
+              "reduction_pct": 50.0,
+              "fallback_full": false
+            },
+            "2": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 14,
+              "reduction_pct": 12.5,
+              "fallback_full": false
+            },
+            "3": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 14,
+              "reduction_pct": 12.5,
+              "fallback_full": false
+            },
+            "4": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 14,
+              "reduction_pct": 12.5,
+              "fallback_full": false
+            },
+            "5": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 14,
+              "reduction_pct": 12.5,
+              "fallback_full": false
+            }
+          }
+        }
+      ],
+      "depth_curve": {
+        "1": {
+          "caught_rate": 0.0,
+          "mean_recall_failing_files": 0.0,
+          "mean_reduction_pct": 75.0,
+          "n": 2
+        },
+        "2": {
+          "caught_rate": 1.0,
+          "mean_recall_failing_files": 1.0,
+          "mean_reduction_pct": 12.5,
+          "n": 2
+        },
+        "3": {
+          "caught_rate": 1.0,
+          "mean_recall_failing_files": 1.0,
+          "mean_reduction_pct": 12.5,
+          "n": 2
+        },
+        "4": {
+          "caught_rate": 1.0,
+          "mean_recall_failing_files": 1.0,
+          "mean_reduction_pct": 12.5,
+          "n": 2
+        },
+        "5": {
+          "caught_rate": 1.0,
+          "mean_recall_failing_files": 1.0,
+          "mean_reduction_pct": 12.5,
+          "n": 2
+        }
+      },
+      "coverage_arm": "NOT_RUN",
+      "testmon_replica": "NOT_RUN",
+      "seconds": 203.0,
+      "environment": {
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.14.4"
+      }
+    },
+    {
+      "repo": "gin",
+      "kind": "go",
+      "funnel": {
+        "candidates_fix_subject": 311,
+        "eligible_src_test": 65,
+        "attempted": 65,
+        "confirmed": 10
+      },
+      "confirmed": [
+        {
+          "sha": "db9174ae0c2587fe1c755def0f88cb9aba9e9641",
+          "parent": "0f951956d0b8b4b459a2f46bcd4e7118f0306210",
+          "src_files": [
+            "binding/form_mapping.go"
+          ],
+          "failing_test_files": [
+            "binding/form_mapping_test.go"
+          ],
+          "depths": {
+            "1": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 8,
+              "reduction_pct": 73.33,
+              "fallback_full": false
+            },
+            "2": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 8,
+              "reduction_pct": 73.33,
+              "fallback_full": false
+            },
+            "3": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 8,
+              "reduction_pct": 73.33,
+              "fallback_full": false
+            },
+            "4": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 8,
+              "reduction_pct": 73.33,
+              "fallback_full": false
+            },
+            "5": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 8,
+              "reduction_pct": 73.33,
+              "fallback_full": false
+            }
+          }
+        },
+        {
+          "sha": "eab47b5423b67608ffe099ce2f851f3d48ef4a96",
+          "parent": "deb83b6365cf1b95f50929492f6058c94a6ff274",
+          "src_files": [
+            "binding/protobuf.go"
+          ],
+          "failing_test_files": [
+            "binding/binding_test.go"
+          ],
+          "depths": {
+            "1": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 13,
+              "reduction_pct": 65.79,
+              "fallback_full": false
+            },
+            "2": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 13,
+              "reduction_pct": 65.79,
+              "fallback_full": false
+            },
+            "3": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 13,
+              "reduction_pct": 65.79,
+              "fallback_full": false
+            },
+            "4": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 13,
+              "reduction_pct": 65.79,
+              "fallback_full": false
+            },
+            "5": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 13,
+              "reduction_pct": 65.79,
+              "fallback_full": false
+            }
+          }
+        },
+        {
+          "sha": "44d0dd70924dd154e3b98bc340accc53484efa9c",
+          "parent": "49f45a542719df661bd71dd48f1595f0bc1ff6f7",
+          "src_files": [
+            "binding/form_mapping.go"
+          ],
+          "failing_test_files": [
+            "binding/form_mapping_test.go"
+          ],
+          "depths": {
+            "1": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 8,
+              "reduction_pct": 79.49,
+              "fallback_full": false
+            },
+            "2": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 8,
+              "reduction_pct": 79.49,
+              "fallback_full": false
+            },
+            "3": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 8,
+              "reduction_pct": 79.49,
+              "fallback_full": false
+            },
+            "4": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 8,
+              "reduction_pct": 79.49,
+              "fallback_full": false
+            },
+            "5": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 8,
+              "reduction_pct": 79.49,
+              "fallback_full": false
+            }
+          }
+        },
+        {
+          "sha": "3dc1cd6572b4e3a0cd170a15debe546c2c72294f",
+          "parent": "9f598a31aafb92d675f38f1c8371e4ac76f858bf",
+          "src_files": [
+            "binding/form_mapping.go"
+          ],
+          "failing_test_files": [
+            "binding/form_mapping_test.go"
+          ],
+          "depths": {
+            "1": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 8,
+              "reduction_pct": 79.49,
+              "fallback_full": false
+            },
+            "2": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 8,
+              "reduction_pct": 79.49,
+              "fallback_full": false
+            },
+            "3": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 8,
+              "reduction_pct": 79.49,
+              "fallback_full": false
+            },
+            "4": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 8,
+              "reduction_pct": 79.49,
+              "fallback_full": false
+            },
+            "5": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 8,
+              "reduction_pct": 79.49,
+              "fallback_full": false
+            }
+          }
+        },
+        {
+          "sha": "82bcd6d39bfe9c22032764ff3b0b6f8ef1673e49",
+          "parent": "86ff4a64c7efe1a1c875529835eeef9e15de1e86",
+          "src_files": [
+            "binding/default_validator.go"
+          ],
+          "failing_test_files": [
+            "binding/validate_test.go"
+          ],
+          "depths": {
+            "1": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 20,
+              "reduction_pct": 48.72,
+              "fallback_full": false
+            },
+            "2": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 20,
+              "reduction_pct": 48.72,
+              "fallback_full": false
+            },
+            "3": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 20,
+              "reduction_pct": 48.72,
+              "fallback_full": false
+            },
+            "4": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 20,
+              "reduction_pct": 48.72,
+              "fallback_full": false
+            },
+            "5": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 20,
+              "reduction_pct": 48.72,
+              "fallback_full": false
+            }
+          }
+        },
+        {
+          "sha": "d4e413648824333726ef65de5defc457e9dbf095",
+          "parent": "8790d08909fc4d193c6c787c9c72f3089168f411",
+          "src_files": [
+            "binding/query.go"
+          ],
+          "failing_test_files": [
+            "binding/query_test.go"
+          ],
+          "depths": {
+            "1": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 10,
+              "reduction_pct": 75.0,
+              "fallback_full": false
+            },
+            "2": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 10,
+              "reduction_pct": 75.0,
+              "fallback_full": false
+            },
+            "3": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 10,
+              "reduction_pct": 75.0,
+              "fallback_full": false
+            },
+            "4": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 10,
+              "reduction_pct": 75.0,
+              "fallback_full": false
+            },
+            "5": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 10,
+              "reduction_pct": 75.0,
+              "fallback_full": false
+            }
+          }
+        },
+        {
+          "sha": "28e57f58b184b2305ace192e02496bb89f6fd8cb",
+          "parent": "3cb30679b5e3021db16c776ed7e70d380586e9ce",
+          "src_files": [
+            "binding/form_mapping.go"
+          ],
+          "failing_test_files": [
+            "binding/form_mapping_test.go"
+          ],
+          "depths": {
+            "1": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 8,
+              "reduction_pct": 78.95,
+              "fallback_full": false
+            },
+            "2": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 8,
+              "reduction_pct": 78.95,
+              "fallback_full": false
+            },
+            "3": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 8,
+              "reduction_pct": 78.95,
+              "fallback_full": false
+            },
+            "4": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 8,
+              "reduction_pct": 78.95,
+              "fallback_full": false
+            },
+            "5": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 8,
+              "reduction_pct": 78.95,
+              "fallback_full": false
+            }
+          }
+        },
+        {
+          "sha": "c3d1092b3b48addf6f9cd00fe274ec3bd14650eb",
+          "parent": "9968c4bf9d5a99edc3eee2c068a4c9160ece8915",
+          "src_files": [
+            "binding/form_mapping.go"
+          ],
+          "failing_test_files": [
+            "binding/form_mapping_test.go"
+          ],
+          "depths": {
+            "1": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 8,
+              "reduction_pct": 80.0,
+              "fallback_full": false
+            },
+            "2": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 8,
+              "reduction_pct": 80.0,
+              "fallback_full": false
+            },
+            "3": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 8,
+              "reduction_pct": 80.0,
+              "fallback_full": false
+            },
+            "4": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 8,
+              "reduction_pct": 80.0,
+              "fallback_full": false
+            },
+            "5": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 8,
+              "reduction_pct": 80.0,
+              "fallback_full": false
+            }
+          }
+        },
+        {
+          "sha": "b917b14ff9d189f16a7492be79d123a47806ee19",
+          "parent": "fad706f1216e6d12bdd51d28d5a40ec27e6c6453",
+          "src_files": [
+            "binding/form_mapping.go"
+          ],
+          "failing_test_files": [
+            "binding/form_mapping_test.go"
+          ],
+          "depths": {
+            "1": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 9,
+              "reduction_pct": 78.05,
+              "fallback_full": false
+            },
+            "2": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 9,
+              "reduction_pct": 78.05,
+              "fallback_full": false
+            },
+            "3": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 9,
+              "reduction_pct": 78.05,
+              "fallback_full": false
+            },
+            "4": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 9,
+              "reduction_pct": 78.05,
+              "fallback_full": false
+            },
+            "5": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 9,
+              "reduction_pct": 78.05,
+              "fallback_full": false
+            }
+          }
+        },
+        {
+          "sha": "5c00df8afadd06cc5be530dde00fe6d9fa4a2e4a",
+          "parent": "db309081bc5c137b2aa15701ef53f7f19788da25",
+          "src_files": [
+            "render/data.go"
+          ],
+          "failing_test_files": [
+            "render/render_test.go"
+          ],
+          "depths": {
+            "1": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 6,
+              "reduction_pct": 85.37,
+              "fallback_full": false
+            },
+            "2": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 9,
+              "reduction_pct": 78.05,
+              "fallback_full": false
+            },
+            "3": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 9,
+              "reduction_pct": 78.05,
+              "fallback_full": false
+            },
+            "4": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 9,
+              "reduction_pct": 78.05,
+              "fallback_full": false
+            },
+            "5": {
+              "caught": true,
+              "recall_failing_files": 1.0,
+              "selected_n": 9,
+              "reduction_pct": 78.05,
+              "fallback_full": false
+            }
+          }
+        }
+      ],
+      "depth_curve": {
+        "1": {
+          "caught_rate": 1.0,
+          "mean_recall_failing_files": 1.0,
+          "mean_reduction_pct": 74.42,
+          "n": 10
+        },
+        "2": {
+          "caught_rate": 1.0,
+          "mean_recall_failing_files": 1.0,
+          "mean_reduction_pct": 73.69,
+          "n": 10
+        },
+        "3": {
+          "caught_rate": 1.0,
+          "mean_recall_failing_files": 1.0,
+          "mean_reduction_pct": 73.69,
+          "n": 10
+        },
+        "4": {
+          "caught_rate": 1.0,
+          "mean_recall_failing_files": 1.0,
+          "mean_reduction_pct": 73.69,
+          "n": 10
+        },
+        "5": {
+          "caught_rate": 1.0,
+          "mean_recall_failing_files": 1.0,
+          "mean_reduction_pct": 73.69,
+          "n": 10
+        }
+      },
+      "coverage_arm": "NOT_RUN",
+      "testmon_replica": "NOT_RUN",
+      "seconds": 2009.1,
+      "environment": {
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.14.4"
+      }
+    }
+  ]
+}

@@ -48,6 +48,16 @@ collapsed (0 mappable oracle edges on gin). Fixed to honour typed
 ranges with precedence per scip.proto, before any Go number was
 recorded. Packed-only oracles (scip-python: click/rich) are unaffected.
 
+## 2026-12-18 — E2 screening: fix-subject filter relaxed for powered run
+
+Pilot funnel (fix-subject commits only): click confirmed 2/52 attempted
+(the eligible fix pool exhausts at 72 commits after burn-in), gin
+10/65. The powered run therefore drops the subject filter
+(`--any-subject`): eligibility = any commit touching ≥1 source + ≥1
+test file, confirmation rule unchanged (transplanted tests fail on
+parent, pass at fix). Recorded before the powered run; pilot results
+remain labelled pilot.
+
 ## 2026-12-18 — E3 agent model changed to OpenCode Go DeepSeek V4.1 Flash
 
 Per campaign owner instruction (2026-12-18), the E3 agent provider is

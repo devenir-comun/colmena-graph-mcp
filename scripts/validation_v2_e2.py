@@ -61,7 +61,7 @@ def _git(repo: Path, *args: str, timeout: float = 300) -> subprocess.CompletedPr
     )
 
 
-def _candidates(repo: Path, scan: int = 8000):
+def _candidates(repo: Path, scan: int = 8000, any_subject: bool = False):
     out = _git(repo, "log", f"-n{scan}", "--pretty=format:%H %P%x09%s").stdout
     cand = []
     for line in out.splitlines():
@@ -69,7 +69,7 @@ def _candidates(repo: Path, scan: int = 8000):
         if len(parts) < 2:
             continue
         head, subject = parts[0].split(), parts[1]
-        if len(head) >= 2 and FIX_RE.search(subject):
+        if len(head) >= 2 and (any_subject or FIX_RE.search(subject)):
             cand.append((head[0], head[1]))
     cand.reverse()
     return cand
@@ -116,11 +116,11 @@ class Runner:
         raise ValueError(self.kind)
 
 
-def evaluate_repo(name: str, repo: Path, kind: str, target: int, attempts_cap: int) -> dict:
+def evaluate_repo(name: str, repo: Path, kind: str, target: int, attempts_cap: int, any_subject: bool = False) -> dict:
     t0 = time.time()
     funnel = {"candidates_fix_subject": 0, "eligible_src_test": 0, "attempted": 0, "confirmed": 0}
     confirmed: list[dict] = []
-    cand = _candidates(repo)
+    cand = _candidates(repo, any_subject=any_subject)
     funnel["candidates_fix_subject"] = len(cand)
     eligible_seen = 0
     with tempfile.TemporaryDirectory(prefix=f"e2_{name}_") as td:
@@ -222,6 +222,8 @@ def main() -> int:
     ap.add_argument("--repo", action="append", required=True, help="name=/path (kind inferred)")
     ap.add_argument("--confirmed-target", type=int, default=15)
     ap.add_argument("--attempts-cap", type=int, default=120)
+    ap.add_argument("--any-subject", action="store_true",
+                    help="drop fix-subject filter (confirmation rule unchanged)")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
     kind_by_name = {"click": "pytest", "rich": "pytest", "gin": "go", "zod": "vitest", "axum": "cargo"}
@@ -230,7 +232,7 @@ def main() -> int:
         name, path = spec.split("=", 1)
         kind = kind_by_name.get(name, "pytest")
         print(f"[{name}] kind={kind} screening...", flush=True)
-        results.append(evaluate_repo(name, Path(path), kind, args.confirmed_target, args.attempts_cap))
+        results.append(evaluate_repo(name, Path(path), kind, args.confirmed_target, args.attempts_cap, any_subject=args.any_subject))
     out = {
         "experiment": "E2",
         "claim_label": "pilot (target below powered N=50/repo unless confirmed counters reach it)",
