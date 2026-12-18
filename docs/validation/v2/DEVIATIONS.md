@@ -48,6 +48,17 @@ collapsed (0 mappable oracle edges on gin). Fixed to honour typed
 ranges with precedence per scip.proto, before any Go number was
 recorded. Packed-only oracles (scip-python: click/rich) are unaffected.
 
+## 2026-12-18 — E2 powered gin screening cancelled by owner instruction
+
+The powered E2 run (gin+click, target 50 confirmed) was stopped by the
+campaign owner after it saturated the host (parallel background jobs +
+`go test` build loops). Per owner instruction, the gin test scripts
+are not launched again in this campaign. E2 stands at pilot level:
+gin 10 confirmed/65 attempted (caught 100% all depths, ~74% reduction),
+click 2/52 (depth2 catches both). Gate G2 is therefore evaluated as
+**pilot evidence only** in SYNTHESIS; powered E2 remains scheduled
+work for a follow-up campaign, ideally container-isolated.
+
 ## 2026-12-18 — E2 screening: fix-subject filter relaxed for powered run
 
 Pilot funnel (fix-subject commits only): click confirmed 2/52 attempted
