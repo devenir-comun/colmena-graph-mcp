@@ -339,7 +339,13 @@ def _load_fresh_snapshot_graph() -> Any | None:
     if not trust and source.get("source_signature") != source_fingerprint(_PROJECT_ROOT):
         log.info("snapshot.stale_ignored", path=path)
         return None
-    return graph_from_snapshot(snapshot, target_root=_PROJECT_ROOT)
+    try:
+        return graph_from_snapshot(snapshot, target_root=_PROJECT_ROOT)
+    except ValueError:
+        # A structurally invalid (e.g. poisoned/truncated) snapshot must
+        # degrade to a rebuild, never crash graph loading.
+        log.info("snapshot.invalid_ignored", path=path)
+        return None
 
 
 def _get_ontology(force: bool = False) -> Any:

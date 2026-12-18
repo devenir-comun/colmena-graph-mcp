@@ -6,8 +6,14 @@ reproduction inputs byte-identical to the probe cases.
 
 from pathlib import Path
 
+import gzip
+
+import pytest
+
 import app.mcp_server_full as srv
+from infra.code_intel import snapshot as snapshot_mod
 from infra.code_intel.ast_parser import parse_file
+from infra.code_intel.snapshot import graph_from_snapshot, read_snapshot
 
 
 def _names(parsed) -> list[str]:
@@ -97,3 +103,42 @@ def test_read_file_secret_policy_strips_ads_and_trailing_dot_space(
     # benign file and the env template exception.
     assert srv._read_denied(str(notes), "notes.txt") is False
     assert srv._read_denied(str(notes), ".env.example") is False
+
+
+def test_snapshot_gzip_bomb_rejected_on_decompressed_size(
+    monkeypatch, tmp_path: Path
+):
+    """A tiny .gz expanding far past the decompressed cap must be rejected
+    while streaming, not materialised in RAM first (the compressed-size
+    check alone was bypassable by construction)."""
+    monkeypatch.setattr(snapshot_mod, "MAX_DECOMPRESSED_SNAPSHOT_BYTES", 1024)
+    bomb = tmp_path / "bomb.json.gz"
+    with gzip.open(bomb, "wb") as fh:
+        fh.write(b"\x00" * (256 * 1024))
+    with pytest.raises(ValueError, match="decompressed snapshot too large"):
+        read_snapshot(bomb)
+
+
+def test_graph_from_snapshot_rejects_malformed_structure():
+    base = {
+        "schema": snapshot_mod.SNAPSHOT_SCHEMA,
+        "graph": {"nodes": {}, "edges": [], "modules": []},
+    }
+    bad_node = {
+        "schema": snapshot_mod.SNAPSHOT_SCHEMA,
+        "graph": {"nodes": {"x": "not-a-dict"}, "edges": [], "modules": []},
+    }
+    with pytest.raises(ValueError, match="node is not an object"):
+        graph_from_snapshot(bad_node)
+    bad_counts = {
+        "schema": snapshot_mod.SNAPSHOT_SCHEMA,
+        "graph": {
+            "nodes": {},
+            "edges": [],
+            "modules": [{"name": "m", "file_count": "not-a-number"}],
+        },
+    }
+    with pytest.raises(ValueError, match="module counts invalid"):
+        graph_from_snapshot(bad_counts)
+    # The well-formed empty graph still loads.
+    assert graph_from_snapshot(base).nodes == {}
