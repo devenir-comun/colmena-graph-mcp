@@ -35,7 +35,10 @@ def generate(root: Path, n_files: int) -> dict:
     root.mkdir(parents=True, exist_ok=True)
     lang_counts: dict[str, int] = {}
     for i in range(n_files):
-        ext, lang = LANGS[i % 10] if i % 10 < 7 else LANGS[1 + (i % 3)]  # 70% py, rest mixed
+        if i % 10 < 7:
+            ext, lang = LANGS[0]
+        else:
+            ext, lang = LANGS[1 + (i % 3)]
         lang_counts[lang] = lang_counts.get(lang, 0) + 1
         sub = root / lang / f"pkg{i % 50}"
         sub.mkdir(parents=True, exist_ok=True)
