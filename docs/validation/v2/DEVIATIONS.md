@@ -48,6 +48,34 @@ collapsed (0 mappable oracle edges on gin). Fixed to honour typed
 ranges with precedence per scip.proto, before any Go number was
 recorded. Packed-only oracles (scip-python: click/rich) are unaffected.
 
+## 2026-12-18 — E1 gate G1 scoped-TS attempts: gate NOT met, no merge
+
+G1 triggered (TS pooled cross precision 0.482 < 0.60). Four scoped
+variants were measured on the same TS repos/oracles before any verdict
+(raw JSON: `e1_ts_scoped_raw.json`, `e1_ts_scopedB_raw.json`,
+`e1_ts_scopedC_raw.json`, `e1_ts_scopedE_raw.json` vs baseline
+`e1_powered_raw.json`). Pooled TS cross-file (baseline P=0.482/R=0.693):
+
+| Variant | Policy | Pooled P | ΔP | Pooled R | ΔR |
+|---|---|---:|---:|---:|---:|
+| A | imports-only scope, no fallback | 0.764* | +28pp | 0.427 | −27pp |
+| B | A + repo-unique-name fallback | 0.620 | +13.8pp | 0.678 | −1.5pp |
+| C | B + 2-hop import expansion | 0.614 | +13.3pp | 0.690 | −0.3pp |
+| E | C + no unique fallback for receiver calls | 0.626 | +14.4pp | 0.689 | −0.4pp |
+
+*Variant A pooled over tp/colmena_cross of its own run.
+
+Gate (≥+15pp precision, ≤5pp recall loss): **NOT met** by any variant
+under pooled reading (best +14.4pp) or per-repo reading (only zod
+passes both criteria individually: E-variant P +22.8pp / R +2.8pp;
+trpc +7.5pp/−4.1pp; axios +6.1pp/+16pp small-n; preact +5.6pp/−11pp
+n=36). Per the pre-registration, no scoped-resolution change is merged
+from this campaign; the builder modifications were reverted after
+measurement. Variants B/C/E are recall-neutral with a real ~+14pp
+precision gain — a follow-up campaign may re-register a per-repo or
+≥+10pp pooled gate *before* re-measuring; this campaign does not move
+the gate post-hoc.
+
 ## 2026-12-18 — Rust oracle split unreliable; TS index tsconfig for axios/preact
 
 - rust-analyzer SCIP (axum/clap): extracted oracle edges classify
