@@ -48,6 +48,21 @@ collapsed (0 mappable oracle edges on gin). Fixed to honour typed
 ranges with precedence per scip.proto, before any Go number was
 recorded. Packed-only oracles (scip-python: click/rich) are unaffected.
 
+## 2026-12-18 — E3 agent model changed to OpenCode Go DeepSeek V4.1 Flash
+
+Per campaign owner instruction (2026-12-18), the E3 agent provider is
+changed from the manifest's NVIDIA Step-5 protocol to
+`opencode-go/deepseek-v4.1-flash` executed via the bundled OpenCode
+CLI (`run --format json`, per-arm OPENCODE_CONFIG_DIR selecting MCP
+servers). Direct Zen API keys on this host are expired (401
+api_key_expired); the CLI's own auth path works and reports cost 0.
+Tasks, ground truth and scoring rules from the frozen manifest are
+unchanged; repetitions (×3) replace seeds (CLI exposes no seed).
+All arms share the same CLI build agent/native tools and differ only
+in attached MCP servers. Smoke: trivial lookups 5–22 s/task at
+~7–12k tokens (NVIDIA smoke baseline: 88k tokens / 554 s / no answer
+on the same task shape).
+
 ## 2026-12-18 — E4/E5 commit selection: lazy diff-tree (operationalisation)
 
 `git log --name-only` over a 6000-commit window fails on blobless
