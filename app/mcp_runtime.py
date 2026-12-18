@@ -27,6 +27,13 @@ HANDSHAKE_PROTOCOL_VERSIONS = (
 )
 LATEST_HANDSHAKE_VERSION = HANDSHAKE_PROTOCOL_VERSIONS[-1]
 
+# Hard cap on one newline-delimited JSON-RPC frame. The stdio loop used an
+# unbounded readline(), so a single giant line (buggy/compromised client,
+# forwarded agent payload) was buffered whole in memory before parsing.
+# Frames over the cap are drained to end-of-line and answered with a
+# parse error; the session stays usable for the next frame.
+MAX_FRAME_BYTES = 16 * 1024 * 1024
+
 
 class _ArgModelBase(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True)
@@ -243,9 +250,18 @@ class MCPServer:
         stdout = sys.stdout.buffer
         try:
             while True:
-                raw = stdin.readline()
+                raw = stdin.readline(MAX_FRAME_BYTES + 1)
                 if not raw:
                     break
+                if len(raw) == MAX_FRAME_BYTES + 1 and not raw.endswith(b"\n"):
+                    # Oversized frame: drain the rest of the line without
+                    # buffering it, then report a parse error for it.
+                    while True:
+                        more = stdin.readline(MAX_FRAME_BYTES + 1)
+                        if not more or more.endswith(b"\n"):
+                            break
+                    _write_message(stdout, _error_response(None, -32700, "Parse error"))
+                    continue
                 line = raw.decode("utf-8-sig", errors="replace").strip()
                 if not line:
                     continue

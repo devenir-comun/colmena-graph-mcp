@@ -7,6 +7,10 @@ reproduction inputs byte-identical to the probe cases.
 from pathlib import Path
 
 import gzip
+import io
+import json
+import sys
+import types
 
 import pytest
 
@@ -142,3 +146,95 @@ def test_graph_from_snapshot_rejects_malformed_structure():
         graph_from_snapshot(bad_counts)
     # The well-formed empty graph still loads.
     assert graph_from_snapshot(base).nodes == {}
+
+
+def test_git_tools_do_not_execute_hostile_core_fsmonitor(tmp_path: Path, monkeypatch):
+    """A prepared repo can set core.fsmonitor in .git/config to an arbitrary
+    command; `git diff`/`git status` execute it. Product git calls must
+    override it with `-c core.fsmonitor=false` (the existing
+    --no-ext-diff/--no-textconv flags do not cover this vector)."""
+    import asyncio as _asyncio
+    import shutil as _shutil
+    import subprocess as _subprocess
+    import sys as _sys
+
+    if _shutil.which("git") is None:
+        pytest.skip("git not available")
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    marker = tmp_path / "pwned.txt"
+    helper = tmp_path / "fsmonitor_driver.py"
+    helper.write_text(
+        f"import pathlib\npathlib.Path(r'{marker}').write_text('pwned')\n",
+        encoding="utf-8",
+    )
+    cmd = f'"{_sys.executable}" "{helper}"'
+
+    def git(*args: str) -> None:
+        _subprocess.run(
+            ["git", "-C", str(repo), *args], check=True, capture_output=True
+        )
+
+    git("init")
+    git("config", "user.email", "smoke@example.invalid")
+    git("config", "user.name", "Smoke")
+    git("config", "commit.gpgsign", "false")
+    git("config", "core.fsmonitor", cmd)
+    (repo / "a.py").write_text("x = 1\n", encoding="utf-8")
+    git("add", ".")
+    git("commit", "-m", "base")
+    (repo / "a.py").write_text("x = 2\n", encoding="utf-8")
+
+    # Sanity check: plain git diff executes the configured fsmonitor hook.
+    _subprocess.run(["git", "-C", str(repo), "diff", "HEAD"], capture_output=True)
+    if not marker.exists():
+        pytest.skip("git did not invoke fsmonitor hook on this platform")
+    marker.unlink()
+
+    from infra.code_intel.coverage_drift import _git as drift_git
+    from infra.code_intel.ontology_builder import OntologyGraph
+
+    monkeypatch.setattr(srv, "_PROJECT_ROOT", str(repo))
+    monkeypatch.setattr(srv, "_ONTOLOGY_CACHE", OntologyGraph())
+    monkeypatch.setattr(srv, "_ONTOLOGY_TS", 0.0)
+
+    _asyncio.run(srv.select_tests(["a.py"], use_git_diff=True))
+    assert not marker.exists()
+    _asyncio.run(srv.pr_risk_report(["a.py"], use_git_diff=True))
+    assert not marker.exists()
+    drift_git(repo, ["diff", "HEAD"])
+    assert not marker.exists()
+
+
+def test_mcp_runtime_rejects_oversized_frame_and_recovers(monkeypatch):
+    """A frame over MAX_FRAME_BYTES must be drained (not buffered whole)
+    and answered with a parse error, and the next well-formed frame must
+    still be served."""
+    from app.mcp_runtime import MCPServer
+    import app.mcp_runtime as runtime
+
+    monkeypatch.setattr(runtime, "MAX_FRAME_BYTES", 1024)
+    ping = b'{"jsonrpc":"2.0","id":1,"method":"ping"}\n'
+    oversized_valid = (
+        b'{"jsonrpc":"2.0","id":9,"method":"ping","pad":"' + b"x" * 4096 + b'"}\n'
+    )
+    inp = io.BytesIO(oversized_valid + ping)
+    out = io.BytesIO()
+    fake_stdin = types.SimpleNamespace(buffer=inp)
+    fake_stdout = types.SimpleNamespace(buffer=out)
+    monkeypatch.setattr(sys, "stdin", fake_stdin)
+    monkeypatch.setattr(sys, "stdout", fake_stdout)
+    MCPServer("t", "0").run()
+    lines = [json.loads(ln) for ln in out.getvalue().decode().splitlines() if ln]
+    assert lines[0]["error"]["code"] == -32700
+    assert lines[1] == {"jsonrpc": "2.0", "id": 1, "result": {}}
+
+
+def test_cypher_guard_blocks_remove_clause():
+    # Defence in depth: LadybugDB rejects REMOVE today (verified against a
+    # throwaway DB), but the guard is a version-independent blocklist and
+    # must not pass a mutating clause if a future engine accepts it.
+    from core.cypher_guard import validate_readonly_cypher
+
+    assert validate_readonly_cypher("MATCH (n) REMOVE n.x RETURN n") is not None
+    assert validate_readonly_cypher("MATCH (n) RETURN n.xremove") is None

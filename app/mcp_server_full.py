@@ -400,7 +400,7 @@ def _server_commit() -> str | None:
             import subprocess
             package_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
             res = subprocess.run(
-                ["git", "-C", package_root, "rev-parse", "--short", "HEAD"],
+                ["git", "-C", package_root, "-c", "core.fsmonitor=false", "rev-parse", "--short", "HEAD"],
                 capture_output=True, text=True, encoding="utf-8", errors="replace",
                 timeout=2,
             )
@@ -834,7 +834,7 @@ async def select_tests(
         try:
             diff_res = subprocess.run(
                 [
-                    "git", "-C", _PROJECT_ROOT, "diff",
+                    "git", "-C", _PROJECT_ROOT, "-c", "core.fsmonitor=false", "diff",
                     "--no-ext-diff", "--no-textconv", "-U0", "HEAD", "--", *norm_changed,
                 ],
                 capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=15,
@@ -945,7 +945,7 @@ async def find_coverage_blindspots(
     churn: Counter[str] = Counter()
     try:
         res = subprocess.run(
-            ["git", "-C", _PROJECT_ROOT, "log", "-n100", "--name-only", "--pretty=format:"],
+            ["git", "-C", _PROJECT_ROOT, "-c", "core.fsmonitor=false", "log", "-n100", "--name-only", "--pretty=format:"],
             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=15,
         )
     except (OSError, subprocess.SubprocessError):
@@ -1088,7 +1088,7 @@ async def pr_risk_report(
         try:
             diff_res = subprocess.run(
                 [
-                    "git", "-C", _PROJECT_ROOT, "diff",
+                    "git", "-C", _PROJECT_ROOT, "-c", "core.fsmonitor=false", "diff",
                     "--no-ext-diff", "--no-textconv", "-U0", "HEAD", "--", *norm_changed,
                 ],
                 capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=15,

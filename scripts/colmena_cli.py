@@ -78,7 +78,7 @@ def _git_head(root: Path) -> str | None:
     """Return the current git HEAD for ``root`` or None if not a git checkout."""
     try:
         result = subprocess.run(
-            ["git", "-C", str(root), "rev-parse", "HEAD"],
+            ["git", "-C", str(root), "-c", "core.fsmonitor=false", "rev-parse", "HEAD"],
             capture_output=True,
             text=True,
             timeout=5,
