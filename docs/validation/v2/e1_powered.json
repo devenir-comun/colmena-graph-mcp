@@ -1,0 +1,546 @@
+{
+  "experiment": "E1",
+  "claim_label": "powered (10-repo matrix, PREREGISTRATION-v2 E1)",
+  "seed": 20261218,
+  "per_repo": [
+    {
+      "repo": "click",
+      "language": "python",
+      "pin": {
+        "url": "https://github.com/pallets/click.git",
+        "pin_kind": "tag",
+        "tag": "8.5.1",
+        "commit_date": "2026-11-05",
+        "sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+      },
+      "functions_mapped": 1778,
+      "functions_total": 1779,
+      "colmena_edges_mapped": 3565,
+      "oracle_edges_mappable": 1136,
+      "ghost_caller_rate": 0.5918653576437588,
+      "precision_all": 0.14081346423562413,
+      "recall_all": 0.44190140845070425,
+      "precision_intra": 0.5325936199722607,
+      "recall_intra": 0.3847695390781563,
+      "precision_cross": 0.04149085794655415,
+      "recall_cross": 0.855072463768116,
+      "bootstrap_ci95": {
+        "precision_all": [
+          0.07220386974988202,
+          0.23154362416107382
+        ],
+        "recall_all": [
+          0.28875968992248063,
+          0.5646481178396072
+        ]
+      },
+      "oracle": {
+        "tool_name": "scip-python",
+        "tool_version": "0.6.8",
+        "tool_arguments": [],
+        "skipped_local_callee_occurrences": 9190,
+        "skipped_external_callee_occurrences": 16046,
+        "skipped_noncallable_callee_occurrences": 2723
+      }
+    },
+    {
+      "repo": "rich",
+      "language": "python",
+      "pin": {
+        "url": "https://github.com/Textualize/rich.git",
+        "pin_kind": "tag",
+        "tag": "v15.0.0",
+        "commit_date": "2026-04-12",
+        "sha": "6ac483cbea39cab124dfd3483bba70ffafb71050"
+      },
+      "functions_mapped": 1795,
+      "functions_total": 1797,
+      "colmena_edges_mapped": 2468,
+      "oracle_edges_mappable": 2525,
+      "ghost_caller_rate": 0.33225283630470015,
+      "precision_all": 0.6434359805510534,
+      "recall_all": 0.6289108910891089,
+      "precision_intra": 0.8026070763500931,
+      "recall_intra": 0.6682170542635659,
+      "precision_cross": 0.599171413775246,
+      "recall_cross": 0.6154255319148936,
+      "bootstrap_ci95": {
+        "precision_all": [
+          0.6134574087329993,
+          0.6780523255813954
+        ],
+        "recall_all": [
+          0.5888235294117647,
+          0.6796116504854369
+        ]
+      },
+      "oracle": {
+        "tool_name": "scip-python",
+        "tool_version": "0.6.8",
+        "tool_arguments": [],
+        "skipped_local_callee_occurrences": 10245,
+        "skipped_external_callee_occurrences": 18136,
+        "skipped_noncallable_callee_occurrences": 10571
+      }
+    },
+    {
+      "repo": "gin",
+      "language": "go",
+      "pin": {
+        "url": "https://github.com/gin-gonic/gin.git",
+        "pin_kind": "tag",
+        "tag": "v1.12.0",
+        "commit_date": "2026-02-28",
+        "sha": "73726dc606796a025971fe451f0aa6f1b9b847f6"
+      },
+      "functions_mapped": 1251,
+      "functions_total": 1303,
+      "colmena_edges_mapped": 3056,
+      "oracle_edges_mappable": 2232,
+      "ghost_caller_rate": 0.2699607329842932,
+      "precision_all": 0.6030759162303665,
+      "recall_all": 0.8257168458781362,
+      "precision_intra": 0.8939641109298532,
+      "recall_intra": 0.9087893864013267,
+      "precision_cross": 0.5300859598853869,
+      "recall_cross": 0.7949662369551872,
+      "bootstrap_ci95": {
+        "precision_all": [
+          0.533271719038817,
+          0.6692307692307692
+        ],
+        "recall_all": [
+          0.7532994923857868,
+          0.8743500866551126
+        ]
+      },
+      "oracle": {
+        "tool_name": "scip-go",
+        "tool_version": "0.2.10",
+        "tool_arguments": [
+          "index",
+          "--repository-remote=github.com/gin-gonic/gin",
+          "--module-version=73726dc606"
+        ],
+        "skipped_local_callee_occurrences": 13827,
+        "skipped_external_callee_occurrences": 14488,
+        "skipped_noncallable_callee_occurrences": 5646
+      }
+    },
+    {
+      "repo": "chi",
+      "language": "go",
+      "pin": {
+        "url": "https://github.com/go-chi/chi.git",
+        "pin_kind": "tag",
+        "tag": "v5.5.0",
+        "commit_date": "2026-10-14",
+        "sha": "3a33ba578e0dd93444e0ff386cc26e665d92e31e"
+      },
+      "functions_mapped": 352,
+      "functions_total": 426,
+      "colmena_edges_mapped": 995,
+      "oracle_edges_mappable": 765,
+      "ghost_caller_rate": 0.28743718592964823,
+      "precision_all": 0.5989949748743718,
+      "recall_all": 0.7790849673202614,
+      "precision_intra": 0.8972972972972973,
+      "recall_intra": 0.9540229885057471,
+      "precision_cross": 0.5308641975308642,
+      "recall_cross": 0.727580372250423,
+      "bootstrap_ci95": {
+        "precision_all": [
+          0.5480427046263345,
+          0.6634980988593155
+        ],
+        "recall_all": [
+          0.7425742574257426,
+          0.8263473053892215
+        ]
+      },
+      "oracle": {
+        "tool_name": "scip-go",
+        "tool_version": "0.2.10",
+        "tool_arguments": [
+          "index",
+          "--repository-remote=github.com/go-chi/chi",
+          "--module-version=3a33ba57"
+        ],
+        "skipped_local_callee_occurrences": 7427,
+        "skipped_external_callee_occurrences": 6621,
+        "skipped_noncallable_callee_occurrences": 1722
+      }
+    },
+    {
+      "repo": "zod",
+      "language": "typescript",
+      "pin": {
+        "url": "https://github.com/colinhacks/zod.git",
+        "pin_kind": "tag",
+        "tag": "v4.6.7",
+        "commit_date": "2026-10-12",
+        "sha": "b500a2ee95134f81d74da7911d7378dd2853d042"
+      },
+      "functions_mapped": 1289,
+      "functions_total": 1627,
+      "colmena_edges_mapped": 1846,
+      "oracle_edges_mappable": 1387,
+      "ghost_caller_rate": 0.2562296858071506,
+      "precision_all": 0.6088840736728061,
+      "recall_all": 0.8103821196827685,
+      "precision_intra": 0.8469750889679716,
+      "recall_intra": 0.8321678321678322,
+      "precision_cross": 0.5046728971962616,
+      "recall_cross": 0.7950920245398773,
+      "bootstrap_ci95": {
+        "precision_all": [
+          0.5023474178403756,
+          0.6743589743589744
+        ],
+        "recall_all": [
+          0.7606973058637084,
+          0.8459893048128342
+        ]
+      },
+      "oracle": {
+        "tool_name": "scip-typescript",
+        "tool_version": "0.5.2",
+        "tool_arguments": [],
+        "skipped_local_callee_occurrences": 54657,
+        "skipped_external_callee_occurrences": 27356,
+        "skipped_noncallable_callee_occurrences": 69502
+      }
+    },
+    {
+      "repo": "trpc",
+      "language": "typescript",
+      "pin": {
+        "url": "https://github.com/trpc/trpc.git",
+        "pin_kind": "tag",
+        "tag": "v11.37.1",
+        "commit_date": "2026-12-17",
+        "sha": "933338b6684c2ac1de55672384d5d0d507ee5089"
+      },
+      "functions_mapped": 1278,
+      "functions_total": 2989,
+      "colmena_edges_mapped": 1380,
+      "oracle_edges_mappable": 1390,
+      "ghost_caller_rate": 0.2826086956521739,
+      "precision_all": 0.6463768115942029,
+      "recall_all": 0.641726618705036,
+      "precision_intra": 0.9215686274509803,
+      "recall_intra": 0.725557461406518,
+      "precision_cross": 0.509229098805646,
+      "recall_cross": 0.5811648079306072,
+      "bootstrap_ci95": {
+        "precision_all": [
+          0.5822102425876011,
+          0.6857976653696498
+        ],
+        "recall_all": [
+          0.5787348586810229,
+          0.6846388606307223
+        ]
+      },
+      "oracle": {
+        "tool_name": "scip-typescript",
+        "tool_version": "0.5.2",
+        "tool_arguments": [],
+        "skipped_local_callee_occurrences": 51453,
+        "skipped_external_callee_occurrences": 23626,
+        "skipped_noncallable_callee_occurrences": 29856
+      }
+    },
+    {
+      "repo": "axios",
+      "language": "typescript",
+      "pin": {
+        "url": "https://github.com/axios/axios.git",
+        "pin_kind": "tag",
+        "tag": "v1.22.0",
+        "commit_date": "2026-12-02",
+        "sha": "c3ce6ee3de8fe82bed2141f14846e2722021865a"
+      },
+      "functions_mapped": 258,
+      "functions_total": 785,
+      "colmena_edges_mapped": 363,
+      "oracle_edges_mappable": 127,
+      "ghost_caller_rate": 0.14325068870523416,
+      "precision_all": 0.2975206611570248,
+      "recall_all": 0.8503937007874016,
+      "precision_intra": 0.4723926380368098,
+      "recall_intra": 0.9166666666666666,
+      "precision_cross": 0.155,
+      "recall_cross": 0.7209302325581395,
+      "bootstrap_ci95": {
+        "precision_all": [
+          0.23404255319148937,
+          0.37755102040816324
+        ],
+        "recall_all": [
+          0.7894736842105263,
+          0.9047619047619048
+        ]
+      },
+      "oracle": {
+        "tool_name": "scip-typescript",
+        "tool_version": "0.5.2",
+        "tool_arguments": [],
+        "skipped_local_callee_occurrences": 7998,
+        "skipped_external_callee_occurrences": 3143,
+        "skipped_noncallable_callee_occurrences": 1283
+      }
+    },
+    {
+      "repo": "preact",
+      "language": "typescript",
+      "pin": {
+        "url": "https://github.com/preactjs/preact.git",
+        "pin_kind": "tag",
+        "tag": "11.3.0",
+        "commit_date": "2026-12-05",
+        "sha": "961992ede77efea32797e0ed466eca2e5b492773"
+      },
+      "functions_mapped": 142,
+      "functions_total": 1443,
+      "colmena_edges_mapped": 113,
+      "oracle_edges_mappable": 101,
+      "ghost_caller_rate": 0.11504424778761062,
+      "precision_all": 0.7699115044247787,
+      "recall_all": 0.8613861386138614,
+      "precision_intra": 0.7887323943661971,
+      "recall_intra": 0.8615384615384616,
+      "precision_cross": 0.7380952380952381,
+      "recall_cross": 0.8611111111111112,
+      "bootstrap_ci95": {
+        "precision_all": [
+          0.639344262295082,
+          0.8857142857142857
+        ],
+        "recall_all": [
+          0.8181818181818182,
+          0.9333333333333333
+        ]
+      },
+      "oracle": {
+        "tool_name": "scip-typescript",
+        "tool_version": "0.5.2",
+        "tool_arguments": [],
+        "skipped_local_callee_occurrences": 3793,
+        "skipped_external_callee_occurrences": 2179,
+        "skipped_noncallable_callee_occurrences": 576
+      }
+    },
+    {
+      "repo": "clap",
+      "language": "rust",
+      "pin": {
+        "url": "https://github.com/clap-rs/clap.git",
+        "pin_kind": "tag",
+        "tag": "v4.6.10",
+        "commit_date": "2026-11-24",
+        "sha": "54fac10c7b2287eed9eff478105f86dc69aaf0a4"
+      },
+      "functions_mapped": 1890,
+      "functions_total": 3529,
+      "colmena_edges_mapped": 3804,
+      "oracle_edges_mappable": 717,
+      "ghost_caller_rate": 0.1156677181913775,
+      "precision_all": 0.16903259726603576,
+      "recall_all": 0.8967921896792189,
+      "precision_intra": 0.0,
+      "recall_intra": null,
+      "precision_cross": 0.19772447724477243,
+      "recall_cross": 0.8967921896792189,
+      "bootstrap_ci95": {
+        "precision_all": [
+          0.12829131652661063,
+          0.21124104111655978
+        ],
+        "recall_all": [
+          0.8473053892215568,
+          0.9362745098039216
+        ]
+      },
+      "oracle": {
+        "tool_name": "rust-analyzer",
+        "tool_version": "1.95.0 (59807616 2026-04-14)",
+        "tool_arguments": [],
+        "skipped_local_callee_occurrences": 15669,
+        "skipped_external_callee_occurrences": 29518,
+        "skipped_noncallable_callee_occurrences": 20474
+      }
+    },
+    {
+      "repo": "axum",
+      "language": "rust",
+      "pin": {
+        "url": "https://github.com/tokio-rs/axum.git",
+        "pin_kind": "tag",
+        "tag": "axum-v0.8.9",
+        "commit_date": "2026-04-06",
+        "sha": "c59208c86fded335cd85e388030ad59347b0e5ae"
+      },
+      "functions_mapped": 897,
+      "functions_total": 2020,
+      "colmena_edges_mapped": 761,
+      "oracle_edges_mappable": 288,
+      "ghost_caller_rate": 0.1590013140604468,
+      "precision_all": 0.05387647831800263,
+      "recall_all": 0.1423611111111111,
+      "precision_intra": 0.0,
+      "recall_intra": null,
+      "precision_cross": 0.12974683544303797,
+      "recall_cross": 0.1423611111111111,
+      "bootstrap_ci95": {
+        "precision_all": [
+          0.02810304449648712,
+          0.07322175732217573
+        ],
+        "recall_all": [
+          0.0738255033557047,
+          0.22549019607843138
+        ]
+      },
+      "oracle": {
+        "tool_name": "rust-analyzer",
+        "tool_version": "1.95.0 (59807616 2026-04-14)",
+        "tool_arguments": [],
+        "skipped_local_callee_occurrences": 8840,
+        "skipped_external_callee_occurrences": 22369,
+        "skipped_noncallable_callee_occurrences": 8883
+      }
+    }
+  ],
+  "languages_pooled": {
+    "go": {
+      "repos": [
+        "chi",
+        "gin"
+      ],
+      "all": {
+        "tp": 2439,
+        "colmena_edges": 4051,
+        "oracle_edges": 2997,
+        "precision": 0.6020735620834362,
+        "recall": 0.8138138138138138
+      },
+      "intra": {
+        "tp": 714,
+        "colmena_edges": 798,
+        "oracle_edges": 777,
+        "precision": 0.8947368421052632,
+        "recall": 0.918918918918919
+      },
+      "cross": {
+        "tp": 1725,
+        "colmena_edges": 3253,
+        "oracle_edges": 2220,
+        "precision": 0.5302797417768214,
+        "recall": 0.777027027027027
+      }
+    },
+    "python": {
+      "repos": [
+        "click",
+        "rich"
+      ],
+      "all": {
+        "tp": 2090,
+        "colmena_edges": 6033,
+        "oracle_edges": 3661,
+        "precision": 0.34642797944637826,
+        "recall": 0.5708822726031139
+      },
+      "intra": {
+        "tp": 815,
+        "colmena_edges": 1258,
+        "oracle_edges": 1643,
+        "precision": 0.6478537360890302,
+        "recall": 0.4960438222763238
+      },
+      "cross": {
+        "tp": 1275,
+        "colmena_edges": 4775,
+        "oracle_edges": 2018,
+        "precision": 0.2670157068062827,
+        "recall": 0.6318136769078295
+      }
+    },
+    "rust": {
+      "repos": [
+        "axum",
+        "clap"
+      ],
+      "all": {
+        "tp": 684,
+        "colmena_edges": 4565,
+        "oracle_edges": 1005,
+        "precision": 0.14983570646221248,
+        "recall": 0.6805970149253732
+      },
+      "intra": {
+        "tp": 0,
+        "colmena_edges": 997,
+        "oracle_edges": 0,
+        "precision": 0.0,
+        "recall": null
+      },
+      "cross": {
+        "tp": 684,
+        "colmena_edges": 3568,
+        "oracle_edges": 1005,
+        "precision": 0.19170403587443946,
+        "recall": 0.6805970149253732
+      },
+      "split_reliable": false,
+      "note": "rust-analyzer SCIP caller attribution classifies all extracted edges cross-file in this run; intra/cross split not reliable (see DEVIATIONS.md). 'all' only."
+    },
+    "typescript": {
+      "repos": [
+        "axios",
+        "preact",
+        "trpc",
+        "zod"
+      ],
+      "all": {
+        "tp": 2211,
+        "colmena_edges": 3702,
+        "oracle_edges": 3005,
+        "precision": 0.5972447325769854,
+        "recall": 0.7357737104825292
+      },
+      "intra": {
+        "tp": 1032,
+        "colmena_edges": 1255,
+        "oracle_edges": 1304,
+        "precision": 0.8223107569721115,
+        "recall": 0.7914110429447853
+      },
+      "cross": {
+        "tp": 1179,
+        "colmena_edges": 2447,
+        "oracle_edges": 1701,
+        "precision": 0.4818144666939109,
+        "recall": 0.6931216931216931
+      }
+    }
+  },
+  "gate_G1": {
+    "gate": "G1 (TS cross-file precision < 0.60 triggers scoped TS resolution)",
+    "ts_pooled_cross_precision": 0.4818144666939109,
+    "triggered": true,
+    "per_repo_ts_cross_precision": {
+      "zod": 0.5046728971962616,
+      "trpc": 0.509229098805646,
+      "axios": 0.155,
+      "preact": 0.7380952380952381
+    }
+  },
+  "method_notes": [
+    "Edges mapped by (file, qualified-name suffix); ambiguous mappings excluded and counted.",
+    "Oracle edges: SCIP occurrences with local callable callees; caller = smallest containing definition body (SCIP positions only).",
+    "Local/external/noncallable callee occurrences excluded from oracle edges and counted in per-repo oracle info.",
+    "Precision/recall denominators are the mappable subsets; mapping coverage reported per repo."
+  ]
+}

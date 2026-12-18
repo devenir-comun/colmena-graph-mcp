@@ -94,10 +94,16 @@ def _parse_symbol(symbol_str: str) -> tuple[tuple[str, ...], tuple[str, ...], bo
     kinds: list[str] = []
     has_parameter = False
     s = rest
-    if s.startswith("`"):
-        end = s.find("`", 1)
+    # Leading module/path segment: scip-python uses a single backticked
+    # module (`` `src.click.core`/``); scip-typescript uses an unquoted
+    # directory prefix plus a backticked filename
+    # (``src/v4/core/`schemas.ts`/``). Skip to just after the first
+    # backticked segment and its optional '/' separator.
+    tick = s.find("`")
+    if tick != -1:
+        end = s.find("`", tick + 1)
         if end != -1:
-            names.append(s[1:end])
+            names.append(s[tick + 1:end])
             kinds.append("namespace")
             s = s[end + 1:]
             if s.startswith("/"):
@@ -120,7 +126,7 @@ def _parse_symbol(symbol_str: str) -> tuple[tuple[str, ...], tuple[str, ...], bo
             i = end + 1
         else:
             j = i
-            while j < n and s[j] not in "#:.(":
+            while j < n and s[j] not in "#:.(/":
                 j += 1
             name = s[i:j]
             i = j
@@ -215,9 +221,12 @@ def load_scip(index_path: Path, pb2_dir: str):
             if occ.symbol not in defs:
                 skipped_external_callee += 1
                 continue  # external/library symbol: not a local call edge
-            if defs[occ.symbol].get("kind") not in ("method", "term"):
+            if defs[occ.symbol].get("kind") not in ("method", "term") and occ.syntax_kind not in (15, 16):
                 # Class/type references (e.g. instantiation targets) are
                 # not function-call edges in Colmena's graph model.
+                # syntax_kind 15/16 = IdentifierFunction(FunctionDefinition)
+                # rescues engines (scip-typescript) whose method
+                # descriptors carry a '.' suffix kind.
                 skipped_noncallable_callee += 1
                 continue
             enc = _enclosing_tuple(occ)
@@ -402,7 +411,7 @@ def evaluate(repo_name: str, repo: Path, index_path: Path, pb2_dir: str) -> dict
         "colmena_version": colmena_version,
         "oracle": oracle_info,
         "oracle_index_sha256": hashlib.sha256(index_path.read_bytes()).hexdigest(),
-        "claim_label": "pilot (harness bring-up; powered run pending full 10-repo matrix)",
+        "claim_label": "powered (10-repo matrix, PREREGISTRATION-v2 E1)",
         "seed": SEED,
         "bootstrap_resamples": BOOTSTRAP_RESAMPLES,
         "functions_total": total_funcs,

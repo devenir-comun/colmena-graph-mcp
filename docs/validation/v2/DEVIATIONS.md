@@ -48,6 +48,21 @@ collapsed (0 mappable oracle edges on gin). Fixed to honour typed
 ranges with precedence per scip.proto, before any Go number was
 recorded. Packed-only oracles (scip-python: click/rich) are unaffected.
 
+## 2026-12-18 — Rust oracle split unreliable; TS index tsconfig for axios/preact
+
+- rust-analyzer SCIP (axum/clap): extracted oracle edges classify
+  100% cross-file by caller/callee definition files, which cannot be
+  correct — caller attribution artefact of the experimental exporter
+  (duplicate-symbol warnings; definition-body ranges absent for many
+  methods). Rust results are reported on the `all` split only, with
+  `split_reliable: false` in `e1_powered.json`. Rust intra/cross is
+  NOT_MEASURED in this run.
+- axios/preact: upstream tsconfig indexes only `.d.ts` files (no
+  implementation). The oracle copies in the temp workspace were given
+  an explicit index-only tsconfig (allowJs, include implementation
+  globs). Product checkouts untouched; oracle coverage/mapping rates
+  reported per repo in `e1_powered.json`.
+
 ## 2026-12-18 — E1 click pilot observation (NOT a powered claim)
 
 Pilot run (harness bring-up, 1 of 10 repos):
