@@ -6,6 +6,7 @@ reproduction inputs byte-identical to the probe cases.
 
 from pathlib import Path
 
+import app.mcp_server_full as srv
 from infra.code_intel.ast_parser import parse_file
 
 
@@ -67,3 +68,32 @@ def test_tsx_jsx_apostrophes_do_not_swallow_following_code(tmp_path: Path):
     names = _names(parse_file(str(src)))
     assert "Second" in names
     assert "helper" in names
+
+
+def test_read_file_secret_policy_strips_ads_and_trailing_dot_space(
+    monkeypatch, tmp_path: Path
+):
+    """Windows ADS (`name:$DATA`, `name:hidden`) and trailing dot/space must
+    not evade the secret policy: Win32 opens the underlying denied file's
+    stream even though the lexical basename differs."""
+    monkeypatch.setattr(srv, "_PROJECT_ROOT", str(tmp_path))
+    monkeypatch.delenv("COLMENA_ALLOW_SECRET_FILES", raising=False)
+    notes = tmp_path / "notes.txt"
+    notes.write_text("ok\n", encoding="utf-8")
+    for rel in (
+        "cert.pem:$DATA",
+        "cert.pem:$data",
+        "cert.pem:hidden",
+        "auth.json:hidden",
+        ".npmrc:$DATA",
+        "cert.pem ",
+        "auth.json.",
+        ".git/config",
+        ".git./config",
+        "sub/.git.:$DATA/config",
+    ):
+        assert srv._read_denied(str(notes), rel) is True, rel
+    # Benign names still allowed, including a harmless named stream on a
+    # benign file and the env template exception.
+    assert srv._read_denied(str(notes), "notes.txt") is False
+    assert srv._read_denied(str(notes), ".env.example") is False

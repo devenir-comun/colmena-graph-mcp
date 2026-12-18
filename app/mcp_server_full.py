@@ -1460,7 +1460,19 @@ _SECRET_SUFFIX_RE = re.compile(
 
 
 def _read_parts_denied(rel: str) -> bool:
-    parts = [p for p in rel.replace("\\", "/").split("/") if p not in ("", ".")]
+    # Normalise each part the way Windows resolves it: strip an NTFS
+    # alternate-data-stream suffix ("cert.pem:hidden", "cert.pem:$DATA")
+    # and trailing dots/spaces that the Win32 layer drops. Without this,
+    # "cert.pem:$DATA" / "auth.json:hidden" / ".npmrc:$DATA" evaded every
+    # basename/suffix check below while still opening the denied file's
+    # stream. Applied to every part (dirs and basename) for uniformity.
+    parts: list[str] = []
+    for raw in rel.replace("\\", "/").split("/"):
+        if raw in ("", "."):
+            continue
+        main = raw.split(":", 1)[0].rstrip(" .")
+        if main:
+            parts.append(main)
     lower = [p.lower() for p in parts]
     if any(p in _READ_SECRET_DIRS for p in lower):
         if not (lower and lower[-1] in _READ_ENV_TEMPLATE_BASENAMES):
