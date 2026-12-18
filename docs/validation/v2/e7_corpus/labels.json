@@ -1,0 +1,5837 @@
+{
+  "cpp/case00_alpha.cpp": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alpha_first",
+        "qualname": "alpha_first"
+      },
+      {
+        "leaf": "alpha_second",
+        "qualname": "alpha_second"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case00_beta.cpp": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "beta_first",
+        "qualname": "beta_first"
+      },
+      {
+        "leaf": "beta_second",
+        "qualname": "beta_second"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case00_gamma.cpp": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gamma_first",
+        "qualname": "gamma_first"
+      },
+      {
+        "leaf": "gamma_second",
+        "qualname": "gamma_second"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case01_alpha.cpp": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "run",
+        "qualname": "Alpha.run"
+      },
+      {
+        "leaf": "finish",
+        "qualname": "Alpha.finish"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case01_beta.cpp": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "run",
+        "qualname": "Beta.run"
+      },
+      {
+        "leaf": "finish",
+        "qualname": "Beta.finish"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case01_gamma.cpp": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "run",
+        "qualname": "Gamma.run"
+      },
+      {
+        "leaf": "finish",
+        "qualname": "Gamma.finish"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case02_alpha.cpp": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alpha_pick",
+        "qualname": "alpha_pick"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case02_beta.cpp": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "beta_pick",
+        "qualname": "beta_pick"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case02_gamma.cpp": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gamma_pick",
+        "qualname": "gamma_pick"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case03_alpha.cpp": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alpha_after",
+        "qualname": "alpha_after"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case03_beta.cpp": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "beta_after",
+        "qualname": "beta_after"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case03_gamma.cpp": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gamma_after",
+        "qualname": "gamma_after"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case04_alpha.cpp": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alpha_after_char",
+        "qualname": "alpha_after_char"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case04_beta.cpp": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "beta_after_char",
+        "qualname": "beta_after_char"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case04_gamma.cpp": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gamma_after_char",
+        "qualname": "gamma_after_char"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case05_alpha.cpp": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "inside",
+        "qualname": "alpha_ns.inside"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case05_beta.cpp": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "inside",
+        "qualname": "beta_ns.inside"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case05_gamma.cpp": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "inside",
+        "qualname": "gamma_ns.inside"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case06_alpha.cpp": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alpha_real",
+        "qualname": "alpha_real"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case06_beta.cpp": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "beta_real",
+        "qualname": "beta_real"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case06_gamma.cpp": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gamma_real",
+        "qualname": "gamma_real"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case07_alpha.cpp": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "compute",
+        "qualname": "Alpha.compute"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case07_beta.cpp": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "compute",
+        "qualname": "Beta.compute"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case07_gamma.cpp": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "compute",
+        "qualname": "Gamma.compute"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case08_alpha.cpp": {
+    "classes": [
+      {
+        "leaf": "AlphaPoint",
+        "qualname": "AlphaPoint"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "alpha_sum",
+        "qualname": "alpha_sum"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case08_beta.cpp": {
+    "classes": [
+      {
+        "leaf": "BetaPoint",
+        "qualname": "BetaPoint"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "beta_sum",
+        "qualname": "beta_sum"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case08_gamma.cpp": {
+    "classes": [
+      {
+        "leaf": "GammaPoint",
+        "qualname": "GammaPoint"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "gamma_sum",
+        "qualname": "gamma_sum"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case09_alpha.cpp": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      },
+      {
+        "leaf": "run",
+        "qualname": "Alpha.run"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case09_beta.cpp": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      },
+      {
+        "leaf": "run",
+        "qualname": "Beta.run"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case09_gamma.cpp": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      },
+      {
+        "leaf": "run",
+        "qualname": "Gamma.run"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case10_alpha.cpp": {
+    "classes": [
+      {
+        "leaf": "AlphaBox",
+        "qualname": "AlphaBox"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "get",
+        "qualname": "AlphaBox.get"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case10_beta.cpp": {
+    "classes": [
+      {
+        "leaf": "BetaBox",
+        "qualname": "BetaBox"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "get",
+        "qualname": "BetaBox.get"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case10_gamma.cpp": {
+    "classes": [
+      {
+        "leaf": "GammaBox",
+        "qualname": "GammaBox"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "get",
+        "qualname": "GammaBox.get"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case11_alpha.cpp": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alpha_digit",
+        "qualname": "alpha_digit"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case11_beta.cpp": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "beta_digit",
+        "qualname": "beta_digit"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case11_gamma.cpp": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gamma_digit",
+        "qualname": "gamma_digit"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case12_alpha.cpp": {
+    "classes": [
+      {
+        "leaf": "AlphaKind",
+        "qualname": "AlphaKind"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "alpha_val",
+        "qualname": "alpha_val"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case12_beta.cpp": {
+    "classes": [
+      {
+        "leaf": "BetaKind",
+        "qualname": "BetaKind"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "beta_val",
+        "qualname": "beta_val"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case12_gamma.cpp": {
+    "classes": [
+      {
+        "leaf": "GammaKind",
+        "qualname": "GammaKind"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "gamma_val",
+        "qualname": "gamma_val"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case13_alpha.cpp": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      },
+      {
+        "leaf": "AlphaImpl",
+        "qualname": "AlphaImpl"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "act",
+        "qualname": "AlphaImpl.act"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case13_beta.cpp": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      },
+      {
+        "leaf": "BetaImpl",
+        "qualname": "BetaImpl"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "act",
+        "qualname": "BetaImpl.act"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case13_gamma.cpp": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      },
+      {
+        "leaf": "GammaImpl",
+        "qualname": "GammaImpl"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "act",
+        "qualname": "GammaImpl.act"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case14_alpha.cpp": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alpha_outer",
+        "qualname": "alpha_outer"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case14_beta.cpp": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "beta_outer",
+        "qualname": "beta_outer"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case14_gamma.cpp": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gamma_outer",
+        "qualname": "gamma_outer"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case15_alpha.cpp": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alpha_static_fn",
+        "qualname": "alpha_static_fn"
+      },
+      {
+        "leaf": "alpha_inline_fn",
+        "qualname": "alpha_inline_fn"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case15_beta.cpp": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "beta_static_fn",
+        "qualname": "beta_static_fn"
+      },
+      {
+        "leaf": "beta_inline_fn",
+        "qualname": "beta_inline_fn"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case15_gamma.cpp": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gamma_static_fn",
+        "qualname": "gamma_static_fn"
+      },
+      {
+        "leaf": "gamma_inline_fn",
+        "qualname": "gamma_inline_fn"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case16_alpha.cpp": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "get",
+        "qualname": "Alpha.get"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case16_beta.cpp": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "get",
+        "qualname": "Beta.get"
+      }
+    ],
+    "language": "cpp"
+  },
+  "cpp/case16_gamma.cpp": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "get",
+        "qualname": "Gamma.get"
+      }
+    ],
+    "language": "cpp"
+  },
+  "csharp/case00_alpha.cs": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Run",
+        "qualname": "Alpha.Run"
+      },
+      {
+        "leaf": "Finish",
+        "qualname": "Alpha.Finish"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case00_beta.cs": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Run",
+        "qualname": "Beta.Run"
+      },
+      {
+        "leaf": "Finish",
+        "qualname": "Beta.Finish"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case00_gamma.cs": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Run",
+        "qualname": "Gamma.Run"
+      },
+      {
+        "leaf": "Finish",
+        "qualname": "Gamma.Finish"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case01_alpha.cs": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Text",
+        "qualname": "Alpha.Text"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case01_beta.cs": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Text",
+        "qualname": "Beta.Text"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case01_gamma.cs": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Text",
+        "qualname": "Gamma.Text"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case02_alpha.cs": {
+    "classes": [
+      {
+        "leaf": "AlphaService",
+        "qualname": "AlphaService"
+      },
+      {
+        "leaf": "AlphaImpl",
+        "qualname": "AlphaImpl"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Act",
+        "qualname": "AlphaImpl.Act"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case02_beta.cs": {
+    "classes": [
+      {
+        "leaf": "BetaService",
+        "qualname": "BetaService"
+      },
+      {
+        "leaf": "BetaImpl",
+        "qualname": "BetaImpl"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Act",
+        "qualname": "BetaImpl.Act"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case02_gamma.cs": {
+    "classes": [
+      {
+        "leaf": "GammaService",
+        "qualname": "GammaService"
+      },
+      {
+        "leaf": "GammaImpl",
+        "qualname": "GammaImpl"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Act",
+        "qualname": "GammaImpl.Act"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case03_alpha.cs": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Pick",
+        "qualname": "Alpha.Pick"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case03_beta.cs": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Pick",
+        "qualname": "Beta.Pick"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case03_gamma.cs": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Pick",
+        "qualname": "Gamma.Pick"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case04_alpha.cs": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Msg",
+        "qualname": "Alpha.Msg"
+      },
+      {
+        "leaf": "HelperAlpha",
+        "qualname": "Alpha.HelperAlpha"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case04_beta.cs": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Msg",
+        "qualname": "Beta.Msg"
+      },
+      {
+        "leaf": "HelperBeta",
+        "qualname": "Beta.HelperBeta"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case04_gamma.cs": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Msg",
+        "qualname": "Gamma.Msg"
+      },
+      {
+        "leaf": "HelperGamma",
+        "qualname": "Gamma.HelperGamma"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case05_alpha.cs": {
+    "classes": [
+      {
+        "leaf": "AlphaPoint",
+        "qualname": "AlphaPoint"
+      },
+      {
+        "leaf": "AlphaUse",
+        "qualname": "AlphaUse"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Sum",
+        "qualname": "AlphaUse.Sum"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case05_beta.cs": {
+    "classes": [
+      {
+        "leaf": "BetaPoint",
+        "qualname": "BetaPoint"
+      },
+      {
+        "leaf": "BetaUse",
+        "qualname": "BetaUse"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Sum",
+        "qualname": "BetaUse.Sum"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case05_gamma.cs": {
+    "classes": [
+      {
+        "leaf": "GammaPoint",
+        "qualname": "GammaPoint"
+      },
+      {
+        "leaf": "GammaUse",
+        "qualname": "GammaUse"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Sum",
+        "qualname": "GammaUse.Sum"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case06_alpha.cs": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Real",
+        "qualname": "Alpha.Real"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case06_beta.cs": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Real",
+        "qualname": "Beta.Real"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case06_gamma.cs": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Real",
+        "qualname": "Gamma.Real"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case07_alpha.cs": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "LoadAsync",
+        "qualname": "Alpha.LoadAsync"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case07_beta.cs": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "LoadAsync",
+        "qualname": "Beta.LoadAsync"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case07_gamma.cs": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "LoadAsync",
+        "qualname": "Gamma.LoadAsync"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case08_alpha.cs": {
+    "classes": [
+      {
+        "leaf": "AlphaKind",
+        "qualname": "AlphaKind"
+      },
+      {
+        "leaf": "AlphaUse2",
+        "qualname": "AlphaUse2"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Val",
+        "qualname": "AlphaUse2.Val"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case08_beta.cs": {
+    "classes": [
+      {
+        "leaf": "BetaKind",
+        "qualname": "BetaKind"
+      },
+      {
+        "leaf": "BetaUse2",
+        "qualname": "BetaUse2"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Val",
+        "qualname": "BetaUse2.Val"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case08_gamma.cs": {
+    "classes": [
+      {
+        "leaf": "GammaKind",
+        "qualname": "GammaKind"
+      },
+      {
+        "leaf": "GammaUse2",
+        "qualname": "GammaUse2"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Val",
+        "qualname": "GammaUse2.Val"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case09_alpha.cs": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "After",
+        "qualname": "Alpha.After"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case09_beta.cs": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "After",
+        "qualname": "Beta.After"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case09_gamma.cs": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "After",
+        "qualname": "Gamma.After"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case10_alpha.cs": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Compute",
+        "qualname": "Alpha.Compute"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case10_beta.cs": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Compute",
+        "qualname": "Beta.Compute"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case10_gamma.cs": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Compute",
+        "qualname": "Gamma.Compute"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case11_alpha.cs": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Use",
+        "qualname": "Alpha.Use"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case11_beta.cs": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Use",
+        "qualname": "Beta.Use"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case11_gamma.cs": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Use",
+        "qualname": "Gamma.Use"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case12_alpha.cs": {
+    "classes": [
+      {
+        "leaf": "AlphaUtil",
+        "qualname": "AlphaUtil"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Twice",
+        "qualname": "AlphaUtil.Twice"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case12_beta.cs": {
+    "classes": [
+      {
+        "leaf": "BetaUtil",
+        "qualname": "BetaUtil"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Twice",
+        "qualname": "BetaUtil.Twice"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case12_gamma.cs": {
+    "classes": [
+      {
+        "leaf": "GammaUtil",
+        "qualname": "GammaUtil"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Twice",
+        "qualname": "GammaUtil.Twice"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case13_alpha.cs": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Verbatim",
+        "qualname": "Alpha.Verbatim"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case13_beta.cs": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Verbatim",
+        "qualname": "Beta.Verbatim"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case13_gamma.cs": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Verbatim",
+        "qualname": "Gamma.Verbatim"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case14_alpha.cs": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Outer",
+        "qualname": "Alpha.Outer"
+      },
+      {
+        "leaf": "Local",
+        "qualname": "Alpha.Local"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case14_beta.cs": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Outer",
+        "qualname": "Beta.Outer"
+      },
+      {
+        "leaf": "Local",
+        "qualname": "Beta.Local"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case14_gamma.cs": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Outer",
+        "qualname": "Gamma.Outer"
+      },
+      {
+        "leaf": "Local",
+        "qualname": "Gamma.Local"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case15_alpha.cs": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Run",
+        "qualname": "Alpha.Run"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case15_beta.cs": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Run",
+        "qualname": "Beta.Run"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case15_gamma.cs": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Run",
+        "qualname": "Gamma.Run"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case16_alpha.cs": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Multi",
+        "qualname": "Alpha.Multi"
+      },
+      {
+        "leaf": "Act",
+        "qualname": "Alpha.Act"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case16_beta.cs": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Multi",
+        "qualname": "Beta.Multi"
+      },
+      {
+        "leaf": "Act",
+        "qualname": "Beta.Act"
+      }
+    ],
+    "language": "csharp"
+  },
+  "csharp/case16_gamma.cs": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Multi",
+        "qualname": "Gamma.Multi"
+      },
+      {
+        "leaf": "Act",
+        "qualname": "Gamma.Act"
+      }
+    ],
+    "language": "csharp"
+  },
+  "go/case00_alpha.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "AlphaExport",
+        "qualname": "AlphaExport"
+      },
+      {
+        "leaf": "alphaHelper",
+        "qualname": "alphaHelper"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case00_beta.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "BetaExport",
+        "qualname": "BetaExport"
+      },
+      {
+        "leaf": "betaHelper",
+        "qualname": "betaHelper"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case00_gamma.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "GammaExport",
+        "qualname": "GammaExport"
+      },
+      {
+        "leaf": "gammaHelper",
+        "qualname": "gammaHelper"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case01_alpha.go": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Run",
+        "qualname": "Alpha.Run"
+      },
+      {
+        "leaf": "finish",
+        "qualname": "Alpha.finish"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case01_beta.go": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Run",
+        "qualname": "Beta.Run"
+      },
+      {
+        "leaf": "finish",
+        "qualname": "Beta.finish"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case01_gamma.go": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Run",
+        "qualname": "Gamma.Run"
+      },
+      {
+        "leaf": "finish",
+        "qualname": "Gamma.finish"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case02_alpha.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alphaPick",
+        "qualname": "alphaPick"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case02_beta.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "betaPick",
+        "qualname": "betaPick"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case02_gamma.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gammaPick",
+        "qualname": "gammaPick"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case03_alpha.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "AlphaAfter",
+        "qualname": "AlphaAfter"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case03_beta.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "BetaAfter",
+        "qualname": "BetaAfter"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case03_gamma.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "GammaAfter",
+        "qualname": "GammaAfter"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case04_alpha.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "AlphaMake",
+        "qualname": "AlphaMake"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case04_beta.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "BetaMake",
+        "qualname": "BetaMake"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case04_gamma.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "GammaMake",
+        "qualname": "GammaMake"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case05_alpha.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "AlphaReal",
+        "qualname": "AlphaReal"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case05_beta.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "BetaReal",
+        "qualname": "BetaReal"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case05_gamma.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "GammaReal",
+        "qualname": "GammaReal"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case06_alpha.go": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      },
+      {
+        "leaf": "implAlpha",
+        "qualname": "implAlpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Do",
+        "qualname": "implAlpha.Do"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case06_beta.go": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      },
+      {
+        "leaf": "implBeta",
+        "qualname": "implBeta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Do",
+        "qualname": "implBeta.Do"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case06_gamma.go": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      },
+      {
+        "leaf": "implGamma",
+        "qualname": "implGamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Do",
+        "qualname": "implGamma.Do"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case07_alpha.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "AlphaNamed",
+        "qualname": "AlphaNamed"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case07_beta.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "BetaNamed",
+        "qualname": "BetaNamed"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case07_gamma.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "GammaNamed",
+        "qualname": "GammaNamed"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case08_alpha.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "AlphaLoop",
+        "qualname": "AlphaLoop"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case08_beta.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "BetaLoop",
+        "qualname": "BetaLoop"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case08_gamma.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "GammaLoop",
+        "qualname": "GammaLoop"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case09_alpha.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "AlphaPrint",
+        "qualname": "AlphaPrint"
+      },
+      {
+        "leaf": "alphaValue",
+        "qualname": "alphaValue"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case09_beta.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "BetaPrint",
+        "qualname": "BetaPrint"
+      },
+      {
+        "leaf": "betaValue",
+        "qualname": "betaValue"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case09_gamma.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "GammaPrint",
+        "qualname": "GammaPrint"
+      },
+      {
+        "leaf": "gammaValue",
+        "qualname": "gammaValue"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case10_alpha.go": {
+    "classes": [
+      {
+        "leaf": "AlphaConfig",
+        "qualname": "AlphaConfig"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "AlphaNewConfig",
+        "qualname": "AlphaNewConfig"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case10_beta.go": {
+    "classes": [
+      {
+        "leaf": "BetaConfig",
+        "qualname": "BetaConfig"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "BetaNewConfig",
+        "qualname": "BetaNewConfig"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case10_gamma.go": {
+    "classes": [
+      {
+        "leaf": "GammaConfig",
+        "qualname": "GammaConfig"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "GammaNewConfig",
+        "qualname": "GammaNewConfig"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case11_alpha.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "AlphaGo",
+        "qualname": "AlphaGo"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case11_beta.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "BetaGo",
+        "qualname": "BetaGo"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case11_gamma.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "GammaGo",
+        "qualname": "GammaGo"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case12_alpha.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "AlphaTmpl",
+        "qualname": "AlphaTmpl"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case12_beta.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "BetaTmpl",
+        "qualname": "BetaTmpl"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case12_gamma.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "GammaTmpl",
+        "qualname": "GammaTmpl"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case13_alpha.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "AlphaDefer",
+        "qualname": "AlphaDefer"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case13_beta.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "BetaDefer",
+        "qualname": "BetaDefer"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case13_gamma.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "GammaDefer",
+        "qualname": "GammaDefer"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case14_alpha.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "AlphaGeneric2",
+        "qualname": "AlphaGeneric2"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case14_beta.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "BetaGeneric2",
+        "qualname": "BetaGeneric2"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case14_gamma.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "GammaGeneric2",
+        "qualname": "GammaGeneric2"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case15_alpha.go": {
+    "classes": [
+      {
+        "leaf": "AlphaBox",
+        "qualname": "AlphaBox"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Get",
+        "qualname": "AlphaBox.Get"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case15_beta.go": {
+    "classes": [
+      {
+        "leaf": "BetaBox",
+        "qualname": "BetaBox"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Get",
+        "qualname": "BetaBox.Get"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case15_gamma.go": {
+    "classes": [
+      {
+        "leaf": "GammaBox",
+        "qualname": "GammaBox"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "Get",
+        "qualname": "GammaBox.Get"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case16_alpha.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "AlphaSwitch",
+        "qualname": "AlphaSwitch"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case16_beta.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "BetaSwitch",
+        "qualname": "BetaSwitch"
+      }
+    ],
+    "language": "go"
+  },
+  "go/case16_gamma.go": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "GammaSwitch",
+        "qualname": "GammaSwitch"
+      }
+    ],
+    "language": "go"
+  },
+  "java/case00_alpha.java": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "run",
+        "qualname": "Alpha.run"
+      },
+      {
+        "leaf": "finish",
+        "qualname": "Alpha.finish"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case00_beta.java": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "run",
+        "qualname": "Beta.run"
+      },
+      {
+        "leaf": "finish",
+        "qualname": "Beta.finish"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case00_gamma.java": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "run",
+        "qualname": "Gamma.run"
+      },
+      {
+        "leaf": "finish",
+        "qualname": "Gamma.finish"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case01_alpha.java": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "text",
+        "qualname": "Alpha.text"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case01_beta.java": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "text",
+        "qualname": "Beta.text"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case01_gamma.java": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "text",
+        "qualname": "Gamma.text"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case02_alpha.java": {
+    "classes": [
+      {
+        "leaf": "AlphaService",
+        "qualname": "AlphaService"
+      },
+      {
+        "leaf": "AlphaImpl",
+        "qualname": "AlphaImpl"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "act",
+        "qualname": "AlphaImpl.act"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case02_beta.java": {
+    "classes": [
+      {
+        "leaf": "BetaService",
+        "qualname": "BetaService"
+      },
+      {
+        "leaf": "BetaImpl",
+        "qualname": "BetaImpl"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "act",
+        "qualname": "BetaImpl.act"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case02_gamma.java": {
+    "classes": [
+      {
+        "leaf": "GammaService",
+        "qualname": "GammaService"
+      },
+      {
+        "leaf": "GammaImpl",
+        "qualname": "GammaImpl"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "act",
+        "qualname": "GammaImpl.act"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case03_alpha.java": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "pick",
+        "qualname": "Alpha.pick"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case03_beta.java": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "pick",
+        "qualname": "Beta.pick"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case03_gamma.java": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "pick",
+        "qualname": "Gamma.pick"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case04_alpha.java": {
+    "classes": [
+      {
+        "leaf": "AlphaKind",
+        "qualname": "AlphaKind"
+      },
+      {
+        "leaf": "AlphaUse",
+        "qualname": "AlphaUse"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "val",
+        "qualname": "AlphaUse.val"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case04_beta.java": {
+    "classes": [
+      {
+        "leaf": "BetaKind",
+        "qualname": "BetaKind"
+      },
+      {
+        "leaf": "BetaUse",
+        "qualname": "BetaUse"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "val",
+        "qualname": "BetaUse.val"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case04_gamma.java": {
+    "classes": [
+      {
+        "leaf": "GammaKind",
+        "qualname": "GammaKind"
+      },
+      {
+        "leaf": "GammaUse",
+        "qualname": "GammaUse"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "val",
+        "qualname": "GammaUse.val"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case05_alpha.java": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "compute",
+        "qualname": "Alpha.compute"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case05_beta.java": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "compute",
+        "qualname": "Beta.compute"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case05_gamma.java": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "compute",
+        "qualname": "Gamma.compute"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case06_alpha.java": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "real",
+        "qualname": "Alpha.real"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case06_beta.java": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "real",
+        "qualname": "Beta.real"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case06_gamma.java": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "real",
+        "qualname": "Gamma.real"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case07_alpha.java": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      },
+      {
+        "leaf": "Inner",
+        "qualname": "Alpha.Inner"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "run",
+        "qualname": "Alpha.Inner.run"
+      },
+      {
+        "leaf": "outer",
+        "qualname": "Alpha.outer"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case07_beta.java": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      },
+      {
+        "leaf": "Inner",
+        "qualname": "Beta.Inner"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "run",
+        "qualname": "Beta.Inner.run"
+      },
+      {
+        "leaf": "outer",
+        "qualname": "Beta.outer"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case07_gamma.java": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      },
+      {
+        "leaf": "Inner",
+        "qualname": "Gamma.Inner"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "run",
+        "qualname": "Gamma.Inner.run"
+      },
+      {
+        "leaf": "outer",
+        "qualname": "Gamma.outer"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case08_alpha.java": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "act",
+        "qualname": "Alpha.act"
+      },
+      {
+        "leaf": "template",
+        "qualname": "Alpha.template"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case08_beta.java": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "act",
+        "qualname": "Beta.act"
+      },
+      {
+        "leaf": "template",
+        "qualname": "Beta.template"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case08_gamma.java": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "act",
+        "qualname": "Gamma.act"
+      },
+      {
+        "leaf": "template",
+        "qualname": "Gamma.template"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case09_alpha.java": {
+    "classes": [
+      {
+        "leaf": "AlphaPoint",
+        "qualname": "AlphaPoint"
+      },
+      {
+        "leaf": "AlphaUse2",
+        "qualname": "AlphaUse2"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "sum",
+        "qualname": "AlphaUse2.sum"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case09_beta.java": {
+    "classes": [
+      {
+        "leaf": "BetaPoint",
+        "qualname": "BetaPoint"
+      },
+      {
+        "leaf": "BetaUse2",
+        "qualname": "BetaUse2"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "sum",
+        "qualname": "BetaUse2.sum"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case09_gamma.java": {
+    "classes": [
+      {
+        "leaf": "GammaPoint",
+        "qualname": "GammaPoint"
+      },
+      {
+        "leaf": "GammaUse2",
+        "qualname": "GammaUse2"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "sum",
+        "qualname": "GammaUse2.sum"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case10_alpha.java": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "after",
+        "qualname": "Alpha.after"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case10_beta.java": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "after",
+        "qualname": "Beta.after"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case10_gamma.java": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "after",
+        "qualname": "Gamma.after"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case11_alpha.java": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "toString",
+        "qualname": "Alpha.toString"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case11_beta.java": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "toString",
+        "qualname": "Beta.toString"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case11_gamma.java": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "toString",
+        "qualname": "Gamma.toString"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case12_alpha.java": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "get",
+        "qualname": "Alpha.get"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case12_beta.java": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "get",
+        "qualname": "Beta.get"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case12_gamma.java": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "get",
+        "qualname": "Gamma.get"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case13_alpha.java": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "sync",
+        "qualname": "Alpha.sync"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case13_beta.java": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "sync",
+        "qualname": "Beta.sync"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case13_gamma.java": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "sync",
+        "qualname": "Gamma.sync"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case14_alpha.java": {
+    "classes": [
+      {
+        "leaf": "AlphaShape",
+        "qualname": "AlphaShape"
+      },
+      {
+        "leaf": "AlphaCircle",
+        "qualname": "AlphaCircle"
+      }
+    ],
+    "functions": [],
+    "language": "java"
+  },
+  "java/case14_beta.java": {
+    "classes": [
+      {
+        "leaf": "BetaShape",
+        "qualname": "BetaShape"
+      },
+      {
+        "leaf": "BetaCircle",
+        "qualname": "BetaCircle"
+      }
+    ],
+    "functions": [],
+    "language": "java"
+  },
+  "java/case14_gamma.java": {
+    "classes": [
+      {
+        "leaf": "GammaShape",
+        "qualname": "GammaShape"
+      },
+      {
+        "leaf": "GammaCircle",
+        "qualname": "GammaCircle"
+      }
+    ],
+    "functions": [],
+    "language": "java"
+  },
+  "java/case15_alpha.java": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "arr",
+        "qualname": "Alpha.arr"
+      },
+      {
+        "leaf": "use",
+        "qualname": "Alpha.use"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case15_beta.java": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "arr",
+        "qualname": "Beta.arr"
+      },
+      {
+        "leaf": "use",
+        "qualname": "Beta.use"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case15_gamma.java": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "arr",
+        "qualname": "Gamma.arr"
+      },
+      {
+        "leaf": "use",
+        "qualname": "Gamma.use"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case16_alpha.java": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "multi",
+        "qualname": "Alpha.multi"
+      },
+      {
+        "leaf": "act",
+        "qualname": "Alpha.act"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case16_beta.java": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "multi",
+        "qualname": "Beta.multi"
+      },
+      {
+        "leaf": "act",
+        "qualname": "Beta.act"
+      }
+    ],
+    "language": "java"
+  },
+  "java/case16_gamma.java": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "multi",
+        "qualname": "Gamma.multi"
+      },
+      {
+        "leaf": "act",
+        "qualname": "Gamma.act"
+      }
+    ],
+    "language": "java"
+  },
+  "kotlin/case00_alpha.kt": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "run",
+        "qualname": "Alpha.run"
+      },
+      {
+        "leaf": "finish",
+        "qualname": "Alpha.finish"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case00_beta.kt": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "run",
+        "qualname": "Beta.run"
+      },
+      {
+        "leaf": "finish",
+        "qualname": "Beta.finish"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case00_gamma.kt": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "run",
+        "qualname": "Gamma.run"
+      },
+      {
+        "leaf": "finish",
+        "qualname": "Gamma.finish"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case01_alpha.kt": {
+    "classes": [
+      {
+        "leaf": "AlphaPoint",
+        "qualname": "AlphaPoint"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "alphaSum",
+        "qualname": "alphaSum"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case01_beta.kt": {
+    "classes": [
+      {
+        "leaf": "BetaPoint",
+        "qualname": "BetaPoint"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "betaSum",
+        "qualname": "betaSum"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case01_gamma.kt": {
+    "classes": [
+      {
+        "leaf": "GammaPoint",
+        "qualname": "GammaPoint"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "gammaSum",
+        "qualname": "gammaSum"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case02_alpha.kt": {
+    "classes": [
+      {
+        "leaf": "AlphaRegistry",
+        "qualname": "AlphaRegistry"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "get",
+        "qualname": "AlphaRegistry.get"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case02_beta.kt": {
+    "classes": [
+      {
+        "leaf": "BetaRegistry",
+        "qualname": "BetaRegistry"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "get",
+        "qualname": "BetaRegistry.get"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case02_gamma.kt": {
+    "classes": [
+      {
+        "leaf": "GammaRegistry",
+        "qualname": "GammaRegistry"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "get",
+        "qualname": "GammaRegistry.get"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case03_alpha.kt": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alphaShout",
+        "qualname": "alphaShout"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case03_beta.kt": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "betaShout",
+        "qualname": "betaShout"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case03_gamma.kt": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gammaShout",
+        "qualname": "gammaShout"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case04_alpha.kt": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alphaAfterComment",
+        "qualname": "alphaAfterComment"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case04_beta.kt": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "betaAfterComment",
+        "qualname": "betaAfterComment"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case04_gamma.kt": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gammaAfterComment",
+        "qualname": "gammaAfterComment"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case05_alpha.kt": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "real",
+        "qualname": "Alpha.real"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case05_beta.kt": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "real",
+        "qualname": "Beta.real"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case05_gamma.kt": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "real",
+        "qualname": "Gamma.real"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case06_alpha.kt": {
+    "classes": [
+      {
+        "leaf": "AlphaService",
+        "qualname": "AlphaService"
+      },
+      {
+        "leaf": "AlphaImpl",
+        "qualname": "AlphaImpl"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "act",
+        "qualname": "AlphaImpl.act"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case06_beta.kt": {
+    "classes": [
+      {
+        "leaf": "BetaService",
+        "qualname": "BetaService"
+      },
+      {
+        "leaf": "BetaImpl",
+        "qualname": "BetaImpl"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "act",
+        "qualname": "BetaImpl.act"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case06_gamma.kt": {
+    "classes": [
+      {
+        "leaf": "GammaService",
+        "qualname": "GammaService"
+      },
+      {
+        "leaf": "GammaImpl",
+        "qualname": "GammaImpl"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "act",
+        "qualname": "GammaImpl.act"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case07_alpha.kt": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alphaPick",
+        "qualname": "alphaPick"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case07_beta.kt": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "betaPick",
+        "qualname": "betaPick"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case07_gamma.kt": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gammaPick",
+        "qualname": "gammaPick"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case08_alpha.kt": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alphaReal",
+        "qualname": "alphaReal"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case08_beta.kt": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "betaReal",
+        "qualname": "betaReal"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case08_gamma.kt": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gammaReal",
+        "qualname": "gammaReal"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case09_alpha.kt": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "compute",
+        "qualname": "Alpha.compute"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case09_beta.kt": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "compute",
+        "qualname": "Beta.compute"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case09_gamma.kt": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "compute",
+        "qualname": "Gamma.compute"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case10_alpha.kt": {
+    "classes": [
+      {
+        "leaf": "AlphaResult",
+        "qualname": "AlphaResult"
+      },
+      {
+        "leaf": "AlphaOk",
+        "qualname": "AlphaOk"
+      },
+      {
+        "leaf": "AlphaErr",
+        "qualname": "AlphaErr"
+      }
+    ],
+    "functions": [],
+    "language": "kotlin"
+  },
+  "kotlin/case10_beta.kt": {
+    "classes": [
+      {
+        "leaf": "BetaResult",
+        "qualname": "BetaResult"
+      },
+      {
+        "leaf": "BetaOk",
+        "qualname": "BetaOk"
+      },
+      {
+        "leaf": "BetaErr",
+        "qualname": "BetaErr"
+      }
+    ],
+    "functions": [],
+    "language": "kotlin"
+  },
+  "kotlin/case10_gamma.kt": {
+    "classes": [
+      {
+        "leaf": "GammaResult",
+        "qualname": "GammaResult"
+      },
+      {
+        "leaf": "GammaOk",
+        "qualname": "GammaOk"
+      },
+      {
+        "leaf": "GammaErr",
+        "qualname": "GammaErr"
+      }
+    ],
+    "functions": [],
+    "language": "kotlin"
+  },
+  "kotlin/case11_alpha.kt": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "create",
+        "qualname": "Alpha.create"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case11_beta.kt": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "create",
+        "qualname": "Beta.create"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case11_gamma.kt": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "create",
+        "qualname": "Gamma.create"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case12_alpha.kt": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alphaLoad",
+        "qualname": "alphaLoad"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case12_beta.kt": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "betaLoad",
+        "qualname": "betaLoad"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case12_gamma.kt": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gammaLoad",
+        "qualname": "gammaLoad"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case13_alpha.kt": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alphaOuter",
+        "qualname": "alphaOuter"
+      },
+      {
+        "leaf": "innerAlpha",
+        "qualname": "innerAlpha"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case13_beta.kt": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "betaOuter",
+        "qualname": "betaOuter"
+      },
+      {
+        "leaf": "innerBeta",
+        "qualname": "innerBeta"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case13_gamma.kt": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gammaOuter",
+        "qualname": "gammaOuter"
+      },
+      {
+        "leaf": "innerGamma",
+        "qualname": "innerGamma"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case14_alpha.kt": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "greet",
+        "qualname": "Alpha.greet"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case14_beta.kt": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "greet",
+        "qualname": "Beta.greet"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case14_gamma.kt": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "greet",
+        "qualname": "Gamma.greet"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case15_alpha.kt": {
+    "classes": [
+      {
+        "leaf": "AlphaKind",
+        "qualname": "AlphaKind"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "alphaVal",
+        "qualname": "alphaVal"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case15_beta.kt": {
+    "classes": [
+      {
+        "leaf": "BetaKind",
+        "qualname": "BetaKind"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "betaVal",
+        "qualname": "betaVal"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case15_gamma.kt": {
+    "classes": [
+      {
+        "leaf": "GammaKind",
+        "qualname": "GammaKind"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "gammaVal",
+        "qualname": "gammaVal"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case16_alpha.kt": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "after",
+        "qualname": "Alpha.after"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case16_beta.kt": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "after",
+        "qualname": "Beta.after"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "kotlin/case16_gamma.kt": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "after",
+        "qualname": "Gamma.after"
+      }
+    ],
+    "language": "kotlin"
+  },
+  "python/case00_alpha.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alpha_fetch",
+        "qualname": "alpha_fetch"
+      },
+      {
+        "leaf": "alpha_helper",
+        "qualname": "alpha_helper"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case00_beta.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "beta_fetch",
+        "qualname": "beta_fetch"
+      },
+      {
+        "leaf": "beta_helper",
+        "qualname": "beta_helper"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case00_gamma.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gamma_fetch",
+        "qualname": "gamma_fetch"
+      },
+      {
+        "leaf": "gamma_helper",
+        "qualname": "gamma_helper"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case01_alpha.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alpha_outer",
+        "qualname": "alpha_outer"
+      },
+      {
+        "leaf": "alpha_inner",
+        "qualname": "alpha_outer.alpha_inner"
+      },
+      {
+        "leaf": "alpha_leaf",
+        "qualname": "alpha_leaf"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case01_beta.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "beta_outer",
+        "qualname": "beta_outer"
+      },
+      {
+        "leaf": "beta_inner",
+        "qualname": "beta_outer.beta_inner"
+      },
+      {
+        "leaf": "beta_leaf",
+        "qualname": "beta_leaf"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case01_gamma.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gamma_outer",
+        "qualname": "gamma_outer"
+      },
+      {
+        "leaf": "gamma_inner",
+        "qualname": "gamma_outer.gamma_inner"
+      },
+      {
+        "leaf": "gamma_leaf",
+        "qualname": "gamma_leaf"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case02_alpha.py": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "method_one",
+        "qualname": "Alpha.method_one"
+      },
+      {
+        "leaf": "method_two",
+        "qualname": "Alpha.method_two"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case02_beta.py": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "method_one",
+        "qualname": "Beta.method_one"
+      },
+      {
+        "leaf": "method_two",
+        "qualname": "Beta.method_two"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case02_gamma.py": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "method_one",
+        "qualname": "Gamma.method_one"
+      },
+      {
+        "leaf": "method_two",
+        "qualname": "Gamma.method_two"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case03_alpha.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alpha_real",
+        "qualname": "alpha_real"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case03_beta.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "beta_real",
+        "qualname": "beta_real"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case03_gamma.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gamma_real",
+        "qualname": "gamma_real"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case04_alpha.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alpha_use",
+        "qualname": "alpha_use"
+      },
+      {
+        "leaf": "alpha_value",
+        "qualname": "alpha_value"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case04_beta.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "beta_use",
+        "qualname": "beta_use"
+      },
+      {
+        "leaf": "beta_value",
+        "qualname": "beta_value"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case04_gamma.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gamma_use",
+        "qualname": "gamma_use"
+      },
+      {
+        "leaf": "gamma_value",
+        "qualname": "gamma_value"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case05_alpha.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alpha_find",
+        "qualname": "alpha_find"
+      },
+      {
+        "leaf": "check_alpha",
+        "qualname": "check_alpha"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case05_beta.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "beta_find",
+        "qualname": "beta_find"
+      },
+      {
+        "leaf": "check_beta",
+        "qualname": "check_beta"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case05_gamma.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gamma_find",
+        "qualname": "gamma_find"
+      },
+      {
+        "leaf": "check_gamma",
+        "qualname": "check_gamma"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case06_alpha.py": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "size",
+        "qualname": "Alpha.size"
+      },
+      {
+        "leaf": "make",
+        "qualname": "Alpha.make"
+      },
+      {
+        "leaf": "create",
+        "qualname": "Alpha.create"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case06_beta.py": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "size",
+        "qualname": "Beta.size"
+      },
+      {
+        "leaf": "make",
+        "qualname": "Beta.make"
+      },
+      {
+        "leaf": "create",
+        "qualname": "Beta.create"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case06_gamma.py": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "size",
+        "qualname": "Gamma.size"
+      },
+      {
+        "leaf": "make",
+        "qualname": "Gamma.make"
+      },
+      {
+        "leaf": "create",
+        "qualname": "Gamma.create"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case07_alpha.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alpha_gen",
+        "qualname": "alpha_gen"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case07_beta.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "beta_gen",
+        "qualname": "beta_gen"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case07_gamma.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gamma_gen",
+        "qualname": "gamma_gen"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case08_alpha.py": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      },
+      {
+        "leaf": "AlphaHelper",
+        "qualname": "AlphaHelper"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "process",
+        "qualname": "Alpha.process"
+      },
+      {
+        "leaf": "process",
+        "qualname": "AlphaHelper.process"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case08_beta.py": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      },
+      {
+        "leaf": "BetaHelper",
+        "qualname": "BetaHelper"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "process",
+        "qualname": "Beta.process"
+      },
+      {
+        "leaf": "process",
+        "qualname": "BetaHelper.process"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case08_gamma.py": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      },
+      {
+        "leaf": "GammaHelper",
+        "qualname": "GammaHelper"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "process",
+        "qualname": "Gamma.process"
+      },
+      {
+        "leaf": "process",
+        "qualname": "GammaHelper.process"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case09_alpha.py": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "__init__",
+        "qualname": "Alpha.__init__"
+      },
+      {
+        "leaf": "__repr__",
+        "qualname": "Alpha.__repr__"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case09_beta.py": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "__init__",
+        "qualname": "Beta.__init__"
+      },
+      {
+        "leaf": "__repr__",
+        "qualname": "Beta.__repr__"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case09_gamma.py": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "__init__",
+        "qualname": "Gamma.__init__"
+      },
+      {
+        "leaf": "__repr__",
+        "qualname": "Gamma.__repr__"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case10_alpha.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alpha_msg",
+        "qualname": "alpha_msg"
+      },
+      {
+        "leaf": "helper_alpha",
+        "qualname": "helper_alpha"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case10_beta.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "beta_msg",
+        "qualname": "beta_msg"
+      },
+      {
+        "leaf": "helper_beta",
+        "qualname": "helper_beta"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case10_gamma.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gamma_msg",
+        "qualname": "gamma_msg"
+      },
+      {
+        "leaf": "helper_gamma",
+        "qualname": "helper_gamma"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case11_alpha.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alpha_match",
+        "qualname": "alpha_match"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case11_beta.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "beta_match",
+        "qualname": "beta_match"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case11_gamma.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gamma_match",
+        "qualname": "gamma_match"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case12_alpha.py": {
+    "classes": [
+      {
+        "leaf": "ctx_alpha",
+        "qualname": "ctx_alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "alpha_run",
+        "qualname": "alpha_run"
+      },
+      {
+        "leaf": "step_alpha",
+        "qualname": "step_alpha"
+      },
+      {
+        "leaf": "__aenter__",
+        "qualname": "ctx_alpha.__aenter__"
+      },
+      {
+        "leaf": "__aexit__",
+        "qualname": "ctx_alpha.__aexit__"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case12_beta.py": {
+    "classes": [
+      {
+        "leaf": "ctx_beta",
+        "qualname": "ctx_beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "beta_run",
+        "qualname": "beta_run"
+      },
+      {
+        "leaf": "step_beta",
+        "qualname": "step_beta"
+      },
+      {
+        "leaf": "__aenter__",
+        "qualname": "ctx_beta.__aenter__"
+      },
+      {
+        "leaf": "__aexit__",
+        "qualname": "ctx_beta.__aexit__"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case12_gamma.py": {
+    "classes": [
+      {
+        "leaf": "ctx_gamma",
+        "qualname": "ctx_gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "gamma_run",
+        "qualname": "gamma_run"
+      },
+      {
+        "leaf": "step_gamma",
+        "qualname": "step_gamma"
+      },
+      {
+        "leaf": "__aenter__",
+        "qualname": "ctx_gamma.__aenter__"
+      },
+      {
+        "leaf": "__aexit__",
+        "qualname": "ctx_gamma.__aexit__"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case13_alpha.py": {
+    "classes": [
+      {
+        "leaf": "Inner",
+        "qualname": "alpha_outer2.Inner"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "alpha_outer2",
+        "qualname": "alpha_outer2"
+      },
+      {
+        "leaf": "run",
+        "qualname": "alpha_outer2.Inner.run"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case13_beta.py": {
+    "classes": [
+      {
+        "leaf": "Inner",
+        "qualname": "beta_outer2.Inner"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "beta_outer2",
+        "qualname": "beta_outer2"
+      },
+      {
+        "leaf": "run",
+        "qualname": "beta_outer2.Inner.run"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case13_gamma.py": {
+    "classes": [
+      {
+        "leaf": "Inner",
+        "qualname": "gamma_outer2.Inner"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "gamma_outer2",
+        "qualname": "gamma_outer2"
+      },
+      {
+        "leaf": "run",
+        "qualname": "gamma_outer2.Inner.run"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case14_alpha.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alpha_load",
+        "qualname": "alpha_load"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case14_beta.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "beta_load",
+        "qualname": "beta_load"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case14_gamma.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gamma_load",
+        "qualname": "gamma_load"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case15_alpha.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alpha_typed",
+        "qualname": "alpha_typed"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case15_beta.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "beta_typed",
+        "qualname": "beta_typed"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case15_gamma.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gamma_typed",
+        "qualname": "gamma_typed"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case16_alpha.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alpha_wrapped",
+        "qualname": "alpha_wrapped"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case16_beta.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "beta_wrapped",
+        "qualname": "beta_wrapped"
+      }
+    ],
+    "language": "python"
+  },
+  "python/case16_gamma.py": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gamma_wrapped",
+        "qualname": "gamma_wrapped"
+      }
+    ],
+    "language": "python"
+  },
+  "rust/case00_alpha.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alpha_first",
+        "qualname": "alpha_first"
+      },
+      {
+        "leaf": "alpha_second",
+        "qualname": "alpha_second"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case00_beta.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "beta_first",
+        "qualname": "beta_first"
+      },
+      {
+        "leaf": "beta_second",
+        "qualname": "beta_second"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case00_gamma.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gamma_first",
+        "qualname": "gamma_first"
+      },
+      {
+        "leaf": "gamma_second",
+        "qualname": "gamma_second"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case01_alpha.rs": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "run",
+        "qualname": "Alpha.run"
+      },
+      {
+        "leaf": "finish",
+        "qualname": "Alpha.finish"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case01_beta.rs": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "run",
+        "qualname": "Beta.run"
+      },
+      {
+        "leaf": "finish",
+        "qualname": "Beta.finish"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case01_gamma.rs": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "run",
+        "qualname": "Gamma.run"
+      },
+      {
+        "leaf": "finish",
+        "qualname": "Gamma.finish"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case02_alpha.rs": {
+    "classes": [
+      {
+        "leaf": "AlphaTrait",
+        "qualname": "AlphaTrait"
+      }
+    ],
+    "functions": [],
+    "language": "rust"
+  },
+  "rust/case02_beta.rs": {
+    "classes": [
+      {
+        "leaf": "BetaTrait",
+        "qualname": "BetaTrait"
+      }
+    ],
+    "functions": [],
+    "language": "rust"
+  },
+  "rust/case02_gamma.rs": {
+    "classes": [
+      {
+        "leaf": "GammaTrait",
+        "qualname": "GammaTrait"
+      }
+    ],
+    "functions": [],
+    "language": "rust"
+  },
+  "rust/case03_alpha.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alpha_first",
+        "qualname": "alpha_first"
+      },
+      {
+        "leaf": "alpha_static",
+        "qualname": "alpha_static"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case03_beta.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "beta_first",
+        "qualname": "beta_first"
+      },
+      {
+        "leaf": "beta_static",
+        "qualname": "beta_static"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case03_gamma.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gamma_first",
+        "qualname": "gamma_first"
+      },
+      {
+        "leaf": "gamma_static",
+        "qualname": "gamma_static"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case04_alpha.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alpha_after",
+        "qualname": "alpha_after"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case04_beta.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "beta_after",
+        "qualname": "beta_after"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case04_gamma.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gamma_after",
+        "qualname": "gamma_after"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case05_alpha.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alpha_real",
+        "qualname": "alpha_real"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case05_beta.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "beta_real",
+        "qualname": "beta_real"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case05_gamma.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gamma_real",
+        "qualname": "gamma_real"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case06_alpha.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alpha_real2",
+        "qualname": "alpha_real2"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case06_beta.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "beta_real2",
+        "qualname": "beta_real2"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case06_gamma.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gamma_real2",
+        "qualname": "gamma_real2"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case07_alpha.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alpha_load",
+        "qualname": "alpha_load"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case07_beta.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "beta_load",
+        "qualname": "beta_load"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case07_gamma.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gamma_load",
+        "qualname": "gamma_load"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case08_alpha.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "inside",
+        "qualname": "alpha_mod.inside"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case08_beta.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "inside",
+        "qualname": "beta_mod.inside"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case08_gamma.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "inside",
+        "qualname": "gamma_mod.inside"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case09_alpha.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alpha_real3",
+        "qualname": "alpha_real3"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case09_beta.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "beta_real3",
+        "qualname": "beta_real3"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case09_gamma.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gamma_real3",
+        "qualname": "gamma_real3"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case10_alpha.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alpha_after_comment",
+        "qualname": "alpha_after_comment"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case10_beta.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "beta_after_comment",
+        "qualname": "beta_after_comment"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case10_gamma.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gamma_after_comment",
+        "qualname": "gamma_after_comment"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case11_alpha.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alpha_generic",
+        "qualname": "alpha_generic"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case11_beta.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "beta_generic",
+        "qualname": "beta_generic"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case11_gamma.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gamma_generic",
+        "qualname": "gamma_generic"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case12_alpha.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alpha_closures",
+        "qualname": "alpha_closures"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case12_beta.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "beta_closures",
+        "qualname": "beta_closures"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case12_gamma.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gamma_closures",
+        "qualname": "gamma_closures"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case13_alpha.rs": {
+    "classes": [
+      {
+        "leaf": "AlphaKind",
+        "qualname": "AlphaKind"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "alpha_kind",
+        "qualname": "alpha_kind"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case13_beta.rs": {
+    "classes": [
+      {
+        "leaf": "BetaKind",
+        "qualname": "BetaKind"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "beta_kind",
+        "qualname": "beta_kind"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case13_gamma.rs": {
+    "classes": [
+      {
+        "leaf": "GammaKind",
+        "qualname": "GammaKind"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "gamma_kind",
+        "qualname": "gamma_kind"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case14_alpha.rs": {
+    "classes": [
+      {
+        "leaf": "Alpha2",
+        "qualname": "Alpha2"
+      },
+      {
+        "leaf": "Alpha2Trait",
+        "qualname": "Alpha2Trait"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "act",
+        "qualname": "Alpha2.act"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case14_beta.rs": {
+    "classes": [
+      {
+        "leaf": "Beta2",
+        "qualname": "Beta2"
+      },
+      {
+        "leaf": "Beta2Trait",
+        "qualname": "Beta2Trait"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "act",
+        "qualname": "Beta2.act"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case14_gamma.rs": {
+    "classes": [
+      {
+        "leaf": "Gamma2",
+        "qualname": "Gamma2"
+      },
+      {
+        "leaf": "Gamma2Trait",
+        "qualname": "Gamma2Trait"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "act",
+        "qualname": "Gamma2.act"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case15_alpha.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alpha_bytes",
+        "qualname": "alpha_bytes"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case15_beta.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "beta_bytes",
+        "qualname": "beta_bytes"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case15_gamma.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gamma_bytes",
+        "qualname": "gamma_bytes"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case16_alpha.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alpha_nested",
+        "qualname": "alpha_nested"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case16_beta.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "beta_nested",
+        "qualname": "beta_nested"
+      }
+    ],
+    "language": "rust"
+  },
+  "rust/case16_gamma.rs": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gamma_nested",
+        "qualname": "gamma_nested"
+      }
+    ],
+    "language": "rust"
+  },
+  "typescript/case00_alpha.ts": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alphaArrow",
+        "qualname": "alphaArrow"
+      },
+      {
+        "leaf": "alphaFn",
+        "qualname": "alphaFn"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case00_beta.ts": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "betaArrow",
+        "qualname": "betaArrow"
+      },
+      {
+        "leaf": "betaFn",
+        "qualname": "betaFn"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case00_gamma.ts": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gammaArrow",
+        "qualname": "gammaArrow"
+      },
+      {
+        "leaf": "gammaFn",
+        "qualname": "gammaFn"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case01_alpha.ts": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "build",
+        "qualname": "Alpha.build"
+      },
+      {
+        "leaf": "finish",
+        "qualname": "Alpha.finish"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case01_beta.ts": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "build",
+        "qualname": "Beta.build"
+      },
+      {
+        "leaf": "finish",
+        "qualname": "Beta.finish"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case01_gamma.ts": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "build",
+        "qualname": "Gamma.build"
+      },
+      {
+        "leaf": "finish",
+        "qualname": "Gamma.finish"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case02_alpha.tsx": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "AlphaView",
+        "qualname": "AlphaView"
+      },
+      {
+        "leaf": "helperAlpha",
+        "qualname": "helperAlpha"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case02_beta.tsx": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "BetaView",
+        "qualname": "BetaView"
+      },
+      {
+        "leaf": "helperBeta",
+        "qualname": "helperBeta"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case02_gamma.tsx": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "GammaView",
+        "qualname": "GammaView"
+      },
+      {
+        "leaf": "helperGamma",
+        "qualname": "helperGamma"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case03_alpha.ts": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alphaText",
+        "qualname": "alphaText"
+      },
+      {
+        "leaf": "alphaHelper",
+        "qualname": "alphaHelper"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case03_beta.ts": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "betaText",
+        "qualname": "betaText"
+      },
+      {
+        "leaf": "betaHelper",
+        "qualname": "betaHelper"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case03_gamma.ts": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gammaText",
+        "qualname": "gammaText"
+      },
+      {
+        "leaf": "gammaHelper",
+        "qualname": "gammaHelper"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case04_alpha.ts": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alphaCalc",
+        "qualname": "alphaCalc"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case04_beta.ts": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "betaCalc",
+        "qualname": "betaCalc"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case04_gamma.ts": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gammaCalc",
+        "qualname": "gammaCalc"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case05_alpha.ts": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alphaReal",
+        "qualname": "alphaReal"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case05_beta.ts": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "betaReal",
+        "qualname": "betaReal"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case05_gamma.ts": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gammaReal",
+        "qualname": "gammaReal"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case06_alpha.ts": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alphaLoad",
+        "qualname": "alphaLoad"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case06_beta.ts": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "betaLoad",
+        "qualname": "betaLoad"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case06_gamma.ts": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gammaLoad",
+        "qualname": "gammaLoad"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case07_alpha.ts": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alphaOuter",
+        "qualname": "alphaOuter"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case07_beta.ts": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "betaOuter",
+        "qualname": "betaOuter"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case07_gamma.ts": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gammaOuter",
+        "qualname": "gammaOuter"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case08_alpha.ts": {
+    "classes": [
+      {
+        "leaf": "AlphaShape",
+        "qualname": "AlphaShape"
+      },
+      {
+        "leaf": "AlphaCircle",
+        "qualname": "AlphaCircle"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "area",
+        "qualname": "AlphaCircle.area"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case08_beta.ts": {
+    "classes": [
+      {
+        "leaf": "BetaShape",
+        "qualname": "BetaShape"
+      },
+      {
+        "leaf": "BetaCircle",
+        "qualname": "BetaCircle"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "area",
+        "qualname": "BetaCircle.area"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case08_gamma.ts": {
+    "classes": [
+      {
+        "leaf": "GammaShape",
+        "qualname": "GammaShape"
+      },
+      {
+        "leaf": "GammaCircle",
+        "qualname": "GammaCircle"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "area",
+        "qualname": "GammaCircle.area"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case09_alpha.ts": {
+    "classes": [
+      {
+        "leaf": "AlphaKind",
+        "qualname": "AlphaKind"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "alphaKindName",
+        "qualname": "alphaKindName"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case09_beta.ts": {
+    "classes": [
+      {
+        "leaf": "BetaKind",
+        "qualname": "BetaKind"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "betaKindName",
+        "qualname": "betaKindName"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case09_gamma.ts": {
+    "classes": [
+      {
+        "leaf": "GammaKind",
+        "qualname": "GammaKind"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "gammaKindName",
+        "qualname": "gammaKindName"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case10_alpha.tsx": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "AlphaList",
+        "qualname": "AlphaList"
+      },
+      {
+        "leaf": "itemsAlpha",
+        "qualname": "itemsAlpha"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case10_beta.tsx": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "BetaList",
+        "qualname": "BetaList"
+      },
+      {
+        "leaf": "itemsBeta",
+        "qualname": "itemsBeta"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case10_gamma.tsx": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "GammaList",
+        "qualname": "GammaList"
+      },
+      {
+        "leaf": "itemsGamma",
+        "qualname": "itemsGamma"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case11_alpha.ts": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alphaGeneric",
+        "qualname": "alphaGeneric"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case11_beta.ts": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "betaGeneric",
+        "qualname": "betaGeneric"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case11_gamma.ts": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gammaGeneric",
+        "qualname": "gammaGeneric"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case12_alpha.jsx": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "AlphaBadge",
+        "qualname": "AlphaBadge"
+      },
+      {
+        "leaf": "alphaAfter",
+        "qualname": "alphaAfter"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case12_beta.jsx": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "BetaBadge",
+        "qualname": "BetaBadge"
+      },
+      {
+        "leaf": "betaAfter",
+        "qualname": "betaAfter"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case12_gamma.jsx": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "GammaBadge",
+        "qualname": "GammaBadge"
+      },
+      {
+        "leaf": "gammaAfter",
+        "qualname": "gammaAfter"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case13_alpha.ts": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alphaTop",
+        "qualname": "alphaTop"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case13_beta.ts": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "betaTop",
+        "qualname": "betaTop"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case13_gamma.ts": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gammaTop",
+        "qualname": "gammaTop"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case14_alpha.ts": {
+    "classes": [
+      {
+        "leaf": "AlphaHandler",
+        "qualname": "AlphaHandler"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "alphaInvoke",
+        "qualname": "alphaInvoke"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case14_beta.ts": {
+    "classes": [
+      {
+        "leaf": "BetaHandler",
+        "qualname": "BetaHandler"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "betaInvoke",
+        "qualname": "betaInvoke"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case14_gamma.ts": {
+    "classes": [
+      {
+        "leaf": "GammaHandler",
+        "qualname": "GammaHandler"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "gammaInvoke",
+        "qualname": "gammaInvoke"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case15_alpha.ts": {
+    "classes": [
+      {
+        "leaf": "Alpha",
+        "qualname": "Alpha"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "create",
+        "qualname": "Alpha.create"
+      },
+      {
+        "leaf": "fetchData",
+        "qualname": "Alpha.fetchData"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case15_beta.ts": {
+    "classes": [
+      {
+        "leaf": "Beta",
+        "qualname": "Beta"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "create",
+        "qualname": "Beta.create"
+      },
+      {
+        "leaf": "fetchData",
+        "qualname": "Beta.fetchData"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case15_gamma.ts": {
+    "classes": [
+      {
+        "leaf": "Gamma",
+        "qualname": "Gamma"
+      }
+    ],
+    "functions": [
+      {
+        "leaf": "create",
+        "qualname": "Gamma.create"
+      },
+      {
+        "leaf": "fetchData",
+        "qualname": "Gamma.fetchData"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case16_alpha.ts": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "alphaNested",
+        "qualname": "alphaNested"
+      },
+      {
+        "leaf": "innerAlpha",
+        "qualname": "innerAlpha"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case16_beta.ts": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "betaNested",
+        "qualname": "betaNested"
+      },
+      {
+        "leaf": "innerBeta",
+        "qualname": "innerBeta"
+      }
+    ],
+    "language": "typescript"
+  },
+  "typescript/case16_gamma.ts": {
+    "classes": [],
+    "functions": [
+      {
+        "leaf": "gammaNested",
+        "qualname": "gammaNested"
+      },
+      {
+        "leaf": "innerGamma",
+        "qualname": "innerGamma"
+      }
+    ],
+    "language": "typescript"
+  }
+}
