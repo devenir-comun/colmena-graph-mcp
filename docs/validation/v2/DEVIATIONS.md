@@ -39,6 +39,15 @@ tagged commit date is ≤ 2026-12-18. Resolved pins are recorded in the
 experiment manifests before measurement (E1 pins:
 `docs/validation/v2/e1_pins.json`).
 
+## 2026-12-18 — Typed multi-line ranges (scip-go)
+
+scip-go emits typed ranges only (`single_line_range` /
+`multi_line_enclosing_range`); the harness initially read only packed
+ranges and single-line enclosing ranges, so Go caller attribution
+collapsed (0 mappable oracle edges on gin). Fixed to honour typed
+ranges with precedence per scip.proto, before any Go number was
+recorded. Packed-only oracles (scip-python: click/rich) are unaffected.
+
 ## 2026-12-18 — E1 click pilot observation (NOT a powered claim)
 
 Pilot run (harness bring-up, 1 of 10 repos):

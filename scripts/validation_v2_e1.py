@@ -40,24 +40,32 @@ def _packed(vals) -> tuple[int, int, int, int] | None:
     return None
 
 
+def _typed_range(occ, sl_attr: str, ml_attr: str) -> tuple[int, int, int, int] | None:
+    if occ.HasField(ml_attr):
+        m = getattr(occ, ml_attr)
+        return (m.start_line, m.start_character, m.end_line, m.end_character)
+    if occ.HasField(sl_attr):
+        s = getattr(occ, sl_attr)
+        return (s.line, s.start_character, s.line, s.end_character)
+    return None
+
+
 def _range_tuple(occ) -> tuple[int, int, int, int] | None:
-    # Legacy packed range first: [start_line, start_char, end_char] on one
-    # line or [start_line, start_char, end_line, end_char] multi-line.
-    packed = _packed(occ.range)
-    if packed is not None:
-        return packed
-    s = occ.single_line_range
-    return (s.line, s.start_character, s.line, s.end_character)
+    # Typed ranges take precedence over the deprecated packed field
+    # (scip.proto). scip-go emits typed ranges; scip-python packed only.
+    typed = _typed_range(occ, "single_line_range", "multi_line_range")
+    if typed is not None:
+        return typed
+    return _packed(occ.range)
 
 
 def _enclosing_tuple(occ) -> tuple[int, int, int, int] | None:
-    packed = _packed(occ.enclosing_range)
-    if packed is not None:
-        return packed
-    s = occ.single_line_enclosing_range
-    if s.line or s.start_character or s.end_character:
-        return (s.line, s.start_character, s.line, s.end_character)
-    return None
+    typed = _typed_range(
+        occ, "single_line_enclosing_range", "multi_line_enclosing_range"
+    )
+    if typed is not None:
+        return typed
+    return _packed(occ.enclosing_range)
 
 
 def _contains(outer, inner) -> bool:
