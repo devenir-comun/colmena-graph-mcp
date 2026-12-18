@@ -48,6 +48,26 @@ collapsed (0 mappable oracle edges on gin). Fixed to honour typed
 ranges with precedence per scip.proto, before any Go number was
 recorded. Packed-only oracles (scip-python: click/rich) are unaffected.
 
+## 2026-12-18 — E4/E5 commit selection: lazy diff-tree (operationalisation)
+
+`git log --name-only` over a 6000-commit window fails on blobless
+partial clones of large histories (trpc: zero eligible commits in both
+E4 and E5 first attempts). E4/E5 harnesses now select commits lazily:
+SHA+parent list (no diff), chronological, per-commit `diff-tree`
+eligibility (2..12 source files), first 20 eligible dropped as
+burn-in, first N after burn-in taken. Deterministic and outcome-blind;
+recorded here because it replaces the seeded-subsample branch of
+preregistration §2 for these experiments (the subsample branch is
+retained in code for pools larger than the lazy window).
+
+## 2026-12-18 — E3 harness tool-output cap (uniform across arms)
+
+Tool outputs are truncated to 6000 chars per call in the E3 harness
+(benchmark_llm_e2e used 12000). A smoke run showed the model looping
+grep calls until context exhaustion (88k tokens, no final answer, on a
+trivial lookup). The cap applies identically to native and MCP arms;
+max turns stays at the manifest's 12.
+
 ## 2026-12-18 — E1 gate G1 scoped-TS attempts: gate NOT met, no merge
 
 G1 triggered (TS pooled cross precision 0.482 < 0.60). Four scoped

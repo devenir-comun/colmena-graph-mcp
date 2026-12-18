@@ -95,14 +95,43 @@ def _degree_rank(graph, live):
     return [f for f, _ in sorted(deg.items(), key=lambda kv: (-kv[1], kv[0]))]
 
 
+def _eligible_after_burnin(repo: Path, want: int, scan: int = 6000) -> list[dict]:
+    """First `want` eligible commits after 20 burn-in, chronological.
+
+    Lazy per-commit diff-tree: `git log --name-only` over a 6000-commit
+    window fails on blobless partial clones of large histories (trpc
+    returned zero eligible commits). Deterministic, outcome-blind.
+    """
+    from infra.code_intel.ast_parser import is_source_file
+
+    out = bench._git(repo, "log", f"-n{scan}", "--pretty=format:%H %P")
+    cand = []
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) >= 2:
+            cand.append((parts[0], parts[1]))
+    cand.reverse()
+    eligible: list[dict] = []
+    for sha, parent in cand:
+        if len(eligible) >= BURN_IN + want:
+            break
+        files_out = bench._git(repo, "diff-tree", "--no-commit-id", "--name-only", "-r", sha)
+        files = [
+            ln.strip().replace("\\", "/")
+            for ln in files_out.splitlines()
+            if ln.strip() and is_source_file(ln.strip())
+        ]
+        if 2 <= len(set(files)) <= 12:
+            eligible.append({"sha": sha, "parent": parent, "files": files})
+    return eligible[BURN_IN:]
+
+
 def _select_commits(repo: Path, n: int) -> list[dict]:
-    eligible = bench._list_commits(repo, limit=100000, scan=6000)
-    eligible = eligible[BURN_IN:]
-    if len(eligible) > n:
-        picked = random.Random(SEED).sample(eligible, n)
-        picked.sort(key=lambda c: eligible.index(c))
-        return picked
-    return eligible
+    picked = _eligible_after_burnin(repo, n)
+    if len(picked) > n:
+        picked = random.Random(SEED).sample(picked, n)
+        picked.sort(key=lambda c: c["sha"])
+    return picked
 
 
 def _bootstrap_ci(deltas: list[float], rng: random.Random) -> list[float] | None:

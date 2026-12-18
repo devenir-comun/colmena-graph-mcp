@@ -130,12 +130,33 @@ def _seed_imports_arm(graph, snapshot, seed, touched, referenced, budgets):
 
 
 def _select(repo: Path, n: int) -> list[dict]:
-    eligible = bench._list_commits(repo, limit=100000, scan=6000)[BURN_IN:]
-    if len(eligible) > n:
-        picked = random.Random(SEED).sample(eligible, n)
-        picked.sort(key=lambda c: eligible.index(c))
-        return picked
-    return eligible
+    """First n eligible commits after burn-in via lazy diff-tree (see E4)."""
+    from infra.code_intel.ast_parser import is_source_file
+
+    out = bench._git(repo, "log", "-n6000", "--pretty=format:%H %P")
+    cand = []
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) >= 2:
+            cand.append((parts[0], parts[1]))
+    cand.reverse()
+    eligible: list[dict] = []
+    for sha, parent in cand:
+        if len(eligible) >= BURN_IN + n:
+            break
+        files_out = bench._git(repo, "diff-tree", "--no-commit-id", "--name-only", "-r", sha)
+        files = [
+            ln.strip().replace("\\", "/")
+            for ln in files_out.splitlines()
+            if ln.strip() and is_source_file(ln.strip())
+        ]
+        if 2 <= len(set(files)) <= 12:
+            eligible.append({"sha": sha, "parent": parent, "files": files})
+    picked = eligible[BURN_IN:]
+    if len(picked) > n:
+        picked = random.Random(SEED).sample(picked, n)
+        picked.sort(key=lambda c: c["sha"])
+    return picked
 
 
 def evaluate(repo_name: str, repo: Path, n_commits: int, use_repomap: bool) -> dict:
@@ -151,7 +172,7 @@ def evaluate(repo_name: str, repo: Path, n_commits: int, use_repomap: bool) -> d
         from aider.models import Model
         from aider.repomap import RepoMap
         repo_map_cls, model = RepoMap, Model("gpt-4o-mini")
-        io_obj = InputOutput(pretty=False, yes=True, chat=False)
+        io_obj = InputOutput(yes=True)
     with tempfile.TemporaryDirectory(prefix="colmena_e5_") as td:
         root = Path(td)
         for index, commit in enumerate(commits):
