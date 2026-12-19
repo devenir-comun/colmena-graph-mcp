@@ -72,6 +72,20 @@ _CURATED_TOOLS = {
     "find_hidden_coupling",
     "trace_route",
 }
+# E3b minimal profile: the six tools the agentic experiment varies as an
+# arm. Selection accuracy vs surface size is the question; product default
+# stays curated until E3b gate G3b decides.
+_MINIMAL_MODE = (
+    os.environ.get("COLMENA_MCP_PROFILE", "").strip().lower() == "minimal"
+)
+_MINIMAL_TOOLS = {
+    "search_code",
+    "explain_symbol",
+    "impact_analysis",
+    "pack_context",
+    "select_tests",
+    "verify_claim",
+}
 
 
 def _is_link_or_junction(path: str) -> bool:
@@ -144,7 +158,13 @@ _TOOL_ANNOTATIONS = {
 
 def _tool(fn):
     """Register a tool only when it belongs to the active MCP profile."""
-    if _FULL_MODE or fn.__name__ in _CURATED_TOOLS:
+    if _FULL_MODE:
+        allowed = True
+    elif _MINIMAL_MODE:
+        allowed = fn.__name__ in _MINIMAL_TOOLS
+    else:
+        allowed = fn.__name__ in _CURATED_TOOLS
+    if allowed:
         return mcp.tool(
             title=_TOOL_TITLES.get(fn.__name__),
             annotations=_TOOL_ANNOTATIONS,
@@ -339,7 +359,13 @@ def _load_fresh_snapshot_graph() -> Any | None:
     if not trust and source.get("source_signature") != source_fingerprint(_PROJECT_ROOT):
         log.info("snapshot.stale_ignored", path=path)
         return None
-    return graph_from_snapshot(snapshot, target_root=_PROJECT_ROOT)
+    try:
+        return graph_from_snapshot(snapshot, target_root=_PROJECT_ROOT)
+    except ValueError:
+        # A structurally invalid (e.g. poisoned/truncated) snapshot must
+        # degrade to a rebuild, never crash graph loading.
+        log.info("snapshot.invalid_ignored", path=path)
+        return None
 
 
 def _get_ontology(force: bool = False) -> Any:
@@ -394,7 +420,7 @@ def _server_commit() -> str | None:
             import subprocess
             package_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
             res = subprocess.run(
-                ["git", "-C", package_root, "rev-parse", "--short", "HEAD"],
+                ["git", "-C", package_root, "-c", "core.fsmonitor=false", "rev-parse", "--short", "HEAD"],
                 capture_output=True, text=True, encoding="utf-8", errors="replace",
                 timeout=2,
             )
@@ -828,7 +854,7 @@ async def select_tests(
         try:
             diff_res = subprocess.run(
                 [
-                    "git", "-C", _PROJECT_ROOT, "diff",
+                    "git", "-C", _PROJECT_ROOT, "-c", "core.fsmonitor=false", "diff",
                     "--no-ext-diff", "--no-textconv", "-U0", "HEAD", "--", *norm_changed,
                 ],
                 capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=15,
@@ -939,7 +965,7 @@ async def find_coverage_blindspots(
     churn: Counter[str] = Counter()
     try:
         res = subprocess.run(
-            ["git", "-C", _PROJECT_ROOT, "log", "-n100", "--name-only", "--pretty=format:"],
+            ["git", "-C", _PROJECT_ROOT, "-c", "core.fsmonitor=false", "log", "-n100", "--name-only", "--pretty=format:"],
             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=15,
         )
     except (OSError, subprocess.SubprocessError):
@@ -1082,7 +1108,7 @@ async def pr_risk_report(
         try:
             diff_res = subprocess.run(
                 [
-                    "git", "-C", _PROJECT_ROOT, "diff",
+                    "git", "-C", _PROJECT_ROOT, "-c", "core.fsmonitor=false", "diff",
                     "--no-ext-diff", "--no-textconv", "-U0", "HEAD", "--", *norm_changed,
                 ],
                 capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=15,
@@ -1428,7 +1454,66 @@ async def get_system_health(
         result["ontology_error"] = _ONTOLOGY_ERROR or "unknown"
     if graph and isinstance(result.get("ladybug_nodes"), int):
         result["ladybug_matches_ontology"] = result["ladybug_nodes"] == graph.node_count
+    # Consolidation A2: graph quality + freshness surface so callers can
+    # judge trust without trusting headline counts.
+    result["graph_quality"] = _graph_quality_summary(graph) if graph else {
+        "freshness": "unknown",
+        "note": "ontology not built",
+    }
+    result["coverage"] = _coverage_status(os.path.join(_data_dir(), "coverage_contexts.json"))
     return _render_json(result, compact=compact, max_tokens=max_tokens)
+
+
+def _graph_quality_summary(graph: Any) -> dict[str, Any]:
+    """Counts that make call-graph trust explicit (A2).
+
+    ``resolution`` splits call edges by endpoint node type: both endpoints
+    known functions (``resolved``) vs edges touching missing/unknown nodes
+    (``unresolved``). Ambiguous leaf names and the stat-fingerprint caveat
+    are reported rather than hidden.
+    """
+    nodes = graph.nodes
+    resolved = 0
+    unresolved = 0
+    for e in graph.edges:
+        if not isinstance(e, dict) or e.get("type") != "calls":
+            continue
+        src = nodes.get(str(e.get("from")))
+        dst = nodes.get(str(e.get("to")))
+        if (
+            isinstance(src, dict) and isinstance(dst, dict)
+            and src.get("type") == "function" and dst.get("type") == "function"
+        ):
+            resolved += 1
+        else:
+            unresolved += 1
+    from collections import Counter
+
+    leaf_counts = Counter(
+        str(n.get("name", "")).lower()
+        for n in nodes.values()
+        if isinstance(n, dict) and n.get("type") == "function" and n.get("name")
+    )
+    ambiguous = sum(1 for c in leaf_counts.values() if c > 1)
+    try:
+        fp_now = _source_fingerprint()
+        freshness = "fresh" if fp_now == _ONTOLOGY_FINGERPRINT else "stale"
+    except Exception:
+        freshness = "unknown"
+    return {
+        "source": _ONTOLOGY_SOURCE or "unknown",
+        "freshness": freshness,
+        "fingerprint_note": (
+            "stat fingerprint (rel:size:mtime_ns); same-size edits within "
+            "one mtime tick can go undetected (REVIEW F10)"
+        ),
+        "calls_total": resolved + unresolved,
+        "calls_resolved": resolved,
+        "calls_unresolved": unresolved,
+        "unresolved_rate": round(unresolved / (resolved + unresolved), 4)
+        if (resolved + unresolved) else 0.0,
+        "ambiguous_leaf_names": ambiguous,
+    }
 
 
 _READ_MAX_BYTES = 10 * 1024 * 1024
@@ -1460,7 +1545,19 @@ _SECRET_SUFFIX_RE = re.compile(
 
 
 def _read_parts_denied(rel: str) -> bool:
-    parts = [p for p in rel.replace("\\", "/").split("/") if p not in ("", ".")]
+    # Normalise each part the way Windows resolves it: strip an NTFS
+    # alternate-data-stream suffix ("cert.pem:hidden", "cert.pem:$DATA")
+    # and trailing dots/spaces that the Win32 layer drops. Without this,
+    # "cert.pem:$DATA" / "auth.json:hidden" / ".npmrc:$DATA" evaded every
+    # basename/suffix check below while still opening the denied file's
+    # stream. Applied to every part (dirs and basename) for uniformity.
+    parts: list[str] = []
+    for raw in rel.replace("\\", "/").split("/"):
+        if raw in ("", "."):
+            continue
+        main = raw.split(":", 1)[0].rstrip(" .")
+        if main:
+            parts.append(main)
     lower = [p.lower() for p in parts]
     if any(p in _READ_SECRET_DIRS for p in lower):
         if not (lower and lower[-1] in _READ_ENV_TEMPLATE_BASENAMES):

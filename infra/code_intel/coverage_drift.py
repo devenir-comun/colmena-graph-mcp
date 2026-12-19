@@ -60,7 +60,7 @@ def resolve_coverage_paths(
 def _git(repo: Path, args: list[str], timeout: float = 10.0) -> subprocess.CompletedProcess[str] | None:
     try:
         return subprocess.run(
-            ["git", "-C", str(repo), *args],
+            ["git", "-C", str(repo), "-c", "core.fsmonitor=false", *args],
             capture_output=True,
             text=True,
             encoding="utf-8",

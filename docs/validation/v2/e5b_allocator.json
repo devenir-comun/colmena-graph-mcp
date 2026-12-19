@@ -1,0 +1,1641 @@
+{
+  "experiment": "E5",
+  "claim_label": "measured (budgets x commits; downstream sub-arm NOT_RUN)",
+  "claim_label_detail": "pack_context budgets/guard sweep local $0; E3 downstream NOT_RUN (separately budgeted)",
+  "aider_version": "0.86.2",
+  "budgets": [
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "guards_swept": [
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25
+  ],
+  "commits_target_per_repo": 25,
+  "downstream_e3_subarm": "NOT_RUN",
+  "per_repo": [
+    {
+      "repo": "click",
+      "commits_evaluated": 23,
+      "seconds": 40.0,
+      "summary_means": {
+        "allocator": {
+          "1000": {
+            "file_precision": 0.2829,
+            "neighbor_token_share": 0.4314,
+            "symbol_recall": 0.8518,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.7089
+          },
+          "2000": {
+            "file_precision": 0.2323,
+            "neighbor_token_share": 0.4691,
+            "symbol_recall": 0.8949,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.6647
+          },
+          "4000": {
+            "file_precision": 0.2374,
+            "neighbor_token_share": 0.4901,
+            "symbol_recall": 0.9324,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.6836
+          },
+          "8000": {
+            "file_precision": 0.2777,
+            "neighbor_token_share": 0.5562,
+            "symbol_recall": 1.0,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.7391
+          }
+        },
+        "colmena": {
+          "1000": {
+            "file_precision": 0.0905,
+            "neighbor_token_share": 0.5505,
+            "symbol_recall": 0.7172,
+            "token_estimate_error": 0.0014,
+            "touched_token_precision": 0.5159
+          },
+          "2000": {
+            "file_precision": 0.1049,
+            "neighbor_token_share": 0.6211,
+            "symbol_recall": 0.7557,
+            "token_estimate_error": 0.0016,
+            "touched_token_precision": 0.4546
+          },
+          "4000": {
+            "file_precision": 0.2134,
+            "neighbor_token_share": 0.7128,
+            "symbol_recall": 0.8969,
+            "token_estimate_error": 0.0007,
+            "touched_token_precision": 0.6258
+          },
+          "8000": {
+            "file_precision": 0.2112,
+            "neighbor_token_share": 0.6251,
+            "symbol_recall": 0.9072,
+            "token_estimate_error": 0.0007,
+            "touched_token_precision": 0.6624
+          }
+        },
+        "seed_imports": {
+          "1000": {
+            "file_precision": 0.1349,
+            "neighbor_token_share": 0.369,
+            "symbol_recall": 0.6409,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.6933
+          },
+          "2000": {
+            "file_precision": 0.1536,
+            "neighbor_token_share": 0.3723,
+            "symbol_recall": 0.7823,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.7046
+          },
+          "4000": {
+            "file_precision": 0.1786,
+            "neighbor_token_share": 0.3727,
+            "symbol_recall": 0.9333,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.7196
+          },
+          "8000": {
+            "file_precision": 0.1971,
+            "neighbor_token_share": 0.3439,
+            "symbol_recall": 1.0,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.7603
+          }
+        }
+      },
+      "guard_sweep_vs_default": {
+        "0.05": {
+          "2000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 42
+          },
+          "2000:touched_token_precision": {
+            "mean_delta_vs_0.12": -0.0294,
+            "ci95": [
+              -0.05792658396245818,
+              -0.009144914467616946
+            ],
+            "n": 42
+          },
+          "4000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 42
+          },
+          "4000:touched_token_precision": {
+            "mean_delta_vs_0.12": -0.0244,
+            "ci95": [
+              -0.046858376195356925,
+              -0.006960371398224166
+            ],
+            "n": 42
+          }
+        },
+        "0.1": {
+          "2000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 42
+          },
+          "2000:touched_token_precision": {
+            "mean_delta_vs_0.12": -0.0165,
+            "ci95": [
+              -0.04533575741138222,
+              0.0009359833575337784
+            ],
+            "n": 42
+          },
+          "4000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 42
+          },
+          "4000:touched_token_precision": {
+            "mean_delta_vs_0.12": -0.0108,
+            "ci95": [
+              -0.03068815155651121,
+              0.0021423136443179842
+            ],
+            "n": 42
+          }
+        },
+        "0.15": {
+          "2000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 42
+          },
+          "2000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0228,
+            "ci95": [
+              0.012638676407985005,
+              0.03419563136268449
+            ],
+            "n": 42
+          },
+          "4000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 42
+          },
+          "4000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0122,
+            "ci95": [
+              0.005900434600625697,
+              0.020502747103820877
+            ],
+            "n": 42
+          }
+        },
+        "0.2": {
+          "2000:symbol_recall": {
+            "mean_delta_vs_0.12": -0.0015,
+            "ci95": [
+              -0.004464285714285714,
+              0.0
+            ],
+            "n": 42
+          },
+          "2000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0767,
+            "ci95": [
+              0.03789325611971547,
+              0.12300762898544662
+            ],
+            "n": 42
+          },
+          "4000:symbol_recall": {
+            "mean_delta_vs_0.12": -0.0015,
+            "ci95": [
+              -0.004464285714285714,
+              0.0
+            ],
+            "n": 42
+          },
+          "4000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0416,
+            "ci95": [
+              0.02725895911734593,
+              0.05661272689633288
+            ],
+            "n": 42
+          }
+        },
+        "0.25": {
+          "2000:symbol_recall": {
+            "mean_delta_vs_0.12": -0.0136,
+            "ci95": [
+              -0.036139455782312924,
+              0.0
+            ],
+            "n": 42
+          },
+          "2000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.1261,
+            "ci95": [
+              0.07641375430726448,
+              0.18607213053985455
+            ],
+            "n": 42
+          },
+          "4000:symbol_recall": {
+            "mean_delta_vs_0.12": -0.055,
+            "ci95": [
+              -0.10634285323324733,
+              -0.012925170068027212
+            ],
+            "n": 42
+          },
+          "4000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0804,
+            "ci95": [
+              0.05753425130465788,
+              0.10614515218779089
+            ],
+            "n": 42
+          }
+        }
+      }
+    },
+    {
+      "repo": "zod",
+      "commits_evaluated": 22,
+      "seconds": 54.1,
+      "summary_means": {
+        "allocator": {
+          "1000": {
+            "file_precision": 0.5402,
+            "neighbor_token_share": 0.4009,
+            "symbol_recall": 1.0,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.785
+          },
+          "2000": {
+            "file_precision": 0.5075,
+            "neighbor_token_share": 0.3659,
+            "symbol_recall": 1.0,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.7708
+          },
+          "4000": {
+            "file_precision": 0.5295,
+            "neighbor_token_share": 0.345,
+            "symbol_recall": 1.0,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.7939
+          },
+          "8000": {
+            "file_precision": 0.5295,
+            "neighbor_token_share": 0.3399,
+            "symbol_recall": 1.0,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.7969
+          }
+        },
+        "colmena": {
+          "1000": {
+            "file_precision": 0.4291,
+            "neighbor_token_share": 0.7013,
+            "symbol_recall": 0.951,
+            "token_estimate_error": 0.0023,
+            "touched_token_precision": 0.5687
+          },
+          "2000": {
+            "file_precision": 0.3812,
+            "neighbor_token_share": 0.6843,
+            "symbol_recall": 0.951,
+            "token_estimate_error": 0.0019,
+            "touched_token_precision": 0.537
+          },
+          "4000": {
+            "file_precision": 0.373,
+            "neighbor_token_share": 0.5826,
+            "symbol_recall": 0.9951,
+            "token_estimate_error": 0.0017,
+            "touched_token_precision": 0.5959
+          },
+          "8000": {
+            "file_precision": 0.373,
+            "neighbor_token_share": 0.4692,
+            "symbol_recall": 1.0,
+            "token_estimate_error": 0.0013,
+            "touched_token_precision": 0.6624
+          }
+        },
+        "seed_imports": {
+          "1000": {
+            "file_precision": 0.3588,
+            "neighbor_token_share": 0.3998,
+            "symbol_recall": 0.9902,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.7568
+          },
+          "2000": {
+            "file_precision": 0.3491,
+            "neighbor_token_share": 0.3508,
+            "symbol_recall": 1.0,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.7703
+          },
+          "4000": {
+            "file_precision": 0.349,
+            "neighbor_token_share": 0.3245,
+            "symbol_recall": 1.0,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.7773
+          },
+          "8000": {
+            "file_precision": 0.349,
+            "neighbor_token_share": 0.3201,
+            "symbol_recall": 1.0,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.7797
+          }
+        }
+      },
+      "guard_sweep_vs_default": {
+        "0.05": {
+          "2000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0049,
+            "ci95": [
+              0.0,
+              0.014705882352941173
+            ],
+            "n": 34
+          },
+          "2000:touched_token_precision": {
+            "mean_delta_vs_0.12": -0.0251,
+            "ci95": [
+              -0.06711946860770202,
+              0.0012392938408170308
+            ],
+            "n": 34
+          },
+          "4000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0049,
+            "ci95": [
+              0.0,
+              0.014705882352941173
+            ],
+            "n": 34
+          },
+          "4000:touched_token_precision": {
+            "mean_delta_vs_0.12": -0.0162,
+            "ci95": [
+              -0.04089207011826047,
+              0.001474290675163437
+            ],
+            "n": 34
+          }
+        },
+        "0.1": {
+          "2000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0049,
+            "ci95": [
+              0.0,
+              0.014705882352941173
+            ],
+            "n": 34
+          },
+          "2000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0005,
+            "ci95": [
+              0.0,
+              0.0013750879590460215
+            ],
+            "n": 34
+          },
+          "4000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0049,
+            "ci95": [
+              0.0,
+              0.014705882352941173
+            ],
+            "n": 34
+          },
+          "4000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0005,
+            "ci95": [
+              0.0,
+              0.0013750879590460215
+            ],
+            "n": 34
+          }
+        },
+        "0.15": {
+          "2000:symbol_recall": {
+            "mean_delta_vs_0.12": -0.0059,
+            "ci95": [
+              -0.017647058823529408,
+              0.0
+            ],
+            "n": 34
+          },
+          "2000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.008,
+            "ci95": [
+              0.0,
+              0.024044063608112582
+            ],
+            "n": 34
+          },
+          "4000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 34
+          },
+          "4000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.008,
+            "ci95": [
+              0.0,
+              0.024044063608112582
+            ],
+            "n": 34
+          }
+        },
+        "0.2": {
+          "2000:symbol_recall": {
+            "mean_delta_vs_0.12": -0.0191,
+            "ci95": [
+              -0.044117647058823525,
+              0.0
+            ],
+            "n": 34
+          },
+          "2000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0189,
+            "ci95": [
+              -0.007554117178413387,
+              0.05337963002334936
+            ],
+            "n": 34
+          },
+          "4000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 34
+          },
+          "4000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0218,
+            "ci95": [
+              -0.004016032051461405,
+              0.05370966244434059
+            ],
+            "n": 34
+          }
+        },
+        "0.25": {
+          "2000:symbol_recall": {
+            "mean_delta_vs_0.12": -0.0191,
+            "ci95": [
+              -0.042647058823529406,
+              0.0
+            ],
+            "n": 34
+          },
+          "2000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0432,
+            "ci95": [
+              0.009882171260771991,
+              0.08466345476621541
+            ],
+            "n": 34
+          },
+          "4000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 34
+          },
+          "4000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0462,
+            "ci95": [
+              0.01163282861261982,
+              0.08652034020049518
+            ],
+            "n": 34
+          }
+        }
+      }
+    },
+    {
+      "repo": "gin",
+      "commits_evaluated": 23,
+      "seconds": 50.9,
+      "summary_means": {
+        "allocator": {
+          "1000": {
+            "file_precision": 0.4583,
+            "neighbor_token_share": 0.2827,
+            "symbol_recall": 0.7907,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.8895
+          },
+          "2000": {
+            "file_precision": 0.5912,
+            "neighbor_token_share": 0.4549,
+            "symbol_recall": 0.9528,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.8418
+          },
+          "4000": {
+            "file_precision": 0.5776,
+            "neighbor_token_share": 0.4368,
+            "symbol_recall": 1.0,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.8416
+          },
+          "8000": {
+            "file_precision": 0.5776,
+            "neighbor_token_share": 0.4169,
+            "symbol_recall": 1.0,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.8498
+          }
+        },
+        "colmena": {
+          "1000": {
+            "file_precision": 0.1544,
+            "neighbor_token_share": 0.5655,
+            "symbol_recall": 0.4551,
+            "token_estimate_error": 0.001,
+            "touched_token_precision": 0.5411
+          },
+          "2000": {
+            "file_precision": 0.2132,
+            "neighbor_token_share": 0.6261,
+            "symbol_recall": 0.6252,
+            "token_estimate_error": 0.0009,
+            "touched_token_precision": 0.5521
+          },
+          "4000": {
+            "file_precision": 0.1912,
+            "neighbor_token_share": 0.5907,
+            "symbol_recall": 0.7663,
+            "token_estimate_error": 0.0007,
+            "touched_token_precision": 0.5811
+          },
+          "8000": {
+            "file_precision": 0.1912,
+            "neighbor_token_share": 0.4722,
+            "symbol_recall": 1.0,
+            "token_estimate_error": 0.0006,
+            "touched_token_precision": 0.6722
+          }
+        },
+        "seed_imports": {
+          "1000": {
+            "file_precision": 0.1711,
+            "neighbor_token_share": 0.1851,
+            "symbol_recall": 0.6628,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.87
+          },
+          "2000": {
+            "file_precision": 0.1711,
+            "neighbor_token_share": 0.1347,
+            "symbol_recall": 0.7892,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.9022
+          },
+          "4000": {
+            "file_precision": 0.1711,
+            "neighbor_token_share": 0.0924,
+            "symbol_recall": 0.9398,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.9309
+          },
+          "8000": {
+            "file_precision": 0.1711,
+            "neighbor_token_share": 0.0824,
+            "symbol_recall": 1.0,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.9387
+          }
+        }
+      },
+      "guard_sweep_vs_default": {
+        "0.05": {
+          "2000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0207,
+            "ci95": [
+              0.0,
+              0.05451127819548872
+            ],
+            "n": 38
+          },
+          "2000:touched_token_precision": {
+            "mean_delta_vs_0.12": -0.0085,
+            "ci95": [
+              -0.026206746801054826,
+              0.014945250430899308
+            ],
+            "n": 38
+          },
+          "4000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.1033,
+            "ci95": [
+              0.03859649122807018,
+              0.18145363408521303
+            ],
+            "n": 38
+          },
+          "4000:touched_token_precision": {
+            "mean_delta_vs_0.12": -0.0349,
+            "ci95": [
+              -0.062432779835265136,
+              -0.008261896470215581
+            ],
+            "n": 38
+          }
+        },
+        "0.1": {
+          "2000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 38
+          },
+          "2000:touched_token_precision": {
+            "mean_delta_vs_0.12": -0.0082,
+            "ci95": [
+              -0.01577831077907351,
+              -0.002453629511612321
+            ],
+            "n": 38
+          },
+          "4000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0113,
+            "ci95": [
+              0.0,
+              0.03383458646616541
+            ],
+            "n": 38
+          },
+          "4000:touched_token_precision": {
+            "mean_delta_vs_0.12": -0.0093,
+            "ci95": [
+              -0.024711834409449587,
+              0.002698691004617454
+            ],
+            "n": 38
+          }
+        },
+        "0.15": {
+          "2000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 38
+          },
+          "2000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0083,
+            "ci95": [
+              0.003625541550816534,
+              0.013336046923620053
+            ],
+            "n": 38
+          },
+          "4000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 38
+          },
+          "4000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0109,
+            "ci95": [
+              0.005187142696621991,
+              0.017110685065547297
+            ],
+            "n": 38
+          }
+        },
+        "0.2": {
+          "2000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 38
+          },
+          "2000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0569,
+            "ci95": [
+              0.03704013262001454,
+              0.07805698456607946
+            ],
+            "n": 38
+          },
+          "4000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 38
+          },
+          "4000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0671,
+            "ci95": [
+              0.04512880150740758,
+              0.09095459890877926
+            ],
+            "n": 38
+          }
+        },
+        "0.25": {
+          "2000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 38
+          },
+          "2000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0638,
+            "ci95": [
+              0.04081188560541284,
+              0.0859998683389393
+            ],
+            "n": 38
+          },
+          "4000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 38
+          },
+          "4000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0771,
+            "ci95": [
+              0.05458294486151409,
+              0.10440634432629059
+            ],
+            "n": 38
+          }
+        }
+      }
+    },
+    {
+      "repo": "trpc",
+      "commits_evaluated": 25,
+      "seconds": 32.0,
+      "summary_means": {
+        "allocator": {
+          "1000": {
+            "file_precision": 0.7633,
+            "neighbor_token_share": 0.3238,
+            "symbol_recall": 1.0,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.9104
+          },
+          "2000": {
+            "file_precision": 0.7593,
+            "neighbor_token_share": 0.2978,
+            "symbol_recall": 1.0,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.906
+          },
+          "4000": {
+            "file_precision": 0.7593,
+            "neighbor_token_share": 0.2955,
+            "symbol_recall": 1.0,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.906
+          },
+          "8000": {
+            "file_precision": 0.7593,
+            "neighbor_token_share": 0.2955,
+            "symbol_recall": 1.0,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.906
+          }
+        },
+        "colmena": {
+          "1000": {
+            "file_precision": 0.3539,
+            "neighbor_token_share": 0.7302,
+            "symbol_recall": 0.945,
+            "token_estimate_error": 0.003,
+            "touched_token_precision": 0.5526
+          },
+          "2000": {
+            "file_precision": 0.352,
+            "neighbor_token_share": 0.5115,
+            "symbol_recall": 0.9689,
+            "token_estimate_error": 0.002,
+            "touched_token_precision": 0.6779
+          },
+          "4000": {
+            "file_precision": 0.352,
+            "neighbor_token_share": 0.4764,
+            "symbol_recall": 1.0,
+            "token_estimate_error": 0.0019,
+            "touched_token_precision": 0.7043
+          },
+          "8000": {
+            "file_precision": 0.352,
+            "neighbor_token_share": 0.4764,
+            "symbol_recall": 1.0,
+            "token_estimate_error": 0.0019,
+            "touched_token_precision": 0.7043
+          }
+        },
+        "seed_imports": {
+          "1000": {
+            "file_precision": 0.4426,
+            "neighbor_token_share": 0.2407,
+            "symbol_recall": 0.9585,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.8759
+          },
+          "2000": {
+            "file_precision": 0.4389,
+            "neighbor_token_share": 0.236,
+            "symbol_recall": 0.9956,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.8709
+          },
+          "4000": {
+            "file_precision": 0.4389,
+            "neighbor_token_share": 0.2325,
+            "symbol_recall": 1.0,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.874
+          },
+          "8000": {
+            "file_precision": 0.4389,
+            "neighbor_token_share": 0.2325,
+            "symbol_recall": 1.0,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.874
+          }
+        }
+      },
+      "guard_sweep_vs_default": {
+        "0.05": {
+          "2000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 45
+          },
+          "2000:touched_token_precision": {
+            "mean_delta_vs_0.12": -0.0137,
+            "ci95": [
+              -0.022270394511807817,
+              -0.0059229627978697776
+            ],
+            "n": 45
+          },
+          "4000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 45
+          },
+          "4000:touched_token_precision": {
+            "mean_delta_vs_0.12": -0.014,
+            "ci95": [
+              -0.0228201797921752,
+              -0.006326197252013502
+            ],
+            "n": 45
+          }
+        },
+        "0.1": {
+          "2000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 45
+          },
+          "2000:touched_token_precision": {
+            "mean_delta_vs_0.12": -0.0034,
+            "ci95": [
+              -0.009440501856777112,
+              0.0005659022215679525
+            ],
+            "n": 45
+          },
+          "4000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 45
+          },
+          "4000:touched_token_precision": {
+            "mean_delta_vs_0.12": -0.0034,
+            "ci95": [
+              -0.009234141435832406,
+              0.0005308111505810577
+            ],
+            "n": 45
+          }
+        },
+        "0.15": {
+          "2000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 45
+          },
+          "2000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0242,
+            "ci95": [
+              0.012461965568035445,
+              0.03681939553176704
+            ],
+            "n": 45
+          },
+          "4000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 45
+          },
+          "4000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0242,
+            "ci95": [
+              0.013154872771267857,
+              0.0372278313504584
+            ],
+            "n": 45
+          }
+        },
+        "0.2": {
+          "2000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 45
+          },
+          "2000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0453,
+            "ci95": [
+              0.024855204648966015,
+              0.06780675872085705
+            ],
+            "n": 45
+          },
+          "4000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 45
+          },
+          "4000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0453,
+            "ci95": [
+              0.024108013594412333,
+              0.06884441841525615
+            ],
+            "n": 45
+          }
+        },
+        "0.25": {
+          "2000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 45
+          },
+          "2000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0724,
+            "ci95": [
+              0.041735285884513425,
+              0.10607899999432308
+            ],
+            "n": 45
+          },
+          "4000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 45
+          },
+          "4000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0726,
+            "ci95": [
+              0.04404893619854176,
+              0.10450420569968223
+            ],
+            "n": 45
+          }
+        }
+      }
+    },
+    {
+      "repo": "fastapi",
+      "commits_evaluated": 23,
+      "seconds": 372.4,
+      "summary_means": {
+        "allocator": {
+          "1000": {
+            "file_precision": 0.0943,
+            "neighbor_token_share": 0.3232,
+            "symbol_recall": 0.5861,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.7182
+          },
+          "2000": {
+            "file_precision": 0.1639,
+            "neighbor_token_share": 0.3494,
+            "symbol_recall": 0.6621,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.7188
+          },
+          "4000": {
+            "file_precision": 0.1659,
+            "neighbor_token_share": 0.3629,
+            "symbol_recall": 0.7666,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.7054
+          },
+          "8000": {
+            "file_precision": 0.1582,
+            "neighbor_token_share": 0.4266,
+            "symbol_recall": 0.816,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.6567
+          }
+        },
+        "colmena": {
+          "1000": {
+            "file_precision": 0.0278,
+            "neighbor_token_share": 0.4708,
+            "symbol_recall": 0.6024,
+            "token_estimate_error": 0.0009,
+            "touched_token_precision": 0.5599
+          },
+          "2000": {
+            "file_precision": 0.0129,
+            "neighbor_token_share": 0.5337,
+            "symbol_recall": 0.6595,
+            "token_estimate_error": 0.0005,
+            "touched_token_precision": 0.4778
+          },
+          "4000": {
+            "file_precision": 0.0588,
+            "neighbor_token_share": 0.5404,
+            "symbol_recall": 0.7098,
+            "token_estimate_error": 0.0005,
+            "touched_token_precision": 0.5006
+          },
+          "8000": {
+            "file_precision": 0.0565,
+            "neighbor_token_share": 0.5651,
+            "symbol_recall": 0.7863,
+            "token_estimate_error": 0.0004,
+            "touched_token_precision": 0.4881
+          }
+        },
+        "seed_imports": {
+          "1000": {
+            "file_precision": 0.0524,
+            "neighbor_token_share": 0.4526,
+            "symbol_recall": 0.5366,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.5786
+          },
+          "2000": {
+            "file_precision": 0.0615,
+            "neighbor_token_share": 0.4187,
+            "symbol_recall": 0.5931,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.6087
+          },
+          "4000": {
+            "file_precision": 0.0584,
+            "neighbor_token_share": 0.398,
+            "symbol_recall": 0.7009,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.6213
+          },
+          "8000": {
+            "file_precision": 0.0602,
+            "neighbor_token_share": 0.4093,
+            "symbol_recall": 0.7835,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.6095
+          }
+        }
+      },
+      "guard_sweep_vs_default": {
+        "0.05": {
+          "2000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 42
+          },
+          "2000:touched_token_precision": {
+            "mean_delta_vs_0.12": -0.0472,
+            "ci95": [
+              -0.09310451106797575,
+              -0.011590597157166744
+            ],
+            "n": 42
+          },
+          "4000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 42
+          },
+          "4000:touched_token_precision": {
+            "mean_delta_vs_0.12": -0.0479,
+            "ci95": [
+              -0.09253509548589842,
+              -0.012963990602073554
+            ],
+            "n": 42
+          }
+        },
+        "0.1": {
+          "2000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 42
+          },
+          "2000:touched_token_precision": {
+            "mean_delta_vs_0.12": -0.0376,
+            "ci95": [
+              -0.08547492951906559,
+              -0.0017529225450017534
+            ],
+            "n": 42
+          },
+          "4000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 42
+          },
+          "4000:touched_token_precision": {
+            "mean_delta_vs_0.12": -0.0381,
+            "ci95": [
+              -0.08405243324287867,
+              -0.0022501468628004554
+            ],
+            "n": 42
+          }
+        },
+        "0.15": {
+          "2000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 42
+          },
+          "2000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0074,
+            "ci95": [
+              0.0,
+              0.020013396469862933
+            ],
+            "n": 42
+          },
+          "4000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 42
+          },
+          "4000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0093,
+            "ci95": [
+              0.0011712446305418732,
+              0.023365124207465546
+            ],
+            "n": 42
+          }
+        },
+        "0.2": {
+          "2000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 42
+          },
+          "2000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0126,
+            "ci95": [
+              0.0013778676114103356,
+              0.029548723862166126
+            ],
+            "n": 42
+          },
+          "4000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 42
+          },
+          "4000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0155,
+            "ci95": [
+              0.0036933807437359357,
+              0.031278501092576606
+            ],
+            "n": 42
+          }
+        },
+        "0.25": {
+          "2000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 42
+          },
+          "2000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0191,
+            "ci95": [
+              0.005029077219917448,
+              0.035932532687489395
+            ],
+            "n": 42
+          },
+          "4000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 42
+          },
+          "4000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0236,
+            "ci95": [
+              0.006690223813425794,
+              0.04295466331937016
+            ],
+            "n": 42
+          }
+        }
+      }
+    },
+    {
+      "repo": "axum",
+      "commits_evaluated": 24,
+      "seconds": 118.8,
+      "summary_means": {
+        "allocator": {
+          "1000": {
+            "file_precision": 0.5187,
+            "neighbor_token_share": 0.4403,
+            "symbol_recall": 0.8136,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.8134
+          },
+          "2000": {
+            "file_precision": 0.5483,
+            "neighbor_token_share": 0.5227,
+            "symbol_recall": 0.9228,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.8024
+          },
+          "4000": {
+            "file_precision": 0.5487,
+            "neighbor_token_share": 0.6069,
+            "symbol_recall": 0.9854,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.8043
+          },
+          "8000": {
+            "file_precision": 0.5215,
+            "neighbor_token_share": 0.6489,
+            "symbol_recall": 0.999,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.7445
+          }
+        },
+        "colmena": {
+          "1000": {
+            "file_precision": 0.3458,
+            "neighbor_token_share": 0.5774,
+            "symbol_recall": 0.7189,
+            "token_estimate_error": 0.0005,
+            "touched_token_precision": 0.6411
+          },
+          "2000": {
+            "file_precision": 0.4296,
+            "neighbor_token_share": 0.6779,
+            "symbol_recall": 0.8762,
+            "token_estimate_error": 0.0006,
+            "touched_token_precision": 0.6676
+          },
+          "4000": {
+            "file_precision": 0.439,
+            "neighbor_token_share": 0.786,
+            "symbol_recall": 0.9522,
+            "token_estimate_error": 0.0006,
+            "touched_token_precision": 0.6431
+          },
+          "8000": {
+            "file_precision": 0.4513,
+            "neighbor_token_share": 0.759,
+            "symbol_recall": 0.9685,
+            "token_estimate_error": 0.0005,
+            "touched_token_precision": 0.6473
+          }
+        },
+        "seed_imports": {
+          "1000": {
+            "file_precision": 0.2015,
+            "neighbor_token_share": 0.1961,
+            "symbol_recall": 0.6667,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.8968
+          },
+          "2000": {
+            "file_precision": 0.2562,
+            "neighbor_token_share": 0.1947,
+            "symbol_recall": 0.8079,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.9209
+          },
+          "4000": {
+            "file_precision": 0.2852,
+            "neighbor_token_share": 0.1916,
+            "symbol_recall": 0.9022,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.9284
+          },
+          "8000": {
+            "file_precision": 0.2925,
+            "neighbor_token_share": 0.179,
+            "symbol_recall": 0.9884,
+            "token_estimate_error": 0.0,
+            "touched_token_precision": 0.9357
+          }
+        }
+      },
+      "guard_sweep_vs_default": {
+        "0.05": {
+          "2000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 67
+          },
+          "2000:touched_token_precision": {
+            "mean_delta_vs_0.12": -0.0131,
+            "ci95": [
+              -0.023171076725784823,
+              -0.004820381140796739
+            ],
+            "n": 67
+          },
+          "4000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0031,
+            "ci95": [
+              0.0005146680391147704,
+              0.006682855563452578
+            ],
+            "n": 67
+          },
+          "4000:touched_token_precision": {
+            "mean_delta_vs_0.12": -0.0149,
+            "ci95": [
+              -0.028307584849987823,
+              -0.003599300883092379
+            ],
+            "n": 67
+          }
+        },
+        "0.1": {
+          "2000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 67
+          },
+          "2000:touched_token_precision": {
+            "mean_delta_vs_0.12": -0.0027,
+            "ci95": [
+              -0.0055789560978193155,
+              -0.0002617877890703299
+            ],
+            "n": 67
+          },
+          "4000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0014,
+            "ci95": [
+              0.0,
+              0.0042643923240938165
+            ],
+            "n": 67
+          },
+          "4000:touched_token_precision": {
+            "mean_delta_vs_0.12": -0.0031,
+            "ci95": [
+              -0.008398220530343633,
+              0.0020891817147716644
+            ],
+            "n": 67
+          }
+        },
+        "0.15": {
+          "2000:symbol_recall": {
+            "mean_delta_vs_0.12": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 67
+          },
+          "2000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.006,
+            "ci95": [
+              0.00199981440208535,
+              0.010490468556367958
+            ],
+            "n": 67
+          },
+          "4000:symbol_recall": {
+            "mean_delta_vs_0.12": -0.0108,
+            "ci95": [
+              -0.023625855683986084,
+              -0.001194029850746268
+            ],
+            "n": 67
+          },
+          "4000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0075,
+            "ci95": [
+              -0.005013767018936563,
+              0.01949627256740003
+            ],
+            "n": 67
+          }
+        },
+        "0.2": {
+          "2000:symbol_recall": {
+            "mean_delta_vs_0.12": -0.0136,
+            "ci95": [
+              -0.026119402985074626,
+              -0.003118050301487952
+            ],
+            "n": 67
+          },
+          "2000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0275,
+            "ci95": [
+              0.012248386681657973,
+              0.043736819338340394
+            ],
+            "n": 67
+          },
+          "4000:symbol_recall": {
+            "mean_delta_vs_0.12": -0.0168,
+            "ci95": [
+              -0.03517158326726784,
+              -0.004030297216319565
+            ],
+            "n": 67
+          },
+          "4000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0333,
+            "ci95": [
+              0.010720229958556579,
+              0.05755668502937406
+            ],
+            "n": 67
+          }
+        },
+        "0.25": {
+          "2000:symbol_recall": {
+            "mean_delta_vs_0.12": -0.0153,
+            "ci95": [
+              -0.028578188036458417,
+              -0.005223880597014924
+            ],
+            "n": 67
+          },
+          "2000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0389,
+            "ci95": [
+              0.020244685032048456,
+              0.058440420153104716
+            ],
+            "n": 67
+          },
+          "4000:symbol_recall": {
+            "mean_delta_vs_0.12": -0.0322,
+            "ci95": [
+              -0.059851980497976534,
+              -0.011060261190077506
+            ],
+            "n": 67
+          },
+          "4000:touched_token_precision": {
+            "mean_delta_vs_0.12": 0.0349,
+            "ci95": [
+              0.010571858599843184,
+              0.06210866729758903
+            ],
+            "n": 67
+          }
+        }
+      }
+    }
+  ],
+  "environment": {
+    "platform": "Linux-6.18.26.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "python": "3.12.16"
+  }
+}

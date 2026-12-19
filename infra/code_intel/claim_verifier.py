@@ -10,7 +10,7 @@ import re
 
 from core.structural_invariants import validate_graph_invariants
 from infra.code_intel.boundary_profiles import _normalize_path, _path_match, _subject_matches
-from infra.code_intel.impact_analyzer import analyze_file_impact, analyze_impact
+from infra.code_intel.impact_analyzer import analyze_file_impact, analyze_impact, resolve_symbol
 from infra.code_intel.ontology_builder import OntologyGraph
 
 
@@ -132,15 +132,21 @@ def verify_claim(
         }
 
     if ctype == "symbol_exists":
+        # Consolidation A1: leaf name, qualname, file:symbol ticket and id
+        # all resolve through the shared resolver. Class nodes are included
+        # (`.get("type")` is not filtered), so `Class.method` and bare class
+        # names both verify. Ambiguity is reported, not hidden.
+        resolved, resolution_info = resolve_symbol(graph, target)
         matches = [
             f"{n.get('type')}:{n.get('file', n.get('name'))}:{n.get('name')}"
-            for n in graph.nodes.values()
-            if n.get("name") == target
+            for _nid, n in resolved
+            if n.get("type") in {"function", "class", "file"} or n.get("name")
         ]
         confirmed = len(matches) > 0
         return {
             "claim_type": ctype,
             "target": target,
+            "resolution": resolution_info,
             "verified": confirmed,
             "verdict": "CONFIRMED" if confirmed else "REFUTED",
             "evidence": matches[:20],

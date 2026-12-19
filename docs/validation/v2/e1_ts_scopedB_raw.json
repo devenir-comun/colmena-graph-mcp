@@ -1,0 +1,268 @@
+{
+  "results": [
+    {
+      "experiment": "E1",
+      "repo": "zod",
+      "repo_path": "/mnt/c/Users/Fabrizio/AppData/Local/Temp/opencode/repos_v2/zod",
+      "commit": "b500a2ee95134f81d74da7911d7378dd2853d042",
+      "colmena_version": "0.4.0",
+      "oracle": {
+        "tool_name": "scip-typescript",
+        "tool_version": "0.5.2",
+        "tool_arguments": [],
+        "skipped_local_callee_occurrences": 54657,
+        "skipped_external_callee_occurrences": 27356,
+        "skipped_noncallable_callee_occurrences": 69502
+      },
+      "oracle_index_sha256": "5d1720ab930e0d0006d4b07c76b48338b12f3d6ec966c56f0ac60343096583b7",
+      "claim_label": "powered (10-repo matrix, PREREGISTRATION-v2 E1)",
+      "seed": 20261218,
+      "bootstrap_resamples": 10000,
+      "functions_total": 1627,
+      "functions_mapped": 1289,
+      "colmena_edges_total": 1750,
+      "colmena_edges_unmapped": 262,
+      "oracle_edges_total": 5760,
+      "oracle_edges_mappable": 1387,
+      "ghost_caller_edges": 201,
+      "ghost_caller_rate_of_mapped": 0.1350806451612903,
+      "metrics": {
+        "all": {
+          "colmena_edges": 1488,
+          "oracle_edges": 1387,
+          "tp": 1148,
+          "precision": 0.771505376344086,
+          "recall": 0.8276856524873828
+        },
+        "intra": {
+          "colmena_edges": 562,
+          "oracle_edges": 572,
+          "tp": 476,
+          "precision": 0.8469750889679716,
+          "recall": 0.8321678321678322
+        },
+        "cross": {
+          "colmena_edges": 926,
+          "oracle_edges": 815,
+          "tp": 672,
+          "precision": 0.7257019438444925,
+          "recall": 0.8245398773006135
+        }
+      },
+      "bootstrap_ci95": {
+        "precision_all": [
+          0.6868932038834952,
+          0.8552188552188552
+        ],
+        "recall_all": [
+          0.7724137931034483,
+          0.882903981264637
+        ]
+      },
+      "seconds": 31.13,
+      "environment": {
+        "platform": "Linux-6.18.26.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+        "python": "3.14.4",
+        "processor": ""
+      }
+    },
+    {
+      "experiment": "E1",
+      "repo": "trpc",
+      "repo_path": "/mnt/c/Users/Fabrizio/AppData/Local/Temp/opencode/repos_v2/trpc",
+      "commit": "933338b6684c2ac1de55672384d5d0d507ee5089",
+      "colmena_version": "0.4.0",
+      "oracle": {
+        "tool_name": "scip-typescript",
+        "tool_version": "0.5.2",
+        "tool_arguments": [],
+        "skipped_local_callee_occurrences": 51453,
+        "skipped_external_callee_occurrences": 23626,
+        "skipped_noncallable_callee_occurrences": 29856
+      },
+      "oracle_index_sha256": "2d5ba3be856fee6fb2fc0ab721d7ebb0f2ae58c1dacd46a936ae25bbeddb12bc",
+      "claim_label": "powered (10-repo matrix, PREREGISTRATION-v2 E1)",
+      "seed": 20261218,
+      "bootstrap_resamples": 10000,
+      "functions_total": 2989,
+      "functions_mapped": 1278,
+      "colmena_edges_total": 3127,
+      "colmena_edges_unmapped": 1954,
+      "oracle_edges_total": 6160,
+      "oracle_edges_mappable": 1390,
+      "ghost_caller_edges": 272,
+      "ghost_caller_rate_of_mapped": 0.2318840579710145,
+      "metrics": {
+        "all": {
+          "colmena_edges": 1173,
+          "oracle_edges": 1390,
+          "tp": 839,
+          "precision": 0.7152600170502984,
+          "recall": 0.6035971223021582
+        },
+        "intra": {
+          "colmena_edges": 459,
+          "oracle_edges": 583,
+          "tp": 423,
+          "precision": 0.9215686274509803,
+          "recall": 0.725557461406518
+        },
+        "cross": {
+          "colmena_edges": 714,
+          "oracle_edges": 807,
+          "tp": 416,
+          "precision": 0.5826330532212886,
+          "recall": 0.5154894671623296
+        }
+      },
+      "bootstrap_ci95": {
+        "precision_all": [
+          0.653555219364599,
+          0.7524154589371981
+        ],
+        "recall_all": [
+          0.5365205843293492,
+          0.647982062780269
+        ]
+      },
+      "seconds": 64.14,
+      "environment": {
+        "platform": "Linux-6.18.26.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+        "python": "3.14.4",
+        "processor": ""
+      }
+    },
+    {
+      "experiment": "E1",
+      "repo": "axios",
+      "repo_path": "/mnt/c/Users/Fabrizio/AppData/Local/Temp/opencode/repos_v2/axios",
+      "commit": "c3ce6ee3de8fe82bed2141f14846e2722021865a",
+      "colmena_version": "0.4.0",
+      "oracle": {
+        "tool_name": "scip-typescript",
+        "tool_version": "0.5.2",
+        "tool_arguments": [],
+        "skipped_local_callee_occurrences": 7998,
+        "skipped_external_callee_occurrences": 3143,
+        "skipped_noncallable_callee_occurrences": 1283
+      },
+      "oracle_index_sha256": "98743ac56d5669b2c2b5aa3e0bd232b26b156ee9f59cec0eb876edd843a17fbb",
+      "claim_label": "powered (10-repo matrix, PREREGISTRATION-v2 E1)",
+      "seed": 20261218,
+      "bootstrap_resamples": 10000,
+      "functions_total": 785,
+      "functions_mapped": 258,
+      "colmena_edges_total": 684,
+      "colmena_edges_unmapped": 334,
+      "oracle_edges_total": 574,
+      "oracle_edges_mappable": 127,
+      "ghost_caller_edges": 38,
+      "ghost_caller_rate_of_mapped": 0.10857142857142857,
+      "metrics": {
+        "all": {
+          "colmena_edges": 350,
+          "oracle_edges": 127,
+          "tp": 115,
+          "precision": 0.32857142857142857,
+          "recall": 0.905511811023622
+        },
+        "intra": {
+          "colmena_edges": 163,
+          "oracle_edges": 84,
+          "tp": 77,
+          "precision": 0.4723926380368098,
+          "recall": 0.9166666666666666
+        },
+        "cross": {
+          "colmena_edges": 187,
+          "oracle_edges": 43,
+          "tp": 38,
+          "precision": 0.20320855614973263,
+          "recall": 0.8837209302325582
+        }
+      },
+      "bootstrap_ci95": {
+        "precision_all": [
+          0.26222222222222225,
+          0.41545893719806765
+        ],
+        "recall_all": [
+          0.8656716417910447,
+          0.9487179487179487
+        ]
+      },
+      "seconds": 12.18,
+      "environment": {
+        "platform": "Linux-6.18.26.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+        "python": "3.14.4",
+        "processor": ""
+      }
+    },
+    {
+      "experiment": "E1",
+      "repo": "preact",
+      "repo_path": "/mnt/c/Users/Fabrizio/AppData/Local/Temp/opencode/repos_v2/preact",
+      "commit": "961992ede77efea32797e0ed466eca2e5b492773",
+      "colmena_version": "0.4.0",
+      "oracle": {
+        "tool_name": "scip-typescript",
+        "tool_version": "0.5.2",
+        "tool_arguments": [],
+        "skipped_local_callee_occurrences": 3793,
+        "skipped_external_callee_occurrences": 2179,
+        "skipped_noncallable_callee_occurrences": 576
+      },
+      "oracle_index_sha256": "53d8fa4ce7502af0f6fb2c12f68addf3daae86c078013dc062805851b7cd9f94",
+      "claim_label": "powered (10-repo matrix, PREREGISTRATION-v2 E1)",
+      "seed": 20261218,
+      "bootstrap_resamples": 10000,
+      "functions_total": 1443,
+      "functions_mapped": 142,
+      "colmena_edges_total": 656,
+      "colmena_edges_unmapped": 552,
+      "oracle_edges_total": 206,
+      "oracle_edges_mappable": 101,
+      "ghost_caller_edges": 8,
+      "ghost_caller_rate_of_mapped": 0.07692307692307693,
+      "metrics": {
+        "all": {
+          "colmena_edges": 104,
+          "oracle_edges": 101,
+          "tp": 83,
+          "precision": 0.7980769230769231,
+          "recall": 0.8217821782178217
+        },
+        "intra": {
+          "colmena_edges": 71,
+          "oracle_edges": 65,
+          "tp": 56,
+          "precision": 0.7887323943661971,
+          "recall": 0.8615384615384616
+        },
+        "cross": {
+          "colmena_edges": 33,
+          "oracle_edges": 36,
+          "tp": 27,
+          "precision": 0.8181818181818182,
+          "recall": 0.75
+        }
+      },
+      "bootstrap_ci95": {
+        "precision_all": [
+          0.68,
+          0.9152542372881356
+        ],
+        "recall_all": [
+          0.7833333333333333,
+          0.8888888888888888
+        ]
+      },
+      "seconds": 8.91,
+      "environment": {
+        "platform": "Linux-6.18.26.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+        "python": "3.14.4",
+        "processor": ""
+      }
+    }
+  ]
+}

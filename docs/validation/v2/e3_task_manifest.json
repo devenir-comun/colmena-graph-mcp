@@ -1,0 +1,1063 @@
+{
+  "counts": {
+    "blast_radius": 16,
+    "pr_risk": 16,
+    "test_selection": 16,
+    "trivial_lookup": 12
+  },
+  "experiment": "E3",
+  "manifest_sha256": "df99b826d299fdaa84d165476e7a1a953bfefcfce6340a8f51b0deff55b0207d",
+  "model_protocol": {
+    "arms": [
+      "native",
+      "native+colmena",
+      "native+code-graph"
+    ],
+    "endpoint_env": "NVIDIA_CHAT_URL or https://integrate.api.nvidia.com/v1/chat/completions",
+    "max_output_tokens_per_call": 2000,
+    "max_turns": 12,
+    "model": "stepfun-ai/step-5-preview",
+    "provider": "NVIDIA (OpenAI-compatible chat completions)",
+    "repetitions_per_task_arm": 3,
+    "temperature": 0
+  },
+  "seed": 20261218,
+  "tasks": [
+    {
+      "category": "blast_radius",
+      "ground_truth": {
+        "files": [
+          "src/click/core.py",
+          "src/click/formatting.py"
+        ]
+      },
+      "gt_source": "SCIP oracle caller graph depth<=2 (E1 index)",
+      "id": "click-blast-0",
+      "pin_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "prompt": "In this repository, the function `write` is defined in `src/click/formatting.py`. If its behavior changes, which other files are most likely to be affected (files containing its direct or transitive callers, up to 2 hops)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "click",
+      "success_rule": "file-level F1 >= 0.5"
+    },
+    {
+      "category": "blast_radius",
+      "ground_truth": {
+        "files": [
+          "src/click/_compat.py",
+          "src/click/exceptions.py"
+        ]
+      },
+      "gt_source": "SCIP oracle caller graph depth<=2 (E1 index)",
+      "id": "click-blast-1",
+      "pin_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "prompt": "In this repository, the function `_force_correct_text_writer` is defined in `src/click/_compat.py`. If its behavior changes, which other files are most likely to be affected (files containing its direct or transitive callers, up to 2 hops)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "click",
+      "success_rule": "file-level F1 >= 0.5"
+    },
+    {
+      "category": "blast_radius",
+      "ground_truth": {
+        "files": [
+          "src/click/core.py",
+          "src/click/exceptions.py"
+        ]
+      },
+      "gt_source": "SCIP oracle caller graph depth<=2 (E1 index)",
+      "id": "click-blast-2",
+      "pin_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "prompt": "In this repository, the function `get_text_stderr` is defined in `src/click/_compat.py`. If its behavior changes, which other files are most likely to be affected (files containing its direct or transitive callers, up to 2 hops)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "click",
+      "success_rule": "file-level F1 >= 0.5"
+    },
+    {
+      "category": "blast_radius",
+      "ground_truth": {
+        "files": [
+          "src/click/core.py",
+          "src/click/termui.py"
+        ]
+      },
+      "gt_source": "SCIP oracle caller graph depth<=2 (E1 index)",
+      "id": "click-blast-3",
+      "pin_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "prompt": "In this repository, the function `style` is defined in `src/click/termui.py`. If its behavior changes, which other files are most likely to be affected (files containing its direct or transitive callers, up to 2 hops)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "click",
+      "success_rule": "file-level F1 >= 0.5"
+    },
+    {
+      "category": "test_selection",
+      "commit": "82f377c547e1867d073f02bb8f476214d07e245b",
+      "ground_truth": {
+        "test_files": [
+          "tests/test_commands.py",
+          "tests/test_options.py"
+        ]
+      },
+      "gt_source": "commit test files + SCIP importers of changed sources",
+      "id": "click-tests-0",
+      "pin_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "prompt": "A change was made to this repository:\nChanged source files: [\"src/click/core.py\"]\nDiff (truncated):\ndiff --git a/CHANGES.rst b/CHANGES.rst\nindex f63e68b..2044927 100644\n--- a/CHANGES.rst\n+++ b/CHANGES.rst\n@@ -10,4 +10,6 @@ Unreleased\n     format while still supporting multi-line help. :issue:`3502`\n     :issue:`3043` :pr:`3504` :pr:`3508`\n+-   Deprecated commands and options with empty or missing help text no longer\n+    render a stray leading space before the ``(DEPRECATED)`` label. :pr:`3509`\n \n \ndiff --git a/src/click/core.py b/src/click/core.py\nindex bc04f64..f104fee 100644\n--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1190,5 +1190,6 @@ class Command:\n \n         if self.deprecated:\n-            text = f\"{_(text)} {_format_deprecated_label(self.deprecated)}\"\n+            label = _format_deprecated_label(self.deprecated)\n+            text = f\"{_(text)} {label}\" if text else label\n \n         if text:\n@@ -2827,5 +2828,5 @@ class Option(Parameter):\n         if deprecated:\n             label = _format_deprecated_label(deprecated)\n-            help = f\"{help} {label}\" if help is not None else label\n+            help = f\"{help} {label}\" if help else label\n \n         self.prompt = prompt_text\ndiff --git a/tests/test_commands.py b/tests/test_commands.py\nindex ddce905..c3f0020 100644\n--- a/tests/test_commands.py\n+++ b/tests/test_commands.py\n@@ -492,4 +492,20 @@ def test_deprecated_in_help_messages(runner, doc, deprecated):\n \n \n+@pytest.mark.parametrize(\"deprecated\", [True, \"USE OTHER COMMAND INSTEAD\"])\n+@pytest.mark.parametrize(\"doc\", [\"\", None])\n+def test_deprecated_empty_help_no_leading_space(runner, doc, deprecated):\n+    \"\"\"A command with empty or missing help text must render the deprecation\n+    label at the normal indentation, without a stray leading space.\n+    \"\"\"\n+\n+    @click.command(deprecated=deprecated, help=doc)\n+    def cli():\n+        pass\n+\n+    out = runner.invoke(cli, [\"--help\"]).output\n+    assert \"\\n  (DEPRECATED\" in out\n+    assert \"\\n   (DEPRECATED\" not in out\n+\n+\n @pytest.mark.parametrize(\"deprecated\", [True, \"USE OTHER COMMAND INSTEAD\"])\n def test_deprecated_in_invocation(runner, deprecated):\ndiff --git a/tests/test_options.py b/tests/test_options.py\nindex 44cb58f..1b93e13 100644\n--- a/tests/test_options.py\n+++ b/tests/test_options.py\n@@ -59,4 +59,18 @@ def test_deprecated_usage(runner, deprecated):\n \n \n+@pytest.mark.parametrize(\n+    (\"deprecated\", \"expected\"),\n+    [(True, \"(DEPRECATED)\"), (\"USE B INSTEAD\", \"(DEPRECATED: USE B INSTEAD)\")],\n+)\n+@pytest.mark.parametrize(\"help_text\", [\"\", None])\n+def test_deprecated_empty_help_no_leading_space(help_text, deprecated, expected):\n+    \"\"\"An option with empty or missing help text must not gain a stray leading\n+    space before the deprecation label.\n+    \"\"\"\n+    opt = click.Option([\"--foo\"], help=help_text, deprecated=deprecated)\n+    ctx = click.Context(click.Command(\"cli\"))\n+    assert opt.get_help_record(ctx)[1] == expected\n+\n+\n @pytest.mark.parametrize(\"deprecated\", [True, \"USE B INSTEAD\"])\n def test_deprecated_warning(runner, deprecated):\n\nWhich existing test files should be run to regression-test this change? Answer with ONLY a JSON object: {\"test_files\": [\"path/to/test_file\", ...]}",
+      "repo": "click",
+      "success_rule": "recall >= 0.8 against ground-truth test set"
+    },
+    {
+      "category": "test_selection",
+      "commit": "4fd19ce097576072020084a61b6172bfb9b07f26",
+      "ground_truth": {
+        "test_files": [
+          "tests/test_arguments.py"
+        ]
+      },
+      "gt_source": "commit test files + SCIP importers of changed sources",
+      "id": "click-tests-1",
+      "pin_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "prompt": "A change was made to this repository:\nChanged source files: [\"click/parser.py\"]\nDiff (truncated):\ndiff --git a/click/parser.py b/click/parser.py\nindex c102917..c8c9172 100644\n--- a/click/parser.py\n+++ b/click/parser.py\n@@ -181,4 +181,5 @@ class OptionParser(object):\n         while state.rargs:\n             arg = state.rargs[0]\n+            arglen = len(arg)\n             # Double dash es always handled explicitly regardless of what\n             # prefixes are valid.\n@@ -186,8 +187,8 @@ class OptionParser(object):\n                 del state.rargs[0]\n                 return\n-            elif arg[0:2] in self._opt_prefixes:\n+            elif arg[:2] in self._opt_prefixes and arglen > 2:\n                 # process a single long option (possibly with value(s))\n                 self._process_long_opt(state)\n-            elif arg[:1] in self._opt_prefixes and len(arg) > 1:\n+            elif arg[:1] in self._opt_prefixes and arglen > 1:\n                 # process a cluster of short options (possibly with\n                 # value(s) for the last one only)\ndiff --git a/tests/test_arguments.py b/tests/test_arguments.py\nindex c8d33e1..6040621 100644\n--- a/tests/test_arguments.py\n+++ b/tests/test_arguments.py\n@@ -48,2 +48,25 @@ def test_nargs_err(runner):\n     assert result.exit_code == 2\n     assert 'Got unexpected extra argument (bar)' in result.output\n+\n+\n+def test_file_args(runner):\n+    @click.command()\n+    @click.argument('input', type=click.File('rb'))\n+    @click.argument('output', type=click.File('wb'))\n+    def inout(input, output):\n+        while True:\n+            chunk = input.read(1024)\n+            if not chunk:\n+                break\n+            output.write(chunk)\n+\n+    with runner.isolated_filesystem():\n+        result = runner.invoke(inout, ['-', 'hello.txt'], input='Hey!')\n+        assert result.output == ''\n+        assert result.exit_code == 0\n+        with open('hello.txt', 'rb') as f:\n+            assert f.read() == b'Hey!'\n+\n+        result = runner.invoke(inout, ['hello.txt', '-'])\n+        assert result.output == 'Hey!'\n+        assert result.exit_code == 0\n\nWhich existing test files should be run to regression-test this change? Answer with ONLY a JSON object: {\"test_files\": [\"path/to/test_file\", ...]}",
+      "repo": "click",
+      "success_rule": "recall >= 0.8 against ground-truth test set"
+    },
+    {
+      "category": "test_selection",
+      "commit": "61bdc2ae81f6d0dc19bd247504544659245df056",
+      "ground_truth": {
+        "test_files": [
+          "tests/test_termui.py"
+        ]
+      },
+      "gt_source": "commit test files + SCIP importers of changed sources",
+      "id": "click-tests-2",
+      "pin_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "prompt": "A change was made to this repository:\nChanged source files: [\"src/click/termui.py\"]\nDiff (truncated):\ndiff --git a/src/click/termui.py b/src/click/termui.py\nindex f81d1d7..20bef05 100644\n--- a/src/click/termui.py\n+++ b/src/click/termui.py\n@@ -5,4 +5,5 @@ import inspect\n import io\n import itertools\n+import re\n import sys\n import typing as t\n@@ -54,4 +55,25 @@ _ansi_reset_all = \"\\033[0m\"\n \n \n+_HIDDEN_INPUT_MASK = \"'***'\"\n+\n+\n+def _mask_hidden_input(message: str, value: str) -> str:\n+    \"\"\"Replace occurrences of ``value`` in ``message`` with a fixed mask.\n+\n+    Both ``repr(value)`` (the form built-in :class:`ParamType` errors use\n+    via ``{value!r}``) and the raw value are masked. The raw-value pass\n+    uses word-boundary lookarounds so a substring like ``\"1\"`` does not\n+    match inside ``\"10\"``, and ``\"ent\"`` does not match inside\n+    ``\"Authentication\"``. The empty string is skipped to avoid matching\n+    at every boundary.\n+    \"\"\"\n+    message = message.replace(repr(value), _HIDDEN_INPUT_MASK)\n+    if value:\n+        message = re.sub(\n+            rf\"(?<!\\w){re.escape(value)}(?!\\w)\", _HIDDEN_INPUT_MASK, message\n+        )\n+    return message\n+\n+\n def hidden_prompt_func(prompt: str) -> str:\n     import getpass\n@@ -203,21 +225,6 @@ def prompt(\n             result = value_proc(value)\n         except UsageError as e:\n-            if hide_input:\n-                repr_val = repr(value)\n-                if repr_val in e.message:\n-                    # Built-in type pattern: mask the repr'd value.\n-                    msg = e.message.replace(repr_val, \"'***'\")\n-                elif value in e.message:\n-                    # Raw value found: could be a coincidental or\n-                    # unquoted match. Ambiguous, use generic.\n-                    msg = _(\"The value you entered was invalid.\")\n-                else:\n-                    # Value not found: show as-is, assuming custom\n-                    # types with hide_input=True avoid leaking input.\n-                    msg = e.message\n-\n-                echo(_(\"Error: {msg}\").format(msg=msg), err=err)\n-            else:\n-                echo(_(\"Error: {e.message}\").format(e=e), err=err)\n+            message = _mask_hidden_input(e.message, value) if hide_input else e.message\n+            echo(_(\"Error: {message}\").format(message=message), err=err)\n             continue\n         if not confirmation_prompt:\ndiff --git a/tests/test_termui.py b/tests/test_termui.py\nindex 14bc40b..6f99700 100644\n--- a/tests/test_termui.py\n+++ b/tests/test_termui.py\n@@ -1043,4 +1043,42 @@ class _StaticMessageType(click.ParamType):\n \n \n+class _RejectAllRawType(click.ParamType):\n+    \"\"\"Always rejects, with the raw value (unquoted) in the message.\"\"\"\n+\n+    name = \"reject_all_raw\"\n+\n+    def convert(self, value, param, ctx):\n+        self.fail(f\"rejected: {value}\", param, ctx)\n+\n+\n+class _MultiRawType(click.ParamType):\n+    \"\"\"Mentions the raw value multiple times in the same message.\"\"\"\n+\n+    name = \"multi_raw\"\n+\n+    def convert(self, value, param, ctx):\n+        self.fail(f\"got {value} but {value} is bad\", param, ctx)\n+\n+\n+class _MultiReprType(click.ParamType):\n+    \"\"\"Mentions ``repr(value)`` multiple times in the same message.\"\"\"\n+\n+    name = \"multi_repr\"\n+\n+    def convert(self, value, param, ctx):\n+        self.fail(f\"got {value!r} and {value!r}\", param, ctx)\n+\n+\n+class _ApostropheReprType(click.ParamType):\n+    \"\"\"Custom type whose ``repr(value)`` switches to double quotes when\n+    the value itself contains a single quote.\n+    \"\"\"\n+\n+    name = \"apostrophe_repr\"\n+\n+    def convert(self, value, param, ctx):\n+        self.fail(f\"rejected {value!r}\", param, ctx)\n+\n+\n @pytest.mark.parametrize(\n     (\"type\", \"user_input\", \"expected_fragment\", \"unexpected_fragment\"),\n@@ -1063,7 +1101,7 @@ class _StaticMessageType(click.ParamType):\n             _CustomTypeWithRawValue(),\n             \"bad\",\n-            \"The value you entered was invalid\",\n+            \"rejected: '***'\",\n             \"bad\",\n-            id=\"custom-raw-value-falls-back-to-generic\",\n+            id=\"custom-raw-value-masked\",\n         ),\n         pytest.param(\n@@ -1077,7 +1115,7 @@ class _StaticMessageType(click.ParamType):\n             _MixedQuotedAndRawType(),\n             \"leakybits\",\n-            \"Error:\",\n+            \"got '***' which is the same as '***'\",\n             \"leakybits\",\n-            id=\"repr-branch-leaves-raw-occurrence-visible\",\n+            id=\"mixed-quoted-and-raw-both-masked-at-source\",\n         ),\n         pytest.param(\n@@ -1095,4 +1133,58 @@ class _StaticMessageType(click.ParamType):\n             id=\"partial-word-match-falls-back-to-generic\",\n         ),\n+        # When the raw (unquoted) value appears in the message, mask it instead\n+        # of replacing the whole message with a generic fallback that throws\n+        # useful information away.\n+        pytest.param(\n+            _RejectAllRawType(),\n+            \"secret\",\n+            \"rejected: '***'\",\n+            \"secret\",\n+            id=\"raw-value-should-be-masked-not-fallback\",\n+        ),\n+        # When the raw value occurs more than\n+        # once unquoted, every occurrence must be masked.\n+        pytest.param(\n+            _MultiRawType(),\n+            \"secret\",\n+            \"got '***' but '***' is bad\",\n+            \"secret\",\n+            id=\"multi-occurrence-raw-mask-all\",\n+        ),\n+        pytest.param(\n+            _MultiReprType(),\n+            \"secret\",\n+            \"got '***' and '***'\",\n+            \"secret\",\n+            id=\"multi-occurrence-repr-mask-all\",\n+        ),\n+        pytest.param(\n+            _PasswordLengthType(),\n+            \"a.b*c+\",\n+            \"'***' is too short\",\n+            \"a.b*c+\",\n+            id=\"regex-special-chars-must-be-escaped\",\n+        ),\n+        pytest.param(\n+            _PasswordLengthType(),\n+            \"\u043f\u0430\u0440\u043e\u043b\u044c\",\n+            \"'***' is too short\",\n+            \"\u043f\u0430\u0440\u043e\u043b\u044c\",\n+            id=\"unicode-value-masked\",\n+        ),\n+        pytest.param(\n+            _ApostropheReprType(),\n+            \"it's\",\n+            \"rejected '***'\",\n+            \"it's\",\n+            id=\"apostrophe-in-value-uses-double-quote-repr\",\n+        ),\n+        pytest.param(\n+            _MixedQuotedAndRawType(),\n+            \"leakybits\",\n+            \"got '***' which is the same as '***'\",\n+            \"leakybits\",\n+            id=\"mixed-quoted-and-raw-mask-both\",\n+        ),\n     ],\n )\n@@ -1111,2 +1203,44 @@ def test_hide_input_error_message(\n     if unexpected_fragment is not None:\n         assert unexpected_fragment not in result.output\n+\n+\n+def test_hide_input_confirmation_prompt_mismatch_unaffected(runner):\n+    \"\"\"The ``hide_input`` mask logic only applies to ``value_proc``\n+    failures. The separate ``confirmation_prompt`` mismatch path must\n+    keep emitting its own message, with no value leak from either entry.\n+    \"\"\"\n+\n+    @click.command()\n+    @click.option(\"--password\", prompt=True, confirmation_prompt=True, hide_input=True)\n+    def cli(password):\n+        click.echo(f\"got: {password}\")\n+\n+    # First pair mismatches, second pair matches.\n+    result = runner.invoke(cli, input=\"firstone\\nsecondone\\nfinalone\\nfinalone\\n\")\n+    assert \"Error: The two entered values do not match.\" in result.output\n+    assert \"firstone\" not in result.output\n+    assert \"secondone\" not in result.output\n+    # Successful prompt echoes the final value back via the command body.\n+    assert \"got: finalone\" in result.output\n+    assert result.exit_code == 0\n+\n+\n+def test_hide_input_value_never_leaks_when_err_true(runner):\n+    \"\"\"``click.prompt(..., err=True)`` routes its error message to\n+    stderr. The masking logic must apply on that path too: the raw\n+    input must not appear on either stream.\n+    \"\"\"\n+\n+    @click.command()\n+    def cli():\n+        value = click.prompt(\n+            \"Password\",\n+            hide_input=True,\n+            type=_PasswordLengthType(),\n+            err=True,\n+        )\n+        click.echo(value)\n+\n+    result = runner.invoke(cli, input=\"leaky\\n\", mix_stderr=False)\n+    assert \"leaky\" not in result.stdout\n+    a\nWhich existing test files should be run to regression-test this change? Answer with ONLY a JSON object: {\"test_files\": [\"path/to/test_file\", ...]}",
+      "repo": "click",
+      "success_rule": "recall >= 0.8 against ground-truth test set"
+    },
+    {
+      "category": "test_selection",
+      "commit": "2ddc9afdc290b3dfc82f20b2ddb510cc8ab64a5b",
+      "ground_truth": {
+        "test_files": [
+          "tests/test_termui.py"
+        ]
+      },
+      "gt_source": "commit test files + SCIP importers of changed sources",
+      "id": "click-tests-3",
+      "pin_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "prompt": "A change was made to this repository:\nChanged source files: [\"click/_compat.py\", \"click/termui.py\"]\nDiff (truncated):\ndiff --git a/CHANGES.rst b/CHANGES.rst\nindex 39cbd1d..6ca241c 100644\n--- a/CHANGES.rst\n+++ b/CHANGES.rst\n@@ -43,4 +43,5 @@ Unreleased\n -   ``MissingParameter`` exceptions are printable in the Python\n     interpreter. :issue:`1139`\n+-   File option prompting now displays path only. :issue:`914`\n \n \ndiff --git a/click/_compat.py b/click/_compat.py\nindex f8efb29..0daef33 100644\n--- a/click/_compat.py\n+++ b/click/_compat.py\n@@ -157,4 +157,5 @@ class _FixupStream(object):\n if PY2:\n     text_type = unicode\n+    file_type = file\n     raw_input = raw_input\n     string_types = (str, unicode)\n@@ -262,4 +263,5 @@ else:\n     import io\n     text_type = str\n+    file_type = io.TextIOWrapper\n     raw_input = input\n     string_types = (str,)\ndiff --git a/click/termui.py b/click/termui.py\nindex 0e8e84c..4ebd7e5 100644\n--- a/click/termui.py\n+++ b/click/termui.py\n@@ -6,5 +6,5 @@ import itertools\n \n from ._compat import raw_input, text_type, string_types, \\\n-     isatty, strip_ansi, get_winterm_size, DEFAULT_COLUMNS, WIN\n+    isatty, strip_ansi, get_winterm_size, DEFAULT_COLUMNS, WIN, file_type\n from .utils import echo\n from .exceptions import Abort, UsageError\n@@ -49,8 +49,14 @@ def _build_prompt(text, suffix, show_default=False, default=None, show_choices=T\n         prompt += ' (' + \", \".join(map(str, type.choices)) + ')'\n     if default is not None and show_default:\n-        prompt = '%s [%s]' % (prompt, default)\n+        prompt = '%s [%s]' % (prompt, _format_default(default))\n     return prompt + suffix\n \n \n+def _format_default(default):\n+    if isinstance(default, file_type):\n+        default = default.name\n+    return default\n+\n+\n def prompt(text, default=None, hide_input=False, confirmation_prompt=False,\n            type=None, value_proc=None, prompt_suffix=': ', show_default=True,\ndiff --git a/tests/static/config.json b/tests/static/config.json\nnew file mode 100644\nindex 0000000..005c33c\n--- /dev/null\n+++ b/tests/static/config.json\n@@ -0,0 +1,3 @@\n+{\n+  \"TEST_KEY\": \"foo\"\n+}\ndiff --git a/tests/test_termui.py b/tests/test_termui.py\nindex 845cb38..ba5538a 100644\n--- a/tests/test_termui.py\n+++ b/tests/test_termui.py\n@@ -4,4 +4,5 @@ import pytest\n import click\n import time\n+import os\n \n import click._termui_impl\n@@ -226,4 +227,16 @@ def test_choices_list_in_prompt(runner, monkeypatch):\n \n \n+def test_default_prompt_format(runner):\n+    path_default = os.path.join(os.path.dirname(__file__), \"static/config.json\")\n+\n+    @click.command()\n+    @click.option('-f', default=path_default, prompt='file', type=click.File('r'))\n+    def cli_with_text_io_wrapper_default(f):\n+        pass\n+\n+    result = runner.invoke(cli_with_text_io_wrapper_default, [])\n+    assert result.output == 'file [%s]: \\n' % path_default\n+\n+\n def test_secho(runner):\n     with runner.isolation() as outstreams:\n\nWhich existing test files should be run to regression-test this change? Answer with ONLY a JSON object: {\"test_files\": [\"path/to/test_file\", ...]}",
+      "repo": "click",
+      "success_rule": "recall >= 0.8 against ground-truth test set"
+    },
+    {
+      "category": "pr_risk",
+      "commit": "7951a73dddb1cd114004bef63703b150b4dc26e2",
+      "ground_truth": {
+        "files": [
+          "click/types.py",
+          "tests/test_arguments.py"
+        ],
+        "shown": [
+          "click/_compat.py",
+          "tests/test_options.py"
+        ]
+      },
+      "gt_source": "actual commit file set",
+      "id": "click-risk-0",
+      "pin_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "prompt": "A pull request changes these files so far:\n[\"click/_compat.py\", \"tests/test_options.py\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "click",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "category": "pr_risk",
+      "commit": "d7fac6e16099005c642f4dcb71d84a091a787073",
+      "ground_truth": {
+        "files": [
+          "examples/colors/colors.py",
+          "examples/colors/setup.py",
+          "examples/termui/setup.py",
+          "setup.py",
+          "src/click/termui.py",
+          "tests/test_imports.py"
+        ],
+        "shown": [
+          "src/click/_compat.py",
+          "src/click/utils.py"
+        ]
+      },
+      "gt_source": "actual commit file set",
+      "id": "click-risk-1",
+      "pin_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "prompt": "A pull request changes these files so far:\n[\"src/click/_compat.py\", \"src/click/utils.py\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "click",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "category": "pr_risk",
+      "commit": "9c41f46a4015700489ad009266edf1f3893d01d1",
+      "ground_truth": {
+        "files": [
+          "src/click/exceptions.py",
+          "src/click/formatting.py",
+          "src/click/shell_completion.py",
+          "src/click/types.py"
+        ],
+        "shown": [
+          "src/click/core.py",
+          "src/click/termui.py"
+        ]
+      },
+      "gt_source": "actual commit file set",
+      "id": "click-risk-2",
+      "pin_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "prompt": "A pull request changes these files so far:\n[\"src/click/core.py\", \"src/click/termui.py\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "click",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "category": "pr_risk",
+      "commit": "831c8f0948af519e45b90801d7430ff25451f972",
+      "ground_truth": {
+        "files": [
+          "src/click/__init__.py",
+          "src/click/parser.py",
+          "tests/test_commands.py",
+          "tests/test_options.py"
+        ],
+        "shown": [
+          "src/click/core.py",
+          "src/click/exceptions.py"
+        ]
+      },
+      "gt_source": "actual commit file set",
+      "id": "click-risk-3",
+      "pin_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "prompt": "A pull request changes these files so far:\n[\"src/click/core.py\", \"src/click/exceptions.py\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "click",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "category": "trivial_lookup",
+      "ground_truth": {
+        "file": "tests/test_normalization.py"
+      },
+      "gt_source": "SCIP definition occurrence",
+      "id": "click-ctrl-0",
+      "pin_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "prompt": "In which file is the function `cli` defined in this repository? Answer with ONLY a JSON object: {\"file\": \"path/to/file\"}",
+      "repo": "click",
+      "success_rule": "exact path match"
+    },
+    {
+      "category": "trivial_lookup",
+      "ground_truth": {
+        "file": "tests/test_options.py"
+      },
+      "gt_source": "SCIP definition occurrence",
+      "id": "click-ctrl-1",
+      "pin_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "prompt": "In which file is the function `cmd2` defined in this repository? Answer with ONLY a JSON object: {\"file\": \"path/to/file\"}",
+      "repo": "click",
+      "success_rule": "exact path match"
+    },
+    {
+      "category": "trivial_lookup",
+      "ground_truth": {
+        "file": "tests/test_basic.py"
+      },
+      "gt_source": "SCIP definition occurrence",
+      "id": "click-ctrl-2",
+      "pin_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "prompt": "In which file is the function `test_choice_argument` defined in this repository? Answer with ONLY a JSON object: {\"file\": \"path/to/file\"}",
+      "repo": "click",
+      "success_rule": "exact path match"
+    },
+    {
+      "category": "blast_radius",
+      "ground_truth": {
+        "files": [
+          "packages/zod/src/v4/classic/schemas.ts",
+          "packages/zod/src/v4/classic/tests/codec-examples.test.ts",
+          "packages/zod/src/v4/classic/tests/codec.test.ts",
+          "packages/zod/src/v4/classic/tests/number.test.ts",
+          "packages/zod/src/v4/classic/tests/recursive-types.test.ts",
+          "packages/zod/src/v4/classic/tests/to-json-schema-methods.test.ts",
+          "packages/zod/src/v4/classic/tests/to-json-schema.test.ts",
+          "packages/zod/src/v4/mini/schemas.ts",
+          "packages/zod/src/v4/mini/tests/number.test.ts",
+          "packages/zod/src/v4/mini/tests/recursive-types.test.ts"
+        ]
+      },
+      "gt_source": "SCIP oracle caller graph depth<=2 (E1 index)",
+      "id": "zod-blast-0",
+      "pin_sha": "b500a2ee95134f81d74da7911d7378dd2853d042",
+      "prompt": "In this repository, the function `_int` is defined in `packages/zod/src/v4/core/api.ts`. If its behavior changes, which other files are most likely to be affected (files containing its direct or transitive callers, up to 2 hops)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "zod",
+      "success_rule": "file-level F1 >= 0.5"
+    },
+    {
+      "category": "blast_radius",
+      "ground_truth": {
+        "files": [
+          "packages/zod/src/v3/tests/number.test.ts",
+          "packages/zod/src/v3/tests/validations.test.ts"
+        ]
+      },
+      "gt_source": "SCIP oracle caller graph depth<=2 (E1 index)",
+      "id": "zod-blast-1",
+      "pin_sha": "b500a2ee95134f81d74da7911d7378dd2853d042",
+      "prompt": "In this repository, the function `nonpositive` is defined in `packages/zod/src/v3/types.ts`. If its behavior changes, which other files are most likely to be affected (files containing its direct or transitive callers, up to 2 hops)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "zod",
+      "success_rule": "file-level F1 >= 0.5"
+    },
+    {
+      "category": "blast_radius",
+      "ground_truth": {
+        "files": [
+          "packages/zod/src/v4/classic/from-json-schema.ts",
+          "packages/zod/src/v4/classic/schemas.ts",
+          "packages/zod/src/v4/classic/tests/cyclic-data.test.ts",
+          "packages/zod/src/v4/classic/tests/deep-partial.test.ts",
+          "packages/zod/src/v4/classic/tests/object.test.ts",
+          "packages/zod/src/v4/classic/tests/optin-ladder.test.ts",
+          "packages/zod/src/v4/classic/tests/pickomit.test.ts",
+          "packages/zod/src/v4/classic/tests/to-json-schema-methods.test.ts",
+          "packages/zod/src/v4/classic/tests/to-json-schema.test.ts",
+          "packages/zod/src/v4/classic/tests/validate.test.ts",
+          "packages/zod/src/v4/core/tests/compile-differential.test.ts",
+          "packages/zod/src/v4/core/tests/compile-generative.test.ts",
+          "packages/zod/src/v4/core/tests/compile.test.ts"
+        ]
+      },
+      "gt_source": "SCIP oracle caller graph depth<=2 (E1 index)",
+      "id": "zod-blast-2",
+      "pin_sha": "b500a2ee95134f81d74da7911d7378dd2853d042",
+      "prompt": "In this repository, the function `catchall` is defined in `packages/zod/src/v4/classic/schemas.ts`. If its behavior changes, which other files are most likely to be affected (files containing its direct or transitive callers, up to 2 hops)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "zod",
+      "success_rule": "file-level F1 >= 0.5"
+    },
+    {
+      "category": "blast_radius",
+      "ground_truth": {
+        "files": [
+          "packages/zod/src/v4/classic/checks.ts",
+          "packages/zod/src/v4/mini/checks.ts"
+        ]
+      },
+      "gt_source": "SCIP oracle caller graph depth<=2 (E1 index)",
+      "id": "zod-blast-3",
+      "pin_sha": "b500a2ee95134f81d74da7911d7378dd2853d042",
+      "prompt": "In this repository, the function `_nonnegative` is defined in `packages/zod/src/v4/core/api.ts`. If its behavior changes, which other files are most likely to be affected (files containing its direct or transitive callers, up to 2 hops)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "zod",
+      "success_rule": "file-level F1 >= 0.5"
+    },
+    {
+      "category": "test_selection",
+      "commit": "d1270ca7866e2cc40a9cfc87ecfc8dc11991799f",
+      "ground_truth": {
+        "test_files": [
+          "deno/lib/__tests__/catch.test.ts",
+          "src/__tests__/catch.test.ts"
+        ]
+      },
+      "gt_source": "commit test files + SCIP importers of changed sources",
+      "id": "zod-tests-0",
+      "pin_sha": "b500a2ee95134f81d74da7911d7378dd2853d042",
+      "prompt": "A change was made to this repository:\nChanged source files: [\"deno/lib/types.ts\", \"src/types.ts\"]\nDiff (truncated):\ndiff --git a/deno/lib/__tests__/catch.test.ts b/deno/lib/__tests__/catch.test.ts\nindex 892ca12f..8a0c96f4 100644\n--- a/deno/lib/__tests__/catch.test.ts\n+++ b/deno/lib/__tests__/catch.test.ts\n@@ -49,5 +49,5 @@ test(\"catch with transform\", () => {\n \n   type inp = z.input<typeof stringWithDefault>;\n-  util.assertEqual<inp, string | undefined>(true);\n+  util.assertEqual<inp, string>(true);\n   type out = z.output<typeof stringWithDefault>;\n   util.assertEqual<out, string>(true);\n@@ -67,5 +67,5 @@ test(\"catch on existing optional\", () => {\n   util.assertEqual<inp, string | undefined>(true);\n   type out = z.output<typeof stringWithDefault>;\n-  util.assertEqual<out, string>(true);\n+  util.assertEqual<out, string | undefined>(true);\n });\n \n@@ -86,5 +86,5 @@ test(\"complex chain example\", () => {\n     .transform((val) => val.toUpperCase())\n     .catch(\"qwer\")\n-    .removeDefault()\n+    .removeCatch()\n     .optional()\n     .catch(\"asdfasdf\");\n@@ -95,6 +95,6 @@ test(\"complex chain example\", () => {\n });\n \n-test(\"removeDefault\", () => {\n-  const stringWithRemovedDefault = z.string().catch(\"asdf\").removeDefault();\n+test(\"removeCatch\", () => {\n+  const stringWithRemovedDefault = z.string().catch(\"asdf\").removeCatch();\n \n   type out = z.output<typeof stringWithRemovedDefault>;\n@@ -108,5 +108,5 @@ test(\"nested\", () => {\n   });\n   type input = z.input<typeof outer>;\n-  util.assertEqual<input, { inner?: string | undefined } | undefined>(true);\n+  util.assertEqual<input, { inner: string }>(true);\n   type out = z.output<typeof outer>;\n   util.assertEqual<out, { inner: string }>(true);\n@@ -126,5 +126,5 @@ test(\"chained catch\", () => {\n test(\"factory\", () => {\n   z.ZodCatch.create(z.string(), {\n-    default: \"asdf\",\n+    catch: \"asdf\",\n   }).parse(undefined);\n });\ndiff --git a/deno/lib/types.ts b/deno/lib/types.ts\nindex 59680c29..0f7f6428 100644\n--- a/deno/lib/types.ts\n+++ b/deno/lib/types.ts\n@@ -444,12 +444,13 @@ export abstract class ZodType<\n     });\n   }\n-  catch(def: Input): ZodCatch<this>;\n-  catch(def: () => Input): ZodCatch<this>;\n+\n+  catch(def: Output): ZodCatch<this>;\n+  catch(def: () => Output): ZodCatch<this>;\n   catch(def: any) {\n-    const defaultValueFunc = typeof def === \"function\" ? def : () => def;\n+    const catchValueFunc = typeof def === \"function\" ? def : () => def;\n \n     return new ZodCatch({\n       innerType: this,\n-      defaultValue: defaultValueFunc,\n+      catchValue: catchValueFunc,\n       typeName: ZodFirstPartyTypeKind.ZodCatch,\n     }) as any;\n@@ -4054,15 +4055,17 @@ export class ZodDefault<T extends ZodTypeAny> extends ZodType<\n //////////////////////////////////////////\n //////////////////////////////////////////\n-export interface ZodCatchDef<T extends ZodTypeAny = ZodTypeAny>\n-  extends ZodTypeDef {\n+export interface ZodCatchDef<\n+  T extends ZodTypeAny = ZodTypeAny,\n+  C extends T[\"_input\"] = T[\"_input\"]\n+> extends ZodTypeDef {\n   innerType: T;\n-  defaultValue: () => T[\"_input\"];\n+  catchValue: () => C;\n   typeName: ZodFirstPartyTypeKind.ZodCatch;\n }\n \n export class ZodCatch<T extends ZodTypeAny> extends ZodType<\n-  util.noUndefined<T[\"_output\"]>,\n+  T[\"_output\"],\n   ZodCatchDef<T>,\n-  T[\"_input\"] | undefined\n+  T[\"_input\"]\n > {\n   _parse(input: ParseInput): ParseReturnType<this[\"_output\"]> {\n@@ -4080,5 +4083,5 @@ export class ZodCatch<T extends ZodTypeAny> extends ZodType<\n           status: \"valid\",\n           value:\n-            result.status === \"valid\" ? result.value : this._def.defaultValue(),\n+            result.status === \"valid\" ? result.value : this._def.catchValue(),\n         };\n       });\n@@ -4087,10 +4090,10 @@ export class ZodCatch<T extends ZodTypeAny> extends ZodType<\n         status: \"valid\",\n         value:\n-          result.status === \"valid\" ? result.value : this._def.defaultValue(),\n+          result.status === \"valid\" ? result.value : this._def.catchValue(),\n       };\n     }\n   }\n \n-  removeDefault() {\n+  removeCatch() {\n     return this._def.innerType;\n   }\n@@ -4099,5 +4102,5 @@ export class ZodCatch<T extends ZodTypeAny> extends ZodType<\n     type: T,\n     params: RawCreateParams & {\n-      default: T[\"_input\"] | (() => T[\"_input\"]);\n+      catch: T[\"_output\"] | (() => T[\"_output\"]);\n     }\n   ): ZodCatch<T> => {\n@@ -4105,8 +4108,6 @@ export class ZodCatch<T extends ZodTypeAny> extends ZodType<\n       innerType: type,\n       typeName: ZodFirstPartyTypeKind.ZodCatch,\n-      defaultValue:\n-        typeof params.default === \"function\"\n-          ? params.default\n-          : () => params.default,\n+      catchValue:\n+        typeof params.catch === \"function\" ? params.catch : () => params.catch,\n       ...processCreateParams(params),\n     });\ndiff --git a/src/__tests__/catch.test.ts b/src/__tests__/catch.test.ts\nindex 99615f2f..517a02ff 100644\n--- a/src/__tests__/catch.test.ts\n+++ b/src/__tests__/catch.test.ts\n@@ -48,5 +48,5 @@ test(\"catch with transform\", () => {\n \n   type inp = z.input<typeof stringWithDefault>;\n-  util.assertEqual<inp, string | undefined>(true);\n+  util.assertEqual<inp, string>(true);\n   type out = z.output<typeof stringWithDefault>;\n   util.assertEqual<out, string>(true);\n@@ -66,5 +66,5 @@ test(\"catch on existing optional\", () => {\n   util.assertEqual<inp, string | undefined>(true);\n   type out = z.output<typeof stringWithDefault>;\n-  util.assertEqual<out, string>(true);\n+  util.assertEqual<out, string | undefined>(true);\n });\n \n@@ -85,5 +85,5 @@ test(\"complex chain example\", () => {\n     .transform((val) => val.toUpperCase())\n     .catch(\"qwer\")\n-    .removeDefault()\n+    .removeCatch()\n     .optional()\n     .catch(\"asdfasdf\");\n@@ -94,6 +94,6 @@ test(\"complex chain example\", () => {\n });\n \n-test(\"removeDefault\", () => {\n-  const stringWithRemovedDefault = z.string().catch(\"asdf\").removeDefault();\n+test(\"removeCatch\", () => {\n+  const stringWithRemovedDefault = z.string().catch(\"asdf\").removeCatch();\n \n   type out = z.output<typeof stringWithRemovedDefault>;\n@@ -107,5 +107,5 @@ test(\"nested\", () => {\n   });\n   type input = z.input<typeof outer>;\n-  util.assertEqual<input, { inner?: string | undefined } | undefined>(true);\n+  util.assertEqual<input, { inner: string }>(true);\n   type out = z.output<typeof outer>;\n   util.assertEqual<out, { inner: string }>(true);\n@@ -125,5 +125,5 @@ test(\"chained catch\", () => {\n test(\"factory\", () => {\n   z.ZodCatch.create(z.string(), {\n-    default: \"asdf\",\n+    catch: \"asdf\",\n   }).parse(undefined);\n });\ndiff --git a/src/types.ts b/src/types.ts\nindex ef27ec58..cc3eb350 100644\n--- a/src/types.ts\n+++ b/src/types.ts\n@@ -444,12 +444,13 @@ export abstract class ZodType<\n     });\n   }\n-  catch(def: Input): ZodCatch<this>;\n-  catch(def: () => Input): ZodCatch<this>;\n+\n+  catch(def: Output): ZodCatch<this>;\n+  catch(def: () => Output): ZodCatch<this>;\n   catch(def: any) {\n-    const defaultValueFunc = typeof def === \"function\" ? def : () => def;\n+    const catchValueFunc = typeof def === \"function\" ? def : () => def;\n \n     return new ZodCatch({\n       innerType: this,\n-      defaultValue: defaultValueFunc,\n+      catchValue: catchValueFunc,\n       typeName: ZodFirstPartyTypeKind.ZodCatch,\n     }) as any;\n@@ -4054,15 +4055,17 @@ export class ZodDefault<T extends ZodTypeAny> extends ZodType<\n //////////////////////////////////////////\n //////////////////////////////////////////\n-export interface ZodCatchDef<T extends ZodTypeAny = ZodTypeAny>\n-  extends ZodTypeDef {\n+export interface ZodCatchDef<\n+  T extends ZodTypeAny = ZodTypeAny,\n+  C extends T[\"_input\"] = T[\"_input\"]\n+> extends ZodTypeDef {\n   innerType: T;\n-  defaultValue: () => T[\"_input\"];\n+  catchValue: () => C;\n   typeName: ZodFirstPartyTypeKind.ZodCatch;\n }\n \n export class ZodCatch<T extends ZodTypeAny> extends ZodType<\n-  util.noUndefined<T[\"_output\"]>,\n+  T[\"_output\"],\n   ZodCatchDef<T>,\n-  T[\"_input\"] | undefined\n+  T[\"_input\"]\n > {\n   _parse(input: ParseInput): ParseReturnType<this[\"_output\"]> {\n@@ -4080,5 +4083,5 @@ export class ZodCatch<T extends ZodTypeAny> extends ZodType<\n           status: \"valid\",\n\nWhich existing test files should be run to regression-test this change? Answer with ONLY a JSON object: {\"test_files\": [\"path/to/test_file\", ...]}",
+      "repo": "zod",
+      "success_rule": "recall >= 0.8 against ground-truth test set"
+    },
+    {
+      "category": "pr_risk",
+      "commit": "d1270ca7866e2cc40a9cfc87ecfc8dc11991799f",
+      "ground_truth": {
+        "files": [
+          "deno/lib/__tests__/catch.test.ts",
+          "src/__tests__/catch.test.ts"
+        ],
+        "shown": [
+          "deno/lib/types.ts",
+          "src/types.ts"
+        ]
+      },
+      "gt_source": "actual commit file set",
+      "id": "zod-risk-0",
+      "pin_sha": "b500a2ee95134f81d74da7911d7378dd2853d042",
+      "prompt": "A pull request changes these files so far:\n[\"deno/lib/types.ts\", \"src/types.ts\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "zod",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "category": "pr_risk",
+      "commit": "73dc9bcfe7dad9be9354c74ba05d4ad40a608afd",
+      "ground_truth": {
+        "files": [
+          "playground.ts",
+          "schema.ts",
+          "src/index.ts",
+          "src/parser.ts",
+          "src/playground.ts",
+          "src/types/array.ts",
+          "src/types/base.ts",
+          "src/types/boolean.ts",
+          "src/types/function.ts",
+          "src/types/intersection.ts",
+          "src/types/lazy.ts",
+          "src/types/null.ts",
+          "src/types/number.ts",
+          "src/types/object.ts",
+          "src/types/raw.ts",
+          "src/types/string.ts",
+          "src/types/tuple.ts",
+          "src/util.ts",
+          "types/intersection.ts",
+          "types/tuple.ts",
+          "types/union.ts"
+        ],
+        "shown": [
+          "src/types/undefined.ts",
+          "src/types/union.ts"
+        ]
+      },
+      "gt_source": "actual commit file set",
+      "id": "zod-risk-1",
+      "pin_sha": "b500a2ee95134f81d74da7911d7378dd2853d042",
+      "prompt": "A pull request changes these files so far:\n[\"src/types/undefined.ts\", \"src/types/union.ts\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "zod",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "category": "test_selection",
+      "commit": "2bd7f40b20441c9d9c7a7480f245a40259d961a0",
+      "ground_truth": {
+        "test_files": [
+          "deno/lib/__tests__/intersection.test.ts",
+          "deno/lib/__tests__/unions.test.ts",
+          "src/__tests__/intersection.test.ts",
+          "src/__tests__/unions.test.ts"
+        ]
+      },
+      "gt_source": "commit test files + SCIP importers of changed sources",
+      "id": "zod-tests-1",
+      "pin_sha": "b500a2ee95134f81d74da7911d7378dd2853d042",
+      "prompt": "A change was made to this repository:\nChanged source files: [\"deno/lib/types.ts\"]\nDiff (truncated):\ndiff --git a/coverage.svg b/coverage.svg\nindex b17efe4b..8e06bf99 100644\n--- a/coverage.svg\n+++ b/coverage.svg\n@@ -1 +1 @@\n-<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"116\" height=\"20\" role=\"img\" aria-label=\"Coverage: 89.43%\"><title>Coverage: 89.43%</title><linearGradient id=\"s\" x2=\"0\" y2=\"100%\"><stop offset=\"0\" stop-color=\"#bbb\" stop-opacity=\".1\"/><stop offset=\"1\" stop-opacity=\".1\"/></linearGradient><clipPath id=\"r\"><rect width=\"116\" height=\"20\" rx=\"3\" fill=\"#fff\"/></clipPath><g clip-path=\"url(#r)\"><rect width=\"63\" height=\"20\" fill=\"#555\"/><rect x=\"63\" width=\"53\" height=\"20\" fill=\"#dfb317\"/><rect width=\"116\" height=\"20\" fill=\"url(#s)\"/></g><g fill=\"#fff\" text-anchor=\"middle\" font-family=\"Verdana,Geneva,DejaVu Sans,sans-serif\" text-rendering=\"geometricPrecision\" font-size=\"110\"><text aria-hidden=\"true\" x=\"325\" y=\"150\" fill=\"#010101\" fill-opacity=\".3\" transform=\"scale(.1)\" textLength=\"530\">Coverage</text><text x=\"325\" y=\"140\" transform=\"scale(.1)\" fill=\"#fff\" textLength=\"530\">Coverage</text><text aria-hidden=\"true\" x=\"885\" y=\"150\" fill=\"#010101\" fill-opacity=\".3\" transform=\"scale(.1)\" textLength=\"430\">89.43%</text><text x=\"885\" y=\"140\" transform=\"scale(.1)\" fill=\"#fff\" textLength=\"430\">89.43%</text></g></svg>\n\\ No newline at end of file\n+<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"116\" height=\"20\" role=\"img\" aria-label=\"Coverage: 89.52%\"><title>Coverage: 89.52%</title><linearGradient id=\"s\" x2=\"0\" y2=\"100%\"><stop offset=\"0\" stop-color=\"#bbb\" stop-opacity=\".1\"/><stop offset=\"1\" stop-opacity=\".1\"/></linearGradient><clipPath id=\"r\"><rect width=\"116\" height=\"20\" rx=\"3\" fill=\"#fff\"/></clipPath><g clip-path=\"url(#r)\"><rect width=\"63\" height=\"20\" fill=\"#555\"/><rect x=\"63\" width=\"53\" height=\"20\" fill=\"#dfb317\"/><rect width=\"116\" height=\"20\" fill=\"url(#s)\"/></g><g fill=\"#fff\" text-anchor=\"middle\" font-family=\"Verdana,Geneva,DejaVu Sans,sans-serif\" text-rendering=\"geometricPrecision\" font-size=\"110\"><text aria-hidden=\"true\" x=\"325\" y=\"150\" fill=\"#010101\" fill-opacity=\".3\" transform=\"scale(.1)\" textLength=\"530\">Coverage</text><text x=\"325\" y=\"140\" transform=\"scale(.1)\" fill=\"#fff\" textLength=\"530\">Coverage</text><text aria-hidden=\"true\" x=\"885\" y=\"150\" fill=\"#010101\" fill-opacity=\".3\" transform=\"scale(.1)\" textLength=\"430\">89.52%</text><text x=\"885\" y=\"140\" transform=\"scale(.1)\" fill=\"#fff\" textLength=\"430\">89.52%</text></g></svg>\n\\ No newline at end of file\ndiff --git a/deno/lib/__tests__/intersection.test.ts b/deno/lib/__tests__/intersection.test.ts\nindex e51dd601..37f29fae 100644\n--- a/deno/lib/__tests__/intersection.test.ts\n+++ b/deno/lib/__tests__/intersection.test.ts\n@@ -44,2 +44,28 @@ test(\"deep intersection\", () => {\n   expect(cat.properties).toEqual({ is_animal: true, jumped: true });\n });\n+\n+test(\"deep intersection of arrays\", () => {\n+  const Author = z.object({\n+    posts: z.array(\n+      z.object({\n+        post_id: z.number(),\n+      })\n+    ),\n+  });\n+  const Registry = z\n+    .object({\n+      posts: z.array(\n+        z.object({\n+          title: z.string(),\n+        })\n+      ),\n+    })\n+    .and(Author);\n+\n+  const posts = [\n+    { post_id: 1, title: \"Novels\" },\n+    { post_id: 2, title: \"Fairy tales\" },\n+  ];\n+  const cat = Registry.parse({ posts });\n+  expect(cat.posts).toEqual(posts);\n+});\ndiff --git a/deno/lib/__tests__/unions.test.ts b/deno/lib/__tests__/unions.test.ts\nnew file mode 100644\nindex 00000000..effe0ca7\n--- /dev/null\n+++ b/deno/lib/__tests__/unions.test.ts\n@@ -0,0 +1,20 @@\n+import { expect } from \"https://deno.land/x/expect@v0.2.6/mod.ts\";\n+const test = Deno.test;\n+\n+import * as z from \"../index.ts\";\n+\n+test(\"function parsing\", () => {\n+  const schema = z.union([\n+    z.string().refine(() => false),\n+    z.number().refine(() => false),\n+  ]);\n+  const result = schema.safeParse(\"asdf\");\n+  expect(result.success).toEqual(false);\n+});\n+\n+test(\"union 2\", () => {\n+  const result = z\n+    .union([z.number(), z.string().refine(() => false)])\n+    .safeParse(\"a\");\n+  expect(result.success).toEqual(false);\n+});\ndiff --git a/deno/lib/types.ts b/deno/lib/types.ts\nindex 745c4a5a..575e4eb8 100644\n--- a/deno/lib/types.ts\n+++ b/deno/lib/types.ts\n@@ -2075,4 +2075,23 @@ function mergeValues(\n \n     return { valid: true, data: newObj };\n+  } else if (aType === ZodParsedType.array && bType === ZodParsedType.array) {\n+    if (a.length !== b.length) {\n+      return { valid: false };\n+    }\n+\n+    const newArray = [];\n+    for (let index = 0; index < a.length; index++) {\n+      const itemA = a[index];\n+      const itemB = b[index];\n+      const sharedValue = mergeValues(itemA, itemB);\n+\n+      if (!sharedValue.valid) {\n+        return { valid: false };\n+      }\n+\n+      newArray.push(sharedValue.data);\n+    }\n+\n+    return { valid: true, data: newArray };\n   } else {\n     return { valid: false };\ndiff --git a/package.json b/package.json\nindex b7b86daf..d8bc17b3 100644\n--- a/package.json\n+++ b/package.json\n@@ -1,5 +1,5 @@\n {\n   \"name\": \"zod\",\n-  \"version\": \"3.9.7\",\n+  \"version\": \"3.9.8\",\n   \"description\": \"TypeScript-first schema declaration and validation library with static type inference\",\n   \"main\": \"./lib/index.js\",\n@@ -88,5 +88,5 @@\n     \"ts-node\": \"^9.1.0\",\n     \"tslib\": \"^2.1.0\",\n-    \"typescript\": \"4.3\"\n+    \"typescript\": \"^4.4.3\"\n   },\n   \"husky\": {\ndiff --git a/src/__tests__/intersection.test.ts b/src/__tests__/intersection.test.ts\nindex 89d24596..5a41908a 100644\n--- a/src/__tests__/intersection.test.ts\n+++ b/src/__tests__/intersection.test.ts\n@@ -63,6 +63,6 @@ test(\"deep intersection of arrays\", () => {\n \n   const posts = [\n-    { post_id: 1, title: 'Novels' },\n-    { post_id: 2, title: 'Fairy tales' },\n+    { post_id: 1, title: \"Novels\" },\n+    { post_id: 2, title: \"Fairy tales\" },\n   ];\n   const cat = Registry.parse({ posts });\ndiff --git a/src/__tests__/unions.test.ts b/src/__tests__/unions.test.ts\nnew file mode 100644\nindex 00000000..b07fa1b7\n--- /dev/null\n+++ b/src/__tests__/unions.test.ts\n@@ -0,0 +1,19 @@\n+import { expect, test } from \"@jest/globals\";\n+\n+import * as z from \"../index\";\n+\n+test(\"function parsing\", () => {\n+  const schema = z.union([\n+    z.string().refine(() => false),\n+    z.number().refine(() => false),\n+  ]);\n+  const result = schema.safeParse(\"asdf\");\n+  expect(result.success).toEqual(false);\n+});\n+\n+test(\"union 2\", () => {\n+  const result = z\n+    .union([z.number(), z.string().refine(() => false)])\n+    .safeParse(\"a\");\n+  expect(result.success).toEqual(false);\n+});\ndiff --git a/yarn.lock b/yarn.lock\nindex 779abe25..99c494ea 100644\n--- a/yarn.lock\n+++ b/yarn.lock\n@@ -5393,8 +5393,8 @@ typedarray-to-buffer@^3.1.5:\n     is-typedarray \"^1.0.0\"\n \n-typescript@4.3:\n-  version \"4.3.5\"\n-  resolved \"https://registry.yarnpkg.com/typescript/-/typescript-4.3.5.tgz#4d1c37cc16e893973c45a06886b7113234f119f4\"\n-  integrity sha512-DqQgihaQ9cUrskJo9kIyW/+g0Vxsk8cDtZ52a3NGh0YNTfpUSArXSohyUGnvbPazEPLu398C0UxmKSOrPumUzA==\n+typescript@^4.4.3:\n+  version \"4.4.3\"\n+  resolved \"https://registry.yarnpkg.com/typescript/-/typescript-4.4.3.tgz#bdc5407caa2b109efd4f82fe130656f977a29324\"\n+  integrity sha512-4xfscpisVgqqDfPaJo5vkd+Qd/ItkoagnHpufr+i2QCHBsNYp+G7UAoyFl8aPtx879u38wPV65rZ8qbGZijalA==\n \n uglify-js@^3.1.4:\n\nWhich existing test files should be run to regression-test this change? Answer with ONLY a JSON object: {\"test_files\": [\"path/to/test_file\", ...]}",
+      "repo": "zod",
+      "success_rule": "recall >= 0.8 against ground-truth test set"
+    },
+    {
+      "category": "pr_risk",
+      "commit": "2bd7f40b20441c9d9c7a7480f245a40259d961a0",
+      "ground_truth": {
+        "files": [
+          "deno/lib/__tests__/intersection.test.ts",
+          "deno/lib/types.ts",
+          "src/__tests__/intersection.test.ts"
+        ],
+        "shown": [
+          "deno/lib/__tests__/unions.test.ts",
+          "src/__tests__/unions.test.ts"
+        ]
+      },
+      "gt_source": "actual commit file set",
+      "id": "zod-risk-2",
+      "pin_sha": "b500a2ee95134f81d74da7911d7378dd2853d042",
+      "prompt": "A pull request changes these files so far:\n[\"deno/lib/__tests__/unions.test.ts\", \"src/__tests__/unions.test.ts\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "zod",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "category": "pr_risk",
+      "commit": "310e0cb8dccd864619c526887599c8f19e11c074",
+      "ground_truth": {
+        "files": [
+          "src/helpers/util.ts",
+          "src/parser.ts",
+          "src/types/base.ts"
+        ],
+        "shown": [
+          "src/ZodError.ts",
+          "src/playground.ts"
+        ]
+      },
+      "gt_source": "actual commit file set",
+      "id": "zod-risk-3",
+      "pin_sha": "b500a2ee95134f81d74da7911d7378dd2853d042",
+      "prompt": "A pull request changes these files so far:\n[\"src/ZodError.ts\", \"src/playground.ts\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "zod",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "category": "test_selection",
+      "commit": "bb7e3c29bfd289a5959e82871ed5829d40889d3b",
+      "ground_truth": {
+        "test_files": [
+          "deno/lib/__tests__/promise.test.ts",
+          "src/__tests__/promise.test.ts"
+        ]
+      },
+      "gt_source": "commit test files + SCIP importers of changed sources",
+      "id": "zod-tests-2",
+      "pin_sha": "b500a2ee95134f81d74da7911d7378dd2853d042",
+      "prompt": "A change was made to this repository:\nChanged source files: [\"deno/lib/types.ts\", \"src/types.ts\"]\nDiff (truncated):\ndiff --git a/deno/lib/__tests__/promise.test.ts b/deno/lib/__tests__/promise.test.ts\nindex 3bc288a0..f068b575 100644\n--- a/deno/lib/__tests__/promise.test.ts\n+++ b/deno/lib/__tests__/promise.test.ts\n@@ -88,2 +88,8 @@ test(\"async promise parsing\", () => {\n   expect(res).toBeInstanceOf(Promise);\n });\n+\n+test(\"resolves\", () => {\n+  const foo = z.literal('foo');\n+  const res = z.promise(foo)\n+  expect(res.resolves()).toEqual(foo)\n+})\n\\ No newline at end of file\ndiff --git a/deno/lib/types.ts b/deno/lib/types.ts\nindex f67abd23..b45ef750 100644\n--- a/deno/lib/types.ts\n+++ b/deno/lib/types.ts\n@@ -3334,5 +3334,5 @@ export class ZodFunction<\n         const result = await fn(...(parsedArgs as any));\n         const parsedReturns = await (\n-          this._def.returns as ZodPromise<ZodTypeAny>\n+          this._def.returns as unknown as ZodPromise<ZodTypeAny>\n         )._def.type\n           .parseAsync(result, params)\n@@ -3697,4 +3697,8 @@ export class ZodPromise<T extends ZodTypeAny> extends ZodType<\n   Promise<T[\"_input\"]>\n > {\n+  unwrap() {\n+    return this._def.type;\n+  }\n+\n   _parse(input: ParseInput): ParseReturnType<this[\"_output\"]> {\n     const { ctx } = this._processInputParams(input);\ndiff --git a/src/__tests__/promise.test.ts b/src/__tests__/promise.test.ts\nindex cda9d711..213495a8 100644\n--- a/src/__tests__/promise.test.ts\n+++ b/src/__tests__/promise.test.ts\n@@ -87,2 +87,8 @@ test(\"async promise parsing\", () => {\n   expect(res).toBeInstanceOf(Promise);\n });\n+\n+test(\"resolves\", () => {\n+  const foo = z.literal('foo');\n+  const res = z.promise(foo)\n+  expect(res.resolves()).toEqual(foo)\n+})\n\\ No newline at end of file\ndiff --git a/src/types.ts b/src/types.ts\nindex c187a9a3..9b76fe33 100644\n--- a/src/types.ts\n+++ b/src/types.ts\n@@ -3334,5 +3334,5 @@ export class ZodFunction<\n         const result = await fn(...(parsedArgs as any));\n         const parsedReturns = await (\n-          this._def.returns as ZodPromise<ZodTypeAny>\n+          this._def.returns as unknown as ZodPromise<ZodTypeAny>\n         )._def.type\n           .parseAsync(result, params)\n@@ -3697,4 +3697,8 @@ export class ZodPromise<T extends ZodTypeAny> extends ZodType<\n   Promise<T[\"_input\"]>\n > {\n+  unwrap() {\n+    return this._def.type;\n+  }\n+\n   _parse(input: ParseInput): ParseReturnType<this[\"_output\"]> {\n     const { ctx } = this._processInputParams(input);\n\nWhich existing test files should be run to regression-test this change? Answer with ONLY a JSON object: {\"test_files\": [\"path/to/test_file\", ...]}",
+      "repo": "zod",
+      "success_rule": "recall >= 0.8 against ground-truth test set"
+    },
+    {
+      "category": "test_selection",
+      "commit": "f9895ab1650ef3df9c598a8c43ede0160596ac2e",
+      "ground_truth": {
+        "test_files": [
+          "deno/lib/__tests__/generics.test.ts",
+          "src/__tests__/generics.test.ts"
+        ]
+      },
+      "gt_source": "commit test files + SCIP importers of changed sources",
+      "id": "zod-tests-3",
+      "pin_sha": "b500a2ee95134f81d74da7911d7378dd2853d042",
+      "prompt": "A change was made to this repository:\nChanged source files: [\"deno/lib/helpers/util.ts\", \"deno/lib/types.ts\", \"src/helpers/util.ts\", \"src/types.ts\"]\nDiff (truncated):\ndiff --git a/deno/lib/__tests__/generics.test.ts b/deno/lib/__tests__/generics.test.ts\nindex 90651557..388e147e 100644\n--- a/deno/lib/__tests__/generics.test.ts\n+++ b/deno/lib/__tests__/generics.test.ts\n@@ -9,20 +9,17 @@ test(\"generics\", () => {\n   async function stripOuter<TData extends z.ZodTypeAny>(\n     schema: TData,\n-    url: string\n-  ): Promise<TData[\"_output\"]> {\n-    const zStrippedResponse = z\n+    data: unknown\n+  ) {\n+    return z\n       .object({\n-        topLevelKey: schema,\n+        nested: schema, // as z.ZodTypeAny,\n       })\n       .transform((data) => {\n-        return data.topLevelKey;\n-      });\n-\n-    return fetch(url)\n-      .then((response) => response.json())\n-      .then((data) => zStrippedResponse.parse(data));\n+        return data.nested!;\n+      })\n+      .parse({ nested: data });\n   }\n \n-  const result = stripOuter(z.number(), \"\");\n-  util.assertEqual<typeof result, Promise<number>>(true);\n+  const result = stripOuter(z.object({ a: z.string() }), { a: \"asdf\" });\n+  util.assertEqual<typeof result, Promise<{ a: string }>>(true);\n });\ndiff --git a/deno/lib/helpers/util.ts b/deno/lib/helpers/util.ts\nindex 0e52c5d1..21fe3733 100644\n--- a/deno/lib/helpers/util.ts\n+++ b/deno/lib/helpers/util.ts\n@@ -6,4 +6,5 @@ export namespace util {\n     : false;\n \n+  export type isAny<T> = 0 extends 1 & T ? true : false;\n   export const assertEqual = <A, B>(val: AssertEqual<A, B>) => val;\n   export function assertIs<T>(_arg: T): void {}\n@@ -108,6 +109,12 @@ export namespace objectUtil {\n   }[keyof T];\n \n-  export type addQuestionMarks<T extends object> = Partial<T> &\n-    Pick<T, requiredKeys<T>>;\n+  // type alkjsdf = addQuestionMarks<{ a: any }>;\n+\n+  export type addQuestionMarks<\n+    T extends object,\n+    R extends keyof T = requiredKeys<T>\n+    // O extends keyof T = optionalKeys<T>\n+  > = Pick<T, R> & Partial<T>;\n+  //  = { [k in O]?: T[k] } & { [k in R]: T[k] };\n \n   export type identity<T> = T;\ndiff --git a/deno/lib/types.ts b/deno/lib/types.ts\nindex 552cb105..e6977eab 100644\n--- a/deno/lib/types.ts\n+++ b/deno/lib/types.ts\n@@ -2136,12 +2136,13 @@ export type objectOutputType<\n   Catchall extends ZodTypeAny,\n   UnknownKeys extends UnknownKeysParam = UnknownKeysParam\n-> = objectUtil.flatten<baseObjectOutputType<Shape>> &\n+> = objectUtil.flatten<\n+  objectUtil.addQuestionMarks<baseObjectOutputType<Shape>>\n+> &\n   CatchallOutput<Catchall> &\n   PassthroughType<UnknownKeys>;\n \n-export type baseObjectOutputType<Shape extends ZodRawShape> =\n-  objectUtil.addQuestionMarks<{\n-    [k in keyof Shape]: Shape[k][\"_output\"];\n-  }>;\n+export type baseObjectOutputType<Shape extends ZodRawShape> = {\n+  [k in keyof Shape]: Shape[k][\"_output\"];\n+};\n \n export type objectInputType<\ndiff --git a/src/__tests__/generics.test.ts b/src/__tests__/generics.test.ts\nindex 57f05b4a..56460f26 100644\n--- a/src/__tests__/generics.test.ts\n+++ b/src/__tests__/generics.test.ts\n@@ -8,20 +8,17 @@ test(\"generics\", () => {\n   async function stripOuter<TData extends z.ZodTypeAny>(\n     schema: TData,\n-    url: string\n-  ): Promise<TData[\"_output\"]> {\n-    const zStrippedResponse = z\n+    data: unknown\n+  ) {\n+    return z\n       .object({\n-        topLevelKey: schema,\n+        nested: schema, // as z.ZodTypeAny,\n       })\n       .transform((data) => {\n-        return data.topLevelKey;\n-      });\n-\n-    return fetch(url)\n-      .then((response) => response.json())\n-      .then((data) => zStrippedResponse.parse(data));\n+        return data.nested!;\n+      })\n+      .parse({ nested: data });\n   }\n \n-  const result = stripOuter(z.number(), \"\");\n-  util.assertEqual<typeof result, Promise<number>>(true);\n+  const result = stripOuter(z.object({ a: z.string() }), { a: \"asdf\" });\n+  util.assertEqual<typeof result, Promise<{ a: string }>>(true);\n });\ndiff --git a/src/helpers/util.ts b/src/helpers/util.ts\nindex 0e52c5d1..21fe3733 100644\n--- a/src/helpers/util.ts\n+++ b/src/helpers/util.ts\n@@ -6,4 +6,5 @@ export namespace util {\n     : false;\n \n+  export type isAny<T> = 0 extends 1 & T ? true : false;\n   export const assertEqual = <A, B>(val: AssertEqual<A, B>) => val;\n   export function assertIs<T>(_arg: T): void {}\n@@ -108,6 +109,12 @@ export namespace objectUtil {\n   }[keyof T];\n \n-  export type addQuestionMarks<T extends object> = Partial<T> &\n-    Pick<T, requiredKeys<T>>;\n+  // type alkjsdf = addQuestionMarks<{ a: any }>;\n+\n+  export type addQuestionMarks<\n+    T extends object,\n+    R extends keyof T = requiredKeys<T>\n+    // O extends keyof T = optionalKeys<T>\n+  > = Pick<T, R> & Partial<T>;\n+  //  = { [k in O]?: T[k] } & { [k in R]: T[k] };\n \n   export type identity<T> = T;\ndiff --git a/src/types.ts b/src/types.ts\nindex 9bd55c53..1862be0d 100644\n--- a/src/types.ts\n+++ b/src/types.ts\n@@ -2136,12 +2136,13 @@ export type objectOutputType<\n   Catchall extends ZodTypeAny,\n   UnknownKeys extends UnknownKeysParam = UnknownKeysParam\n-> = objectUtil.flatten<baseObjectOutputType<Shape>> &\n+> = objectUtil.flatten<\n+  objectUtil.addQuestionMarks<baseObjectOutputType<Shape>>\n+> &\n   CatchallOutput<Catchall> &\n   PassthroughType<UnknownKeys>;\n \n-export type baseObjectOutputType<Shape extends ZodRawShape> =\n-  objectUtil.addQuestionMarks<{\n-    [k in keyof Shape]: Shape[k][\"_output\"];\n-  }>;\n+export type baseObjectOutputType<Shape extends ZodRawShape> = {\n+  [k in keyof Shape]: Shape[k][\"_output\"];\n+};\n \n export type objectInputType<\n\nWhich existing test files should be run to regression-test this change? Answer with ONLY a JSON object: {\"test_files\": [\"path/to/test_file\", ...]}",
+      "repo": "zod",
+      "success_rule": "recall >= 0.8 against ground-truth test set"
+    },
+    {
+      "category": "trivial_lookup",
+      "ground_truth": {
+        "file": "packages/zod/src/v3/tests/pickomit.test.ts"
+      },
+      "gt_source": "SCIP definition occurrence",
+      "id": "zod-ctrl-0",
+      "pin_sha": "b500a2ee95134f81d74da7911d7378dd2853d042",
+      "prompt": "In which file is the function `name2` defined in this repository? Answer with ONLY a JSON object: {\"file\": \"path/to/file\"}",
+      "repo": "zod",
+      "success_rule": "exact path match"
+    },
+    {
+      "category": "trivial_lookup",
+      "ground_truth": {
+        "file": "packages/zod/src/v4/classic/tests/function.test.ts"
+      },
+      "gt_source": "SCIP definition occurrence",
+      "id": "zod-ctrl-1",
+      "pin_sha": "b500a2ee95134f81d74da7911d7378dd2853d042",
+      "prompt": "In which file is the function `writable0` defined in this repository? Answer with ONLY a JSON object: {\"file\": \"path/to/file\"}",
+      "repo": "zod",
+      "success_rule": "exact path match"
+    },
+    {
+      "category": "trivial_lookup",
+      "ground_truth": {
+        "file": "packages/zod/src/v4/locales/sl.ts"
+      },
+      "gt_source": "SCIP definition occurrence",
+      "id": "zod-ctrl-2",
+      "pin_sha": "b500a2ee95134f81d74da7911d7378dd2853d042",
+      "prompt": "In which file is the function `cidrv40` defined in this repository? Answer with ONLY a JSON object: {\"file\": \"path/to/file\"}",
+      "repo": "zod",
+      "success_rule": "exact path match"
+    },
+    {
+      "category": "blast_radius",
+      "ground_truth": {
+        "files": [
+          "context_test.go",
+          "gin_test.go",
+          "routergroup.go",
+          "routes_test.go"
+        ]
+      },
+      "gt_source": "SCIP oracle caller graph depth<=2 (E1 index)",
+      "id": "gin-blast-0",
+      "pin_sha": "73726dc606796a025971fe451f0aa6f1b9b847f6",
+      "prompt": "In this repository, the function `addRoute` is defined in `gin.go`. If its behavior changes, which other files are most likely to be affected (files containing its direct or transitive callers, up to 2 hops)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "gin",
+      "success_rule": "file-level F1 >= 0.5"
+    },
+    {
+      "category": "blast_radius",
+      "ground_truth": {
+        "files": [
+          "ginS/gins.go",
+          "ginS/gins_test.go",
+          "githubapi_test.go",
+          "routergroup_test.go",
+          "routes_test.go"
+        ]
+      },
+      "gt_source": "SCIP oracle caller graph depth<=2 (E1 index)",
+      "id": "gin-blast-1",
+      "pin_sha": "73726dc606796a025971fe451f0aa6f1b9b847f6",
+      "prompt": "In this repository, the function `Handle` is defined in `routergroup.go`. If its behavior changes, which other files are most likely to be affected (files containing its direct or transitive callers, up to 2 hops)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "gin",
+      "success_rule": "file-level F1 >= 0.5"
+    },
+    {
+      "category": "blast_radius",
+      "ground_truth": {
+        "files": [
+          "gin.go",
+          "tree_test.go"
+        ]
+      },
+      "gt_source": "SCIP oracle caller graph depth<=2 (E1 index)",
+      "id": "gin-blast-2",
+      "pin_sha": "73726dc606796a025971fe451f0aa6f1b9b847f6",
+      "prompt": "In this repository, the function `getValue` is defined in `tree.go`. If its behavior changes, which other files are most likely to be affected (files containing its direct or transitive callers, up to 2 hops)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "gin",
+      "success_rule": "file-level F1 >= 0.5"
+    },
+    {
+      "category": "blast_radius",
+      "ground_truth": {
+        "files": [
+          "context_file_test.go",
+          "context_test.go",
+          "deprecated_test.go"
+        ]
+      },
+      "gt_source": "SCIP oracle caller graph depth<=2 (E1 index)",
+      "id": "gin-blast-3",
+      "pin_sha": "73726dc606796a025971fe451f0aa6f1b9b847f6",
+      "prompt": "In this repository, the function `CreateTestContext` is defined in `test_helpers.go`. If its behavior changes, which other files are most likely to be affected (files containing its direct or transitive callers, up to 2 hops)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "gin",
+      "success_rule": "file-level F1 >= 0.5"
+    },
+    {
+      "category": "test_selection",
+      "commit": "5dd833f1f26de0eb30eae47b17e05ced2482dc41",
+      "ground_truth": {
+        "test_files": [
+          "context_test.go",
+          "debug_test.go"
+        ]
+      },
+      "gt_source": "commit test files + SCIP importers of changed sources",
+      "id": "gin-tests-0",
+      "pin_sha": "73726dc606796a025971fe451f0aa6f1b9b847f6",
+      "prompt": "A change was made to this repository:\nChanged source files: [\"debug.go\"]\nDiff (truncated):\ndiff --git a/.github/workflows/gin.yml b/.github/workflows/gin.yml\nindex e021021..f61c648 100644\n--- a/.github/workflows/gin.yml\n+++ b/.github/workflows/gin.yml\n@@ -34,5 +34,5 @@ jobs:\n       matrix:\n         os: [ubuntu-latest, macos-latest]\n-        go: [\"1.23\", \"1.24\", \"1.25\"]\n+        go: [\"1.24\", \"1.25\"]\n         test-tags:\n           [\n@@ -93,7 +93,7 @@ jobs:\n         uses: aquasecurity/trivy-action@0.33.1\n         with:\n-          scan-type: 'fs'\n+          scan-type: \"fs\"\n           ignore-unfixed: true\n-          format: 'table'\n-          exit-code: '1'\n-          severity: 'CRITICAL,HIGH,MEDIUM'\n+          format: \"table\"\n+          exit-code: \"1\"\n+          severity: \"CRITICAL,HIGH,MEDIUM\"\ndiff --git a/README.md b/README.md\nindex 8343a55..629cb98 100644\n--- a/README.md\n+++ b/README.md\n@@ -44,5 +44,5 @@ Gin combines the simplicity of Express.js-style routing with Go's performance ch\n ### Prerequisites\n \n-- **Go version**: Gin requires [Go](https://go.dev/) version [1.23](https://go.dev/doc/devel/release#go1.23.0) or above\n+- **Go version**: Gin requires [Go](https://go.dev/) version [1.24](https://go.dev/doc/devel/release#go1.24.0) or above\n - **Basic Go knowledge**: Familiarity with Go syntax and package management is helpful\n \ndiff --git a/context_test.go b/context_test.go\nindex 08ffc3f..cc066ef 100644\n--- a/context_test.go\n+++ b/context_test.go\n@@ -3321,5 +3321,5 @@ func TestContextSetCookieData(t *testing.T) {\n \tassert.Contains(t, setCookie, \"HttpOnly\")\n \tassert.Contains(t, setCookie, \"Secure\")\n-\t// SameSite=Lax might be omitted in Go 1.23+ as it's the default\n+\t// SameSite=Lax might be omitted in Go 1.24+ as it's the default\n \t// assert.Contains(t, setCookie, \"SameSite=Lax\")\n \n@@ -3342,5 +3342,5 @@ func TestContextSetCookieData(t *testing.T) {\n \tassert.Contains(t, setCookie, \"HttpOnly\")\n \tassert.Contains(t, setCookie, \"Secure\")\n-\t// SameSite=Lax might be omitted in Go 1.23+ as it's the default\n+\t// SameSite=Lax might be omitted in Go 1.24+ as it's the default\n \t// assert.Contains(t, setCookie, \"SameSite=Lax\")\n \n@@ -3365,5 +3365,5 @@ func TestContextSetCookieData(t *testing.T) {\n \tassert.Contains(t, setCookie, \"HttpOnly\")\n \tassert.Contains(t, setCookie, \"Secure\")\n-\t// SameSite=Lax might be omitted in Go 1.23+ as it's the default\n+\t// SameSite=Lax might be omitted in Go 1.24+ as it's the default\n \t// assert.Contains(t, setCookie, \"SameSite=Lax\")\n \n@@ -3385,5 +3385,5 @@ func TestContextSetCookieData(t *testing.T) {\n \tassert.Contains(t, setCookie, \"HttpOnly\")\n \tassert.Contains(t, setCookie, \"Secure\")\n-\t// SameSite=Lax might be omitted in Go 1.23+ as it's the default\n+\t// SameSite=Lax might be omitted in Go 1.24+ as it's the default\n \t// assert.Contains(t, setCookie, \"SameSite=Lax\")\n \t// Not testing for Partitioned attribute as it may not be supported in all Go versions\ndiff --git a/debug.go b/debug.go\nindex 7fe2762..f22dfd8 100644\n--- a/debug.go\n+++ b/debug.go\n@@ -79,5 +79,5 @@ func getMinVer(v string) (uint64, error) {\n func debugPrintWARNINGDefault() {\n \tif v, e := getMinVer(runtime.Version()); e == nil && v < ginSupportMinGoVer {\n-\t\tdebugPrint(`[WARNING] Now Gin requires Go 1.23+.\n+\t\tdebugPrint(`[WARNING] Now Gin requires Go 1.24+.\n \n `)\ndiff --git a/debug_test.go b/debug_test.go\nindex 59b61be..e9d8fe0 100644\n--- a/debug_test.go\n+++ b/debug_test.go\n@@ -107,5 +107,5 @@ func TestDebugPrintWARNINGDefault(t *testing.T) {\n \tm, e := getMinVer(runtime.Version())\n \tif e == nil && m < ginSupportMinGoVer {\n-\t\tassert.Equal(t, \"[GIN-debug] [WARNING] Now Gin requires Go 1.23+.\\n\\n[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.\\n\\n\", re)\n+\t\tassert.Equal(t, \"[GIN-debug] [WARNING] Now Gin requires Go 1.24+.\\n\\n[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.\\n\\n\", re)\n \t} else {\n \t\tassert.Equal(t, \"[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.\\n\\n\", re)\n\nWhich existing test files should be run to regression-test this change? Answer with ONLY a JSON object: {\"test_files\": [\"path/to/test_file\", ...]}",
+      "repo": "gin",
+      "success_rule": "recall >= 0.8 against ground-truth test set"
+    },
+    {
+      "category": "test_selection",
+      "commit": "99694bb7168de2276a19d9cd2dcaaa2107ac672c",
+      "ground_truth": {
+        "test_files": [
+          "context_test.go",
+          "logger_test.go",
+          "recovery_test.go",
+          "utils_test.go"
+        ]
+      },
+      "gt_source": "commit test files + SCIP importers of changed sources",
+      "id": "gin-tests-1",
+      "pin_sha": "73726dc606796a025971fe451f0aa6f1b9b847f6",
+      "prompt": "A change was made to this repository:\nChanged source files: [\"context.go\", \"errors.go\", \"logger.go\", \"recovery.go\", \"response_writer.go\"]\nDiff (truncated):\ndiff --git a/context.go b/context.go\nindex d6531b1..44c5352 100644\n--- a/context.go\n+++ b/context.go\n@@ -41,11 +41,16 @@ type Params []Param\n // ByName returns the value of the first Param which key matches the given name.\n // If no matching Param is found, an empty string is returned.\n-func (ps Params) ByName(name string) string {\n+func (ps Params) Get(name string) (string, bool) {\n \tfor _, entry := range ps {\n \t\tif entry.Key == name {\n-\t\t\treturn entry.Value\n+\t\t\treturn entry.Value, true\n \t\t}\n \t}\n-\treturn \"\"\n+\treturn \"\", false\n+}\n+\n+func (ps Params) ByName(name string) (va string) {\n+\tva, _ = ps.Get(name)\n+\treturn\n }\n \n@@ -139,7 +144,7 @@ func (c *Context) Fail(code int, err error) {\n func (c *Context) ErrorTyped(err error, typ int, meta interface{}) {\n \tc.Errors = append(c.Errors, errorMsg{\n-\t\tErr:  err.Error(),\n-\t\tType: typ,\n-\t\tMeta: meta,\n+\t\tError: err,\n+\t\tFlags: typ,\n+\t\tMeta:  meta,\n \t})\n }\n@@ -155,5 +160,5 @@ func (c *Context) LastError() error {\n \tnuErrors := len(c.Errors)\n \tif nuErrors > 0 {\n-\t\treturn errors.New(c.Errors[nuErrors-1].Err)\n+\t\treturn c.Errors[nuErrors-1].Error\n \t}\n \treturn nil\n@@ -204,6 +209,5 @@ func (c *Context) DefaultParamValue(key, defaultValue string) string {\n \n func (c *Context) paramValue(key string) (string, bool) {\n-\tva := c.Params.ByName(key)\n-\treturn va, len(va) > 0\n+\treturn c.Params.Get(key)\n }\n \n@@ -232,15 +236,15 @@ func (c *Context) postFormValue(key string) (string, bool) {\n // Sets a new pair key/value just for the specified context.\n // It also lazy initializes the hashmap.\n-func (c *Context) Set(key string, item interface{}) {\n+func (c *Context) Set(key string, value interface{}) {\n \tif c.Keys == nil {\n \t\tc.Keys = make(map[string]interface{})\n \t}\n-\tc.Keys[key] = item\n+\tc.Keys[key] = value\n }\n \n // Get returns the value for the given key or an error if the key does not exist.\n-func (c *Context) Get(key string) (value interface{}, ok bool) {\n+func (c *Context) Get(key string) (value interface{}, exists bool) {\n \tif c.Keys != nil {\n-\t\tvalue, ok = c.Keys[key]\n+\t\tvalue, exists = c.Keys[key]\n \t}\n \treturn\ndiff --git a/context_test.go b/context_test.go\nindex 58b12cf..3c8a87f 100644\n--- a/context_test.go\n+++ b/context_test.go\n@@ -319,11 +319,11 @@ func TestContextError(t *testing.T) {\n \t\t\"Error #02: second error\\n     Meta: some data 2\\n\")\n \n-\tassert.Equal(t, c.Errors[0].Err, \"first error\")\n+\tassert.Equal(t, c.Errors[0].Error, errors.New(\"first error\"))\n \tassert.Equal(t, c.Errors[0].Meta, \"some data\")\n-\tassert.Equal(t, c.Errors[0].Type, ErrorTypeExternal)\n+\tassert.Equal(t, c.Errors[0].Flags, ErrorTypeExternal)\n \n-\tassert.Equal(t, c.Errors[1].Err, \"second error\")\n+\tassert.Equal(t, c.Errors[1].Error, errors.New(\"second error\"))\n \tassert.Equal(t, c.Errors[1].Meta, \"some data 2\")\n-\tassert.Equal(t, c.Errors[1].Type, ErrorTypeExternal)\n+\tassert.Equal(t, c.Errors[1].Flags, ErrorTypeExternal)\n }\n \n@@ -338,9 +338,9 @@ func TestContextTypedError(t *testing.T) {\n \n \tfor _, err := range c.Errors.ByType(ErrorTypeExternal) {\n-\t\tassert.Equal(t, err.Type, ErrorTypeExternal)\n+\t\tassert.Equal(t, err.Flags, ErrorTypeExternal)\n \t}\n \n \tfor _, err := range c.Errors.ByType(ErrorTypeInternal) {\n-\t\tassert.Equal(t, err.Type, ErrorTypeInternal)\n+\t\tassert.Equal(t, err.Flags, ErrorTypeInternal)\n \t}\n }\ndiff --git a/errors.go b/errors.go\nindex 9047f98..73179aa 100644\n--- a/errors.go\n+++ b/errors.go\n@@ -11,10 +11,7 @@ import (\n \n const (\n-\tErrorTypePrivate = 1 << iota\n-\tErrorTypePublic  = 1 << iota\n-)\n-\n-const (\n-\tErrorMaskAny = 0xffffffff\n+\tErrorTypeInternal = 1 << iota\n+\tErrorTypeExternal = 1 << iota\n+\tErrorTypeAny      = 0xffffffff\n )\n \n@@ -22,5 +19,5 @@ const (\n type errorMsg struct {\n \tError error       `json:\"error\"`\n-\tType  int         `json:\"-\"`\n+\tFlags int         `json:\"-\"`\n \tMeta  interface{} `json:\"meta\"`\n }\n@@ -34,5 +31,5 @@ func (a errorMsgs) ByType(typ int) errorMsgs {\n \tresult := make(errorMsgs, 0, len(a))\n \tfor _, msg := range a {\n-\t\tif msg.Type&typ > 0 {\n+\t\tif msg.Flags&typ > 0 {\n \t\t\tresult = append(result, msg)\n \t\t}\n@@ -45,9 +42,9 @@ func (a errorMsgs) Errors() []string {\n \t\treturn []string{}\n \t}\n-\terrors := make([]string, len(a))\n+\terrorStrings := make([]string, len(a))\n \tfor i, err := range a {\n-\t\terrors[i] = err.Error.Error()\n+\t\terrorStrings[i] = err.Error.Error()\n \t}\n-\treturn errors\n+\treturn errorStrings\n }\n \ndiff --git a/logger.go b/logger.go\nindex 5eb9023..4ca4ad3 100644\n--- a/logger.go\n+++ b/logger.go\n@@ -23,5 +23,5 @@ var (\n \n func ErrorLogger() HandlerFunc {\n-\treturn ErrorLoggerT(ErrorTypeAll)\n+\treturn ErrorLoggerT(ErrorTypeAny)\n }\n \n@@ -32,5 +32,5 @@ func ErrorLoggerT(typ int) HandlerFunc {\n \t\tif !c.Writer.Written() {\n \t\t\tif errs := c.Errors.ByType(typ); len(errs) > 0 {\n-\t\t\t\tc.JSON(-1, errs)\n+\t\t\t\tc.JSON(-1, errs.Errors())\n \t\t\t}\n \t\t}\n@@ -39,8 +39,8 @@ func ErrorLoggerT(typ int) HandlerFunc {\n \n func Logger() HandlerFunc {\n-\treturn LoggerWithFile(DefaultWriter)\n+\treturn LoggerWithWriter(DefaultWriter)\n }\n \n-func LoggerWithFile(out io.Writer) HandlerFunc {\n+func LoggerWithWriter(out io.Writer) HandlerFunc {\n \treturn func(c *Context) {\n \t\t// Start timer\ndiff --git a/logger_test.go b/logger_test.go\nindex 01bf03e..8068aec 100644\n--- a/logger_test.go\n+++ b/logger_test.go\n@@ -25,5 +25,5 @@ func TestLogger(t *testing.T) {\n \tbuffer := new(bytes.Buffer)\n \trouter := New()\n-\trouter.Use(LoggerWithFile(buffer))\n+\trouter.Use(LoggerWithWriter(buffer))\n \trouter.GET(\"/example\", func(c *Context) {})\n \ndiff --git a/recovery.go b/recovery.go\nindex e8b1ba4..6efd22a 100644\n--- a/recovery.go\n+++ b/recovery.go\n@@ -24,8 +24,8 @@ var (\n // While Gin is in development mode, Recovery will also output the panic as HTML.\n func Recovery() HandlerFunc {\n-\treturn RecoveryWithFile(DefaultWriter)\n+\treturn RecoveryWithWriter(DefaultWriter)\n }\n \n-func RecoveryWithFile(out io.Writer) HandlerFunc {\n+func RecoveryWithWriter(out io.Writer) HandlerFunc {\n \tvar logger *log.Logger\n \tif out != nil {\ndiff --git a/recovery_test.go b/recovery_test.go\nindex d471306..31971dd 100644\n--- a/recovery_test.go\n+++ b/recovery_test.go\n@@ -16,5 +16,5 @@ func TestPanicInHandler(t *testing.T) {\n \tbuffer := new(bytes.Buffer)\n \trouter := New()\n-\trouter.Use(RecoveryWithFile(buffer))\n+\trouter.Use(RecoveryWithWriter(buffer))\n \trouter.GET(\"/recovery\", func(_ *Context) {\n \t\tpanic(\"Oupps, Houston, we have a problem\")\n@@ -31,5 +31,5 @@ func TestPanicInHandler(t *testing.T) {\n func TestPanicWithAbort(t *testing.T) {\n \trouter := New()\n-\trouter.Use(RecoveryWithFile(nil))\n+\trouter.Use(RecoveryWithWriter(nil))\n \trouter.GET(\"/recovery\", func(c *Context) {\n \t\tc.AbortWithStatus(400)\ndiff --git a/response_writer.go b/response_writer.go\nindex 90ea4a0..e659c4e 100644\n--- a/response_writer.go\n+++ b/response_writer.go\n@@ -7,5 +7,4 @@ package gin\n import (\n \t\"bufio\"\n-\t\"log\"\n \t\"net\"\n \t\"net/http\"\n@@ -47,5 +46,5 @@ func (w *responseWriter) WriteHeader(code int) {\n \t\tw.status = code\n \t\tif w.Written() {\n-\t\t\tlog.Println(\"[GIN] WARNING. Headers were already written!\")\n+\t\t\tdebugPrint(\"[WARNING] Headers were already written\")\n \t\t}\n \t}\ndiff --git a/utils_test.go b/utils_test.go\nindex 30017d6..676b6b8 100644\n--- a/utils_test.go\n+++ b/utils_test.go\n@@ -51,5 +51,5 @@ func TestFunctionName(t *testing.T) {\n \n func somefunction() {\n-\n+\t// this empty function is used by TestFunctionName()\n }\n \n\nWhich existing test files should be run to regression-test this change? Answer with ONLY a JSON object: {\"test_files\": [\"path/to/test_file\", ...]}",
+      "repo": "gin",
+      "success_rule": "recall >= 0.8 against ground-truth test set"
+    },
+    {
+      "category": "pr_risk",
+      "commit": "99694bb7168de2276a19d9cd2dcaaa2107ac672c",
+      "ground_truth": {
+        "files": [
+          "context.go",
+          "errors.go",
+          "logger.go",
+          "recovery.go",
+          "recovery_test.go",
+          "response_writer.go",
+          "utils_test.go"
+        ],
+        "shown": [
+          "context_test.go",
+          "logger_test.go"
+        ]
+      },
+      "gt_source": "actual commit file set",
+      "id": "gin-risk-0",
+      "pin_sha": "73726dc606796a025971fe451f0aa6f1b9b847f6",
+      "prompt": "A pull request changes these files so far:\n[\"context_test.go\", \"logger_test.go\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "gin",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "category": "test_selection",
+      "commit": "2d4bbec941551479b1fdf1e54ece03e6e82a7e72",
+      "ground_truth": {
+        "test_files": [
+          "context_test.go"
+        ]
+      },
+      "gt_source": "commit test files + SCIP importers of changed sources",
+      "id": "gin-tests-2",
+      "pin_sha": "73726dc606796a025971fe451f0aa6f1b9b847f6",
+      "prompt": "A change was made to this repository:\nChanged source files: [\"context.go\"]\nDiff (truncated):\ndiff --git a/context.go b/context.go\nindex 5716318..cb36087 100644\n--- a/context.go\n+++ b/context.go\n@@ -1053,9 +1053,15 @@ func (c *Context) FileFromFS(filepath string, fs http.FileSystem) {\n }\n \n+var quoteEscaper = strings.NewReplacer(\"\\\\\", \"\\\\\\\\\", `\"`, \"\\\\\\\"\")\n+\n+func escapeQuotes(s string) string {\n+\treturn quoteEscaper.Replace(s)\n+}\n+\n // FileAttachment writes the specified file into the body stream in an efficient way\n // On the client side, the file will typically be downloaded with the given filename\n func (c *Context) FileAttachment(filepath, filename string) {\n \tif isASCII(filename) {\n-\t\tc.Writer.Header().Set(\"Content-Disposition\", `attachment; filename=\"`+filename+`\"`)\n+\t\tc.Writer.Header().Set(\"Content-Disposition\", `attachment; filename=\"`+escapeQuotes(filename)+`\"`)\n \t} else {\n \t\tc.Writer.Header().Set(\"Content-Disposition\", `attachment; filename*=UTF-8''`+url.QueryEscape(filename))\ndiff --git a/context_test.go b/context_test.go\nindex 1dec902..1805123 100644\n--- a/context_test.go\n+++ b/context_test.go\n@@ -1033,4 +1033,18 @@ func TestContextRenderAttachment(t *testing.T) {\n }\n \n+func TestContextRenderAndEscapeAttachment(t *testing.T) {\n+\tw := httptest.NewRecorder()\n+\tc, _ := CreateTestContext(w)\n+\tmaliciousFilename := \"tampering_field.sh\\\"; \\\\\\\"; dummy=.go\"\n+\tactualEscapedResponseFilename := \"tampering_field.sh\\\\\\\"; \\\\\\\\\\\\\\\"; dummy=.go\"\n+\n+\tc.Request, _ = http.NewRequest(\"GET\", \"/\", nil)\n+\tc.FileAttachment(\"./gin.go\", maliciousFilename)\n+\n+\tassert.Equal(t, 200, w.Code)\n+\tassert.Contains(t, w.Body.String(), \"func New() *Engine {\")\n+\tassert.Equal(t, fmt.Sprintf(\"attachment; filename=\\\"%s\\\"\", actualEscapedResponseFilename), w.Header().Get(\"Content-Disposition\"))\n+}\n+\n func TestContextRenderUTF8Attachment(t *testing.T) {\n \tw := httptest.NewRecorder()\n\nWhich existing test files should be run to regression-test this change? Answer with ONLY a JSON object: {\"test_files\": [\"path/to/test_file\", ...]}",
+      "repo": "gin",
+      "success_rule": "recall >= 0.8 against ground-truth test set"
+    },
+    {
+      "category": "test_selection",
+      "commit": "4ccfa7c275c449990818e46759d5974a953cc1c1",
+      "ground_truth": {
+        "test_files": [
+          "binding/binding_test.go"
+        ]
+      },
+      "gt_source": "commit test files + SCIP importers of changed sources",
+      "id": "gin-tests-3",
+      "pin_sha": "73726dc606796a025971fe451f0aa6f1b9b847f6",
+      "prompt": "A change was made to this repository:\nChanged source files: [\"binding/form_mapping.go\"]\nDiff (truncated):\ndiff --git a/binding/binding_test.go b/binding/binding_test.go\nindex 901e974..bdab369 100644\n--- a/binding/binding_test.go\n+++ b/binding/binding_test.go\n@@ -70,13 +70,17 @@ type FooStructDisallowUnknownFields struct {\n \n type FooBarStructForTimeType struct {\n-\tTimeFoo    time.Time `form:\"time_foo\" time_format:\"2006-01-02\" time_utc:\"1\" time_location:\"Asia/Chongqing\"`\n-\tTimeBar    time.Time `form:\"time_bar\" time_format:\"2006-01-02\" time_utc:\"1\"`\n-\tCreateTime time.Time `form:\"createTime\" time_format:\"unixNano\"`\n-\tUnixTime   time.Time `form:\"unixTime\" time_format:\"unix\"`\n+\tTimeFoo       time.Time `form:\"time_foo\" time_format:\"2006-01-02\" time_utc:\"1\" time_location:\"Asia/Chongqing\"`\n+\tTimeBar       time.Time `form:\"time_bar\" time_format:\"2006-01-02\" time_utc:\"1\"`\n+\tCreateTime    time.Time `form:\"createTime\" time_format:\"unixNano\"`\n+\tUnixTime      time.Time `form:\"unixTime\" time_format:\"unix\"`\n+\tUnixMilliTime time.Time `form:\"unixMilliTime\" time_format:\"unixmilli\"`\n+\tUnixMicroTime time.Time `form:\"unixMicroTime\" time_format:\"uNiXmiCrO\"`\n }\n \n type FooStructForTimeTypeNotUnixFormat struct {\n-\tCreateTime time.Time `form:\"createTime\" time_format:\"unixNano\"`\n-\tUnixTime   time.Time `form:\"unixTime\" time_format:\"unix\"`\n+\tCreateTime    time.Time `form:\"createTime\" time_format:\"unixNano\"`\n+\tUnixTime      time.Time `form:\"unixTime\" time_format:\"unix\"`\n+\tUnixMilliTime time.Time `form:\"unixMilliTime\" time_format:\"unixMilli\"`\n+\tUnixMicroTime time.Time `form:\"unixMicroTime\" time_format:\"unixMicro\"`\n }\n \n@@ -266,8 +270,8 @@ func TestBindingFormForTime(t *testing.T) {\n \ttestFormBindingForTime(t, http.MethodPost,\n \t\t\"/\", \"/\",\n-\t\t\"time_foo=2017-11-15&time_bar=&createTime=1562400033000000123&unixTime=1562400033\", \"bar2=foo\")\n+\t\t\"time_foo=2017-11-15&time_bar=&createTime=1562400033000000123&unixTime=1562400033&unixMilliTime=1562400033001&unixMicroTime=1562400033000012\", \"bar2=foo\")\n \ttestFormBindingForTimeNotUnixFormat(t, http.MethodPost,\n \t\t\"/\", \"/\",\n-\t\t\"time_foo=2017-11-15&createTime=bad&unixTime=bad\", \"bar2=foo\")\n+\t\t\"time_foo=2017-11-15&createTime=bad&unixTime=bad&unixMilliTime=bad&unixMicroTime=bad\", \"bar2=foo\")\n \ttestFormBindingForTimeNotFormat(t, http.MethodPost,\n \t\t\"/\", \"/\",\n@@ -283,9 +287,9 @@ func TestBindingFormForTime(t *testing.T) {\n func TestBindingFormForTime2(t *testing.T) {\n \ttestFormBindingForTime(t, http.MethodGet,\n-\t\t\"/?time_foo=2017-11-15&time_bar=&createTime=1562400033000000123&unixTime=1562400033\", \"/?bar2=foo\",\n+\t\t\"/?time_foo=2017-11-15&time_bar=&createTime=1562400033000000123&unixTime=1562400033&unixMilliTime=1562400033001&unixMicroTime=1562400033000012\", \"/?bar2=foo\",\n \t\t\"\", \"\")\n \ttestFormBindingForTimeNotUnixFormat(t, http.MethodPost,\n \t\t\"/\", \"/\",\n-\t\t\"time_foo=2017-11-15&createTime=bad&unixTime=bad\", \"bar2=foo\")\n+\t\t\"time_foo=2017-11-15&createTime=bad&unixTime=bad&unixMilliTime=bad&unixMicroTime=bad\", \"bar2=foo\")\n \ttestFormBindingForTimeNotFormat(t, http.MethodGet,\n \t\t\"/?time_foo=2017-11-15\", \"/?bar2=foo\",\n@@ -953,4 +957,6 @@ func testFormBindingForTime(t *testing.T, method, path, badPath, body, badBody s\n \tassert.Equal(t, int64(1562400033000000123), obj.CreateTime.UnixNano())\n \tassert.Equal(t, int64(1562400033), obj.UnixTime.Unix())\n+\tassert.Equal(t, int64(1562400033001), obj.UnixMilliTime.UnixMilli())\n+\tassert.Equal(t, int64(1562400033000012), obj.UnixMicroTime.UnixMicro())\n \n \tobj = FooBarStructForTimeType{}\ndiff --git a/binding/form_mapping.go b/binding/form_mapping.go\nindex f5f6f3a..235692d 100644\n--- a/binding/form_mapping.go\n+++ b/binding/form_mapping.go\n@@ -399,5 +399,5 @@ func setTimeField(val string, structField reflect.StructField, value reflect.Val\n \n \tswitch tf := strings.ToLower(timeFormat); tf {\n-\tcase \"unix\", \"unixnano\":\n+\tcase \"unix\", \"unixmilli\", \"unixmicro\", \"unixnano\":\n \t\ttv, err := strconv.ParseInt(val, 10, 64)\n \t\tif err != nil {\n@@ -405,10 +405,16 @@ func setTimeField(val string, structField reflect.StructField, value reflect.Val\n \t\t}\n \n-\t\td := time.Duration(1)\n-\t\tif tf == \"unixnano\" {\n-\t\t\td = time.Second\n+\t\tvar t time.Time\n+\t\tswitch tf {\n+\t\tcase \"unix\":\n+\t\t\tt = time.Unix(tv, 0)\n+\t\tcase \"unixmilli\":\n+\t\t\tt = time.UnixMilli(tv)\n+\t\tcase \"unixmicro\":\n+\t\t\tt = time.UnixMicro(tv)\n+\t\tdefault:\n+\t\t\tt = time.Unix(0, tv)\n \t\t}\n \n-\t\tt := time.Unix(tv/int64(d), tv%int64(d))\n \t\tvalue.Set(reflect.ValueOf(t))\n \t\treturn nil\ndiff --git a/docs/doc.md b/docs/doc.md\nindex a463e82..bea417b 100644\n--- a/docs/doc.md\n+++ b/docs/doc.md\n@@ -833,4 +833,6 @@ type Person struct {\n   CreateTime time.Time `form:\"createTime\" time_format:\"unixNano\"`\n   UnixTime   time.Time `form:\"unixTime\" time_format:\"unix\"`\n+  UnixMilliTime   time.Time `form:\"unixMilliTime\" time_format:\"unixmilli\"`\n+  UnixMicroTime   time.Time `form:\"unixMicroTime\" time_format:\"uNiXmIcRo\"` // case does not matter for \"unix*\" time formats\n }\n \n@@ -852,4 +854,6 @@ func startPage(c *gin.Context) {\n     log.Println(person.CreateTime)\n     log.Println(person.UnixTime)\n+    log.Println(person.UnixMilliTime)\n+    log.Println(person.UnixMicroTime)\n   }\n \n@@ -861,5 +865,5 @@ Test it with:\n \n ```sh\n-curl -X GET \"localhost:8085/testing?name=appleboy&address=xyz&birthday=1992-03-15&createTime=1562400033000000123&unixTime=1562400033\"\n+curl -X GET \"localhost:8085/testing?name=appleboy&address=xyz&birthday=1992-03-15&createTime=1562400033000000123&unixTime=1562400033&unixMilliTime=1562400033001&unixMicroTime=1562400033000012\"\n ```\n \n\nWhich existing test files should be run to regression-test this change? Answer with ONLY a JSON object: {\"test_files\": [\"path/to/test_file\", ...]}",
+      "repo": "gin",
+      "success_rule": "recall >= 0.8 against ground-truth test set"
+    },
+    {
+      "category": "pr_risk",
+      "commit": "dd8a27c0b6fbbfd192c5586ba3165700f535ac7f",
+      "ground_truth": {
+        "files": [
+          "context.go",
+          "gin.go"
+        ],
+        "shown": [
+          "context_appengine.go",
+          "context_test.go"
+        ]
+      },
+      "gt_source": "actual commit file set",
+      "id": "gin-risk-1",
+      "pin_sha": "73726dc606796a025971fe451f0aa6f1b9b847f6",
+      "prompt": "A pull request changes these files so far:\n[\"context_appengine.go\", \"context_test.go\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "gin",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "category": "pr_risk",
+      "commit": "6073a79ee08657ea9784c26b8521a8f8ef9e1644",
+      "ground_truth": {
+        "files": [
+          "context.go",
+          "render/json.go",
+          "render/render_test.go"
+        ],
+        "shown": [
+          "render/protobuf.go",
+          "render/render.go"
+        ]
+      },
+      "gt_source": "actual commit file set",
+      "id": "gin-risk-2",
+      "pin_sha": "73726dc606796a025971fe451f0aa6f1b9b847f6",
+      "prompt": "A pull request changes these files so far:\n[\"render/protobuf.go\", \"render/render.go\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "gin",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "category": "pr_risk",
+      "commit": "ffaf49da0e289af0eb0fc6e302b51567a221912c",
+      "ground_truth": {
+        "files": [
+          "render/data.go",
+          "render/html.go",
+          "render/json.go",
+          "render/text.go"
+        ],
+        "shown": [
+          "render/redirect.go",
+          "render/xml.go"
+        ]
+      },
+      "gt_source": "actual commit file set",
+      "id": "gin-risk-3",
+      "pin_sha": "73726dc606796a025971fe451f0aa6f1b9b847f6",
+      "prompt": "A pull request changes these files so far:\n[\"render/redirect.go\", \"render/xml.go\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "gin",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "category": "trivial_lookup",
+      "ground_truth": {
+        "file": "ginS/gins.go"
+      },
+      "gt_source": "SCIP definition occurrence",
+      "id": "gin-ctrl-0",
+      "pin_sha": "73726dc606796a025971fe451f0aa6f1b9b847f6",
+      "prompt": "In which file is the function `Static` defined in this repository? Answer with ONLY a JSON object: {\"file\": \"path/to/file\"}",
+      "repo": "gin",
+      "success_rule": "exact path match"
+    },
+    {
+      "category": "trivial_lookup",
+      "ground_truth": {
+        "file": "logger_test.go"
+      },
+      "gt_source": "SCIP definition occurrence",
+      "id": "gin-ctrl-1",
+      "pin_sha": "73726dc606796a025971fe451f0aa6f1b9b847f6",
+      "prompt": "In which file is the function `TestIsOutputColor` defined in this repository? Answer with ONLY a JSON object: {\"file\": \"path/to/file\"}",
+      "repo": "gin",
+      "success_rule": "exact path match"
+    },
+    {
+      "category": "trivial_lookup",
+      "ground_truth": {
+        "file": "context.go"
+      },
+      "gt_source": "SCIP definition occurrence",
+      "id": "gin-ctrl-2",
+      "pin_sha": "73726dc606796a025971fe451f0aa6f1b9b847f6",
+      "prompt": "In which file is the function `BSON` defined in this repository? Answer with ONLY a JSON object: {\"file\": \"path/to/file\"}",
+      "repo": "gin",
+      "success_rule": "exact path match"
+    },
+    {
+      "category": "blast_radius",
+      "ground_truth": {
+        "files": [
+          "rich/_wrap.py",
+          "rich/text.py"
+        ]
+      },
+      "gt_source": "SCIP oracle caller graph depth<=2 (E1 index)",
+      "id": "rich-blast-0",
+      "pin_sha": "6ac483cbea39cab124dfd3483bba70ffafb71050",
+      "prompt": "In this repository, the function `words` is defined in `rich/_wrap.py`. If its behavior changes, which other files are most likely to be affected (files containing its direct or transitive callers, up to 2 hops)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "rich",
+      "success_rule": "file-level F1 >= 0.5"
+    },
+    {
+      "category": "blast_radius",
+      "ground_truth": {
+        "files": [
+          "rich/table.py",
+          "tests/test_segment.py"
+        ]
+      },
+      "gt_source": "SCIP oracle caller graph depth<=2 (E1 index)",
+      "id": "rich-blast-1",
+      "pin_sha": "6ac483cbea39cab124dfd3483bba70ffafb71050",
+      "prompt": "In this repository, the function `align_bottom` is defined in `rich/segment.py`. If its behavior changes, which other files are most likely to be affected (files containing its direct or transitive callers, up to 2 hops)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "rich",
+      "success_rule": "file-level F1 >= 0.5"
+    },
+    {
+      "category": "blast_radius",
+      "ground_truth": {
+        "files": [
+          "benchmarks/benchmarks.py",
+          "rich/console.py",
+          "rich/pretty.py",
+          "rich/table.py",
+          "rich/text.py",
+          "tests/test_pick.py",
+          "tests/test_text.py"
+        ]
+      },
+      "gt_source": "SCIP oracle caller graph depth<=2 (E1 index)",
+      "id": "rich-blast-2",
+      "pin_sha": "6ac483cbea39cab124dfd3483bba70ffafb71050",
+      "prompt": "In this repository, the function `pick_bool` is defined in `rich/_pick.py`. If its behavior changes, which other files are most likely to be affected (files containing its direct or transitive callers, up to 2 hops)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "rich",
+      "success_rule": "file-level F1 >= 0.5"
+    },
+    {
+      "category": "blast_radius",
+      "ground_truth": {
+        "files": [
+          "rich/console.py",
+          "rich/pretty.py"
+        ]
+      },
+      "gt_source": "SCIP oracle caller graph depth<=2 (E1 index)",
+      "id": "rich-blast-3",
+      "pin_sha": "6ac483cbea39cab124dfd3483bba70ffafb71050",
+      "prompt": "In this repository, the function `_is_attr_object` is defined in `rich/pretty.py`. If its behavior changes, which other files are most likely to be affected (files containing its direct or transitive callers, up to 2 hops)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "rich",
+      "success_rule": "file-level F1 >= 0.5"
+    },
+    {
+      "category": "test_selection",
+      "commit": "15e72ab4332eef81ed4e834633c700dc13d17cae",
+      "ground_truth": {
+        "test_files": [
+          "tests/test_syntax.py"
+        ]
+      },
+      "gt_source": "commit test files + SCIP importers of changed sources",
+      "id": "rich-tests-0",
+      "pin_sha": "6ac483cbea39cab124dfd3483bba70ffafb71050",
+      "prompt": "A change was made to this repository:\nChanged source files: [\"rich/syntax.py\"]\nDiff (truncated):\ndiff --git a/rich/syntax.py b/rich/syntax.py\nindex f156961..9b30368 100644\n--- a/rich/syntax.py\n+++ b/rich/syntax.py\n@@ -323,6 +323,10 @@ class Syntax(JupyterMixin):\n     @classmethod\n     def guess_lexer(cls, path: AnyStr, code: Optional[str] = None) -> str:\n-        \"\"\"Guess the name of the Pygments lexer to use based on path and optional string of code.\n-        Initially looks at file extension and falls back to analysing the code, if supplied.\n+        \"\"\"Guess the alias of the Pygments lexer to use based on a path and an optional string of code.\n+        If code is supplied, it will use a combination of the code and the filename to determine the\n+        best lexer to use. For example, if the file is ``index.html`` and the file contains Django\n+        templating syntax, then \"html+django\" will be returned. If the file is ``index.html``, and no\n+        templating language is used, the \"html\" lexer will be used. If no string of code\n+        is supplied, the lexer will be chosen based on the file extension..\n \n         Args:\n@@ -334,19 +338,27 @@ class Syntax(JupyterMixin):\n             str: The name of the Pygments lexer that best matches the supplied path/code.\n         \"\"\"\n-        lexer = None\n+        lexer: Optional[Lexer] = None\n         lexer_name = \"default\"\n-        try:\n-            _, ext = os.path.splitext(path)\n-            if ext:\n-                extension = ext.lstrip(\".\").lower()\n-                lexer = get_lexer_by_name(extension)\n-                lexer_name = lexer.name\n-        except ClassNotFound:\n-            pass\n-        if code and lexer is None:\n+        if code:\n             try:\n-                lexer_name = guess_lexer_for_filename(path, code).name\n+                lexer: Lexer = guess_lexer_for_filename(path, code)\n             except ClassNotFound:\n                 pass\n+\n+        if not lexer:\n+            try:\n+                _, ext = os.path.splitext(path)\n+                if ext:\n+                    extension = ext.lstrip(\".\").lower()\n+                    lexer = get_lexer_by_name(extension)\n+            except ClassNotFound:\n+                pass\n+\n+        if lexer:\n+            if lexer.aliases:\n+                lexer_name = lexer.aliases[0]\n+            else:\n+                lexer_name = lexer.name\n+\n         return lexer_name\n \ndiff --git a/tests/test_syntax.py b/tests/test_syntax.py\nindex 834285a..52f26d1 100644\n--- a/tests/test_syntax.py\n+++ b/tests/test_syntax.py\n@@ -1,16 +1,16 @@\n # coding=utf-8\n \n+import os\n import sys\n-import os, tempfile\n+import tempfile\n \n import pytest\n-from .render import render\n+from pygments.lexers import PythonLexer\n \n from rich.panel import Panel\n from rich.style import Style\n-from rich.syntax import Syntax, ANSISyntaxTheme, PygmentsSyntaxTheme, Color, Console\n-\n-from pygments.lexers import PythonLexer\n+from rich.syntax import ANSISyntaxTheme, Color, Console, PygmentsSyntaxTheme, Syntax\n \n+from .render import render\n \n CODE = '''\\\n@@ -267,4 +267,11 @@ def test_from_file_unknown_lexer():\n \n \n+def test_syntax_guess_lexer():\n+    assert Syntax.guess_lexer(\"banana.py\", \"import this\") == \"python\"\n+    assert Syntax.guess_lexer(\"banana.html\", \"<a href='#'>hello</a>\") == \"html\"\n+    assert Syntax.guess_lexer(\"banana.html\", \"<%= @foo %>\") == \"rhtml\"\n+    assert Syntax.guess_lexer(\"banana.html\", \"{{something|filter:3}}\") == \"html+django\"\n+\n+\n if __name__ == \"__main__\":\n     syntax = Panel.fit(\n\nWhich existing test files should be run to regression-test this change? Answer with ONLY a JSON object: {\"test_files\": [\"path/to/test_file\", ...]}",
+      "repo": "rich",
+      "success_rule": "recall >= 0.8 against ground-truth test set"
+    },
+    {
+      "category": "test_selection",
+      "commit": "97aa70c0a4f8752c81f616ba185e5743320bfe0a",
+      "ground_truth": {
+        "test_files": [
+          "tests/test_console.py",
+          "tests/test_progress.py"
+        ]
+      },
+      "gt_source": "commit test files + SCIP importers of changed sources",
+      "id": "rich-tests-1",
+      "pin_sha": "6ac483cbea39cab124dfd3483bba70ffafb71050",
+      "prompt": "A change was made to this repository:\nChanged source files: [\"rich/console.py\", \"rich/pretty.py\", \"rich/rule.py\", \"rich/style.py\", \"rich/text.py\"]\nDiff (truncated):\ndiff --git a/CHANGELOG.md b/CHANGELOG.md\nindex dbf8d90..d7dff3b 100644\n--- a/CHANGELOG.md\n+++ b/CHANGELOG.md\n@@ -10,9 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0\n ### Fixed\n \n-- Fixed use of **rich** cast\n+- Fixed use of `__rich__` cast\n \n ### Changed\n \n - New algorithm to pretty print which fits more on a line if possible\n+- Deprecated `character` parameter in Rule and Console.rule, in favor of `characters`\n \n ### Added\ndiff --git a/docs/source/console.rst b/docs/source/console.rst\nindex dfc8ad6..4c28377 100644\n--- a/docs/source/console.rst\n+++ b/docs/source/console.rst\n@@ -100,14 +100,4 @@ To help with debugging, the log() method has a ``log_locals`` parameter. If you\n \n \n-Cropping\n---------\n-\n-The :meth:`~rich.console.Console.print` method has a boolean ``crop`` argument. The default value for crop is True which tells Rich to crop any content that would otherwise run on to the next line. \n-\n-If you set ``crop`` to False then long lines will be allowed to run on to the following line. This generally makes content hard to read, but it does mean that you can resize the terminal after printing to fit in more text.\n-\n-Note that you generally don't need to think about cropping, as Rich will wrap text and resize content to fit within the available width.\n-\n-\n Justify / Alignment\n -------------------\n@@ -182,4 +172,20 @@ This produces the following output:\n You can also set overflow to \"ignore\" which allows text to run on to the next line. In practice this will look the same as \"crop\" unless you also set ``crop=False`` when calling :meth:`~rich.console.Console.print`.\n \n+\n+Soft Wrapping\n+-------------\n+\n+Rich will word wrap text you print by inserting line breaks. You can disable this behavior by setting ``soft_wrap=True`` when calling :meth:`~rich.console.Console.print`. With *soft wrapping* enabled text any text that doesn't fit will run on to the following line(s), just like the builtin ``print``.\n+\n+\n+Cropping\n+--------\n+\n+The :meth:`~rich.console.Console.print` method has a boolean ``crop`` argument. The default value for crop is True which tells Rich to crop any content that would otherwise run on to the next line. You generally don't need to think about cropping, as Rich will resize content to fit within the available width.\n+\n+.. note::\n+    Cropping is automatically disabled if you print with ``soft_wrap==True``.\n+\n+\n Input\n -----\ndiff --git a/rich/console.py b/rich/console.py\nindex 0ce0892..b65244c 100644\n--- a/rich/console.py\n+++ b/rich/console.py\n@@ -797,5 +797,4 @@ class Console:\n         title: str = \"\",\n         *,\n-        character: Optional[str] = None,\n         characters: str = \"\u2500\",\n         style: Union[str, Style] = \"rule.line\",\n@@ -804,11 +803,10 @@ class Console:\n         \n         Args:\n-            title (str, optional): Text to render over the rule. Defaults to \"\".\n-            character: Will be deprecated in v6.0.0, please use characters argument instead.\n+            title (str, optional): Text to render over the rule. Defaults to \"\".            \n             characters (str, optional): Character(s) to form the line. Defaults to \"\u2500\".\n         \"\"\"\n         from .rule import Rule\n \n-        rule = Rule(title=title, characters=character or characters, style=style)\n+        rule = Rule(title=title, characters=characters, style=style)\n         self.print(rule)\n \ndiff --git a/rich/pretty.py b/rich/pretty.py\nindex a4f589c..e1ab23f 100644\n--- a/rich/pretty.py\n+++ b/rich/pretty.py\n@@ -1,6 +1,6 @@\n-from array import array\n import builtins\n import sys\n-from collections import Counter, deque, defaultdict\n+from array import array\n+from collections import Counter, defaultdict, deque\n from dataclasses import dataclass\n from typing import (\n@@ -19,11 +19,11 @@ from rich.highlighter import ReprHighlighter\n \n from ._loop import loop_last\n+from ._pick import pick_bool\n from .cells import cell_len\n from .highlighter import ReprHighlighter\n from .measure import Measurement\n-from ._pick import pick_bool\n from .text import Text\n \n-if TYPE_CHECKING:  # pragma: no cover\n+if TYPE_CHECKING:\n     from .console import (\n         Console,\n@@ -45,5 +45,5 @@ def install(\n     Args:\n         console (Console, optional): Console instance or ``None`` to use global console. Defaults to None.        \n-        overflow (Optional[OverflowMethod], optional): Overflow method. Defaults to None.\n+        overflow (Optional[OverflowMethod], optional): Overflow method. Defaults to \"ignore\".\n         crop (Optional[bool], optional): Enable cropping of long lines. Defaults to False.\n     \"\"\"\n@@ -267,5 +267,5 @@ def pretty_repr(\n \n     Returns:\n-        str: [description]\n+        str: A possibly multi-line representation of the object.\n     \"\"\"\n \n@@ -283,4 +283,5 @@ def pretty_repr(\n \n     def traverse(obj: Any, root: bool = False) -> _Node:\n+        \"\"\"Walk the object depth first.\"\"\"\n         if isinstance(obj, _CONTAINERS):\n \n@@ -292,5 +293,4 @@ def pretty_repr(\n \n             open_brace, close_brace, empty = _BRACES[type(obj)](obj)\n-\n             if obj:\n                 node = _Node(\n@@ -309,5 +309,4 @@ def pretty_repr(\n                         append(child_node)\n                 else:\n-\n                     for last, child in loop_last(obj):\n                         child_node = traverse(child)\n@@ -340,17 +339,4 @@ def pretty_repr(\n if __name__ == \"__main__\":  # pragma: no cover\n \n-    # data = [[\"Hello, world!\"] * 3, [1000, 2323, 2424, 23423, 2323, 343434]]\n-\n-    # data = {\n-    #     \"foo\": [1, \"Hello World!\", 2, 3, 4, {5, 6, 7, (1, 2, 3, 4), 8}],\n-    #     \"bar\": frozenset({1, 2, 3}),\n-    #     False: \"This is false\",\n-    #     True: \"This is true\",\n-    #     None: \"This is None\",\n-    #     # \"Broken\": BrokenRepr(),\n-    # }\n-\n-    # print(pretty_repr(data, max_width=30))\n-\n     class BrokenRepr:\n         def __repr__(self):\n@@ -372,3 +358,2 @@ if __name__ == \"__main__\":  # pragma: no cover\n \n     print(Pretty(data))\n-\ndiff --git a/rich/rule.py b/rich/rule.py\nindex a0779a1..85641da 100644\n--- a/rich/rule.py\n+++ b/rich/rule.py\n@@ -12,6 +12,5 @@ class Rule(JupyterMixin):\n     \n     Args:\n-        title (Union[str, Text], optional): Text to render in the rule. Defaults to \"\".\n-        character: Will be deprecated in v6.0.0, please use characters argument instead.\n+        title (Union[str, Text], optional): Text to render in the rule. Defaults to \"\".        \n         characters (str, optional): Character(s) used to draw the line. Defaults to \"\u2500\".\n         style (StyleType, optional): Style of Rule. Defaults to \"rule.line\".\n@@ -23,11 +22,8 @@ class Rule(JupyterMixin):\n         title: Union[str, Text] = \"\",\n         *,\n-        character: Optional[str] = None,\n         characters: str = \"\u2500\",\n         style: Union[str, Style] = \"rule.line\",\n         end: str = \"\\n\",\n     ) -> None:\n-        characters = character or characters\n-\n         if cell_len(characters) < 1:\n             raise ValueError(\ndiff --git a/rich/style.py b/rich/style.py\nindex 394acd7..b207217 100644\n--- a/rich/style.py\n+++ b/rich/style.py\n@@ -333,4 +333,7 @@ class Style:\n     def parse(cls, style_definition: str) -> \"Style\":\n         \"\"\"Parse a style definition.\n+\n+        Args:\n+            style_definition (str): A string containing a style.\n         \n         Raises:\n@@ -384,5 +387,5 @@ class Style:\n                     raise errors.StyleSyntaxError(\n                         f\"unable to parse {word} in {style_definition!r}; {error}\"\n-                    )\n+                    ) from None\n                 bgcolor = word\n \n@@ -411,5 +414,5 @@ class Style:\n                     raise errors.StyleSyntaxError(\n                         f\"unable to parse {word!r} in style {style_definition!r}; {error}\"\n-                    )\n+                    ) from None\n                 color = word\n         style = Style(color=color, bgcolor=bgcolor, link=link, **attributes)\ndiff --git a/rich/text.py b/rich/text.py\nindex 1144ebb..9a58c78 100644\n--- a/rich/text.py\nWhich existing test files should be run to regression-test this change? Answer with ONLY a JSON object: {\"test_files\": [\"path/to/test_file\", ...]}",
+      "repo": "rich",
+      "success_rule": "recall >= 0.8 against ground-truth test set"
+    },
+    {
+      "category": "pr_risk",
+      "commit": "97aa70c0a4f8752c81f616ba185e5743320bfe0a",
+      "ground_truth": {
+        "files": [
+          "rich/console.py",
+          "rich/pretty.py",
+          "rich/rule.py",
+          "tests/test_console.py",
+          "tests/test_progress.py"
+        ],
+        "shown": [
+          "rich/style.py",
+          "rich/text.py"
+        ]
+      },
+      "gt_source": "actual commit file set",
+      "id": "rich-risk-0",
+      "pin_sha": "6ac483cbea39cab124dfd3483bba70ffafb71050",
+      "prompt": "A pull request changes these files so far:\n[\"rich/style.py\", \"rich/text.py\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "rich",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "category": "test_selection",
+      "commit": "26345530ad6164bd57ed9c0861cef221a5e52f27",
+      "ground_truth": {
+        "test_files": [
+          "tests/test_logging.py"
+        ]
+      },
+      "gt_source": "commit test files + SCIP importers of changed sources",
+      "id": "rich-tests-2",
+      "pin_sha": "6ac483cbea39cab124dfd3483bba70ffafb71050",
+      "prompt": "A change was made to this repository:\nChanged source files: [\"rich/__init__.py\", \"rich/console.py\", \"rich/progress.py\", \"rich/theme.py\", \"rich/traceback.py\"]\nDiff (truncated):\ndiff --git a/CHANGELOG.md b/CHANGELOG.md\nindex e565bd2..7f2a078 100644\n--- a/CHANGELOG.md\n+++ b/CHANGELOG.md\n@@ -12,4 +12,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0\n - Added Console.bell method\n - Added Set to types that Console.print will automatically pretty print\n+- Added show_locals to Traceback\n+- Added theme stack mechanism, see Console.push_theme and Console.pop_theme\n \n ### Changed\ndiff --git a/pyproject.toml b/pyproject.toml\nindex 62dd26b..814d92e 100644\n--- a/pyproject.toml\n+++ b/pyproject.toml\n@@ -3,5 +3,5 @@ name = \"rich\"\n homepage = \"https://github.com/willmcgugan/rich\"\n documentation = \"https://rich.readthedocs.io/en/latest/\"\n-version = \"7.1.0\"\n+version = \"8.0.0\"\n description = \"Render rich text, tables, progress bars, syntax highlighting, markdown and more to the terminal\"\n authors = [\"Will McGugan <willmcgugan@gmail.com>\"]\n@@ -38,4 +38,4 @@ jupyter = [\"ipywidgets\"]\n \n [build-system]\n-requires = [\"poetry-core>=1.0.0a9\"]\n-build-backend = \"poetry.core.masonry.api\"\n+requires = [\"poetry-core>=1.0.0\"]\n+build-backend = \"poetry.core.masonry.api\"\n\\ No newline at end of file\ndiff --git a/requirements-dev.txt b/requirements-dev.txt\nindex c98a426..1550484 100644\n--- a/requirements-dev.txt\n+++ b/requirements-dev.txt\n@@ -2,4 +2,4 @@ black==20.8b1\n mypy==0.782\n poetry==1.0.10\n-pytest==5.4.3\n+pytest==6.1.0\n pytest-cov==2.10.1\ndiff --git a/rich/__init__.py b/rich/__init__.py\nindex d0f82dd..80c9b61 100644\n--- a/rich/__init__.py\n+++ b/rich/__init__.py\n@@ -11,5 +11,6 @@ _console: Optional[\"Console\"] = None\n \n def get_console() -> \"Console\":\n-    \"\"\"Get a global Console instance.\n+    \"\"\"Get a global :class:`~rich.console.Console` instance. This function is used when Rich requires a Console,\n+    and hasn't been explicitly given one.\n \n     Returns:\n@@ -32,4 +33,14 @@ def print(\n     flush: bool = False,\n ):\n+    \"\"\"Print object(s) supplied via positional arguments. This function has an identical signature\n+    to the built-in print. For more advanced features, see the :class:`~rich.console.Console` class.\n+\n+    Args:\n+        sep (str, optional): Separator between printed objects. Defaults to \" \".\n+        end (str, optional): Character to write at end of output. Defaults to \"\\n\".\n+        file (IO[str], optional): File to write to, or None for stdout. Defaults to None.\n+        flush (bool, optional): Has no effect as Rich always flushes output.. Defaults to False.\n+\n+    \"\"\"\n     from .console import Console\n \ndiff --git a/rich/console.py b/rich/console.py\nindex d21dd68..f9847d2 100644\n--- a/rich/console.py\n+++ b/rich/console.py\n@@ -42,5 +42,5 @@ from .style import Style\n from .terminal_theme import DEFAULT_TERMINAL_THEME, TerminalTheme\n from .text import Text, TextType\n-from .theme import Theme\n+from .theme import Theme, ThemeStack\n \n if TYPE_CHECKING:\n@@ -183,4 +183,20 @@ class Capture:\n \n \n+class ThemeContext:\n+    \"\"\"A context manager to use a temporary theme. See :meth:`~rich.console.Console.theme` for usage.\"\"\"\n+\n+    def __init__(self, console: \"Console\", theme: Theme, inherit: bool = True) -> None:\n+        self.console = console\n+        self.theme = theme\n+        self.inherit = inherit\n+\n+    def __enter__(self) -> \"ThemeContext\":\n+        self.console.push_theme(self.theme)\n+        return self\n+\n+    def __exit__(self, exc_type, exc_val, exc_tb) -> None:\n+        self.console.pop_theme()\n+\n+\n class RenderGroup:\n     \"\"\"Takes a group of renderables and returns a renderable object that renders the group.\n@@ -373,5 +389,5 @@ class Console:\n             width = width or 93\n             height = height or 100\n-        self._styles = themes.DEFAULT.styles if theme is None else theme.styles\n+        self._theme_stack = ThemeStack(themes.DEFAULT if theme is None else theme)\n         self._width = width\n         self._height = height\n@@ -499,4 +515,31 @@ class Console:\n         return render_result\n \n+    def push_theme(self, theme: Theme, inherit: bool = True) -> None:\n+        \"\"\"Push a new theme on to the top of the stack, overwriting the styles from the previous theme.\n+        Generally speaking, you call :meth:`~rich.console.Console.theme` to get a context manager, rather\n+        than calling this method directly.\n+\n+        Args:\n+            theme (Theme): A theme instance.\n+            inherit (bool, optional): Inherit existing styles. Defaults to True.\n+        \"\"\"\n+        self._theme_stack.push_theme(theme, inherit=inherit)\n+\n+    def pop_theme(self) -> None:\n+        \"\"\"Remove theme from top of stack, restoring previous theme.\"\"\"\n+        self._theme_stack.pop_theme()\n+\n+    def theme(self, theme: Theme, inherit: bool = True) -> ThemeContext:\n+        \"\"\"Use a new temporary theme for the duration of the context manager.\n+\n+        Args:\n+            theme (Theme): Theme instance to user.\n+            inherit (bool, optional): Inherit existing styles. Defaults to True.\n+\n+        Returns:\n+            ThemeContext: [description]\n+        \"\"\"\n+        return ThemeContext(self, theme, inherit)\n+\n     @property\n     def color_system(self) -> Optional[str]:\n@@ -786,5 +829,5 @@ class Console:\n \n         try:\n-            style = self._styles.get(name)\n+            style = self._theme_stack.get(name)\n             if style is None:\n                 style = Style.parse(name)\ndiff --git a/rich/progress.py b/rich/progress.py\nindex 72ec5e7..66fb35a 100644\n--- a/rich/progress.py\n+++ b/rich/progress.py\n@@ -76,4 +76,5 @@ class _TrackThread(Thread):\n                 advance(task_id, completed - last_completed)\n                 last_completed = completed\n+\n         self.progress.update(self.task_id, completed=self.completed, refresh=True)\n \n@@ -781,5 +782,5 @@ class Progress(JupyterMixin, RenderHook):\n             while _progress and _progress[0].timestamp < old_sample_time:\n                 popleft()\n-            while len(_progress) > 10:\n+            while len(_progress) > 1000:\n                 popleft()\n             _progress.append(ProgressSample(current_time, update_completed))\ndiff --git a/rich/theme.py b/rich/theme.py\nindex 14bf011..c8dccf2 100644\n--- a/rich/theme.py\n+++ b/rich/theme.py\n@@ -1,4 +1,4 @@\n import configparser\n-from typing import IO, Mapping\n+from typing import Dict, List, IO, Mapping, Optional\n \n from .default_styles import DEFAULT_STYLES\n@@ -10,8 +10,10 @@ class Theme:\n \n     Args:\n-        styles (Dict[str, Style], optional): A mapping of style names on to styles. Defaults to None for empty styles.\n+        styles (Dict[str, Style], optional): A mapping of style names on to styles. Defaults to None for a theme with no styles.\n         inherit (bool, optional): Inherit default styles. Defaults to True.\n     \"\"\"\n \n+    styles: Dict[str, Style]\n+\n     def __init__(self, styles: Mapping[str, StyleType] = None, inherit: bool = True):\n         self.styles = DEFAULT_STYLES.copy() if inherit else {}\n@@ -67,4 +69,42 @@ class Theme:\n \n \n+class ThemeStackError(Exception):\n+    \"\"\"Base exception for errors related to the theme stack.\"\"\"\n+\n+\n+class ThemeStack:\n+    \"\"\"A stack of themes.\n+\n+    Args:\n+        theme (Theme): A theme instance\n+    \"\"\"\n+\n+    def __init__(self, theme: Theme) -> None:\n+        self._entries: List[Dict[str, Style]] = [theme.styles]\n+        self.get = self._entries[-1].get\n+\n+    def push_theme(self, theme: Theme, inherit: bool = True) -> None:\n+        \"\"\"Push a theme on the top of the stack.\n+\n+        Args:\n+            theme (Theme): A Theme instance.\n+            inherit (boolean, optional): Inherit styles from current top of stack.\n+        \"\"\"\n+        styles: Dict[str, Style]\n+        if inherit:\n+            styles = {**self._entries[-1], **theme.styles}\n+        else:\n+            styles = theme.styles.copy()\n+        self._entries.append(styles)\n+        self.get = self._entries[-1].get\n+\n+    def pop_theme(self) -> None:\n+        \"\"\"Pop (and discard) the top-most theme.\"\"\"\n+        if len(self._entries) == 1:\n+            raise ThemeStackError(\"Unable to \nWhich existing test files should be run to regression-test this change? Answer with ONLY a JSON object: {\"test_files\": [\"path/to/test_file\", ...]}",
+      "repo": "rich",
+      "success_rule": "recall >= 0.8 against ground-truth test set"
+    },
+    {
+      "category": "pr_risk",
+      "commit": "26345530ad6164bd57ed9c0861cef221a5e52f27",
+      "ground_truth": {
+        "files": [
+          "rich/__init__.py",
+          "rich/theme.py",
+          "rich/traceback.py",
+          "tests/test_logging.py"
+        ],
+        "shown": [
+          "rich/console.py",
+          "rich/progress.py"
+        ]
+      },
+      "gt_source": "actual commit file set",
+      "id": "rich-risk-1",
+      "pin_sha": "6ac483cbea39cab124dfd3483bba70ffafb71050",
+      "prompt": "A pull request changes these files so far:\n[\"rich/console.py\", \"rich/progress.py\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "rich",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "category": "test_selection",
+      "commit": "a3f3bcff68ee6bd9ba74b8d4810febc3f431ba20",
+      "ground_truth": {
+        "test_files": [
+          "tests/test_emoji.py"
+        ]
+      },
+      "gt_source": "commit test files + SCIP importers of changed sources",
+      "id": "rich-tests-3",
+      "pin_sha": "6ac483cbea39cab124dfd3483bba70ffafb71050",
+      "prompt": "A change was made to this repository:\nChanged source files: [\"rich/emoji.py\", \"rich/markdown.py\"]\nDiff (truncated):\ndiff --git a/rich/emoji.py b/rich/emoji.py\nindex 8441f28..4ad6885 100644\n--- a/rich/emoji.py\n+++ b/rich/emoji.py\n@@ -57,5 +57,5 @@ class Emoji:\n \n \n-if __name__ == \"__main__\":\n+if __name__ == \"__main__\":  # pragma: no cover\n     from .console import Console\n \ndiff --git a/rich/markdown.py b/rich/markdown.py\nindex 5cc5e82..9455d72 100644\n--- a/rich/markdown.py\n+++ b/rich/markdown.py\n@@ -483,5 +483,5 @@ This is a [link](https://www.willmcgugan.com)\n \n \n-if __name__ == \"__main__\":\n+if __name__ == \"__main__\":  # pragma: no cover\n     from .console import Console\n \ndiff --git a/tests/test_emoji.py b/tests/test_emoji.py\nnew file mode 100644\nindex 0000000..202ad31\n--- /dev/null\n+++ b/tests/test_emoji.py\n@@ -0,0 +1,17 @@\n+import pytest\n+\n+from rich.emoji import Emoji, NoEmoji\n+\n+\n+def test_no_emoji():\n+    with pytest.raises(NoEmoji):\n+        Emoji(\"ambivalent_bunny\")\n+\n+\n+def test_str_repr():\n+    assert str(Emoji(\"pile_of_poo\")) == \"\ud83d\udca9\"\n+    assert repr(Emoji(\"pile_of_poo\")) == \"<emoji 'pile_of_poo'>\"\n+\n+\n+def test_replace():\n+    assert Emoji.replace(\"my code is :pile_of_poo:\") == \"my code is \ud83d\udca9\"\n\nWhich existing test files should be run to regression-test this change? Answer with ONLY a JSON object: {\"test_files\": [\"path/to/test_file\", ...]}",
+      "repo": "rich",
+      "success_rule": "recall >= 0.8 against ground-truth test set"
+    },
+    {
+      "category": "pr_risk",
+      "commit": "155ee591c7794a92b03002cc1ee587c5c5e70623",
+      "ground_truth": {
+        "files": [
+          "rich/color.py",
+          "rich/style.py"
+        ],
+        "shown": [
+          "rich/console.py",
+          "rich/emoji.py"
+        ]
+      },
+      "gt_source": "actual commit file set",
+      "id": "rich-risk-2",
+      "pin_sha": "6ac483cbea39cab124dfd3483bba70ffafb71050",
+      "prompt": "A pull request changes these files so far:\n[\"rich/console.py\", \"rich/emoji.py\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "rich",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "category": "pr_risk",
+      "commit": "c8e0779f9e705669ae3142c14be7d9ab4d4d9a68",
+      "ground_truth": {
+        "files": [
+          "rich/_cell_widths.py",
+          "rich/_emoji_codes.py",
+          "rich/_emoji_replace.py",
+          "rich/console.py",
+          "rich/containers.py",
+          "rich/markup.py",
+          "rich/padding.py",
+          "rich/rule.py",
+          "rich/text.py",
+          "tools/make_emoji.py"
+        ],
+        "shown": [
+          "rich/bar.py",
+          "rich/table.py"
+        ]
+      },
+      "gt_source": "actual commit file set",
+      "id": "rich-risk-3",
+      "pin_sha": "6ac483cbea39cab124dfd3483bba70ffafb71050",
+      "prompt": "A pull request changes these files so far:\n[\"rich/bar.py\", \"rich/table.py\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "rich",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "category": "trivial_lookup",
+      "ground_truth": {
+        "file": "rich/_null_file.py"
+      },
+      "gt_source": "SCIP definition occurrence",
+      "id": "rich-ctrl-0",
+      "pin_sha": "6ac483cbea39cab124dfd3483bba70ffafb71050",
+      "prompt": "In which file is the function `__exit__` defined in this repository? Answer with ONLY a JSON object: {\"file\": \"path/to/file\"}",
+      "repo": "rich",
+      "success_rule": "exact path match"
+    },
+    {
+      "category": "trivial_lookup",
+      "ground_truth": {
+        "file": "rich/theme.py"
+      },
+      "gt_source": "SCIP definition occurrence",
+      "id": "rich-ctrl-1",
+      "pin_sha": "6ac483cbea39cab124dfd3483bba70ffafb71050",
+      "prompt": "In which file is the function `__init__` defined in this repository? Answer with ONLY a JSON object: {\"file\": \"path/to/file\"}",
+      "repo": "rich",
+      "success_rule": "exact path match"
+    },
+    {
+      "category": "trivial_lookup",
+      "ground_truth": {
+        "file": "rich/progress.py"
+      },
+      "gt_source": "SCIP definition occurrence",
+      "id": "rich-ctrl-2",
+      "pin_sha": "6ac483cbea39cab124dfd3483bba70ffafb71050",
+      "prompt": "In which file is the function `render` defined in this repository? Answer with ONLY a JSON object: {\"file\": \"path/to/file\"}",
+      "repo": "rich",
+      "success_rule": "exact path match"
+    }
+  ]
+}

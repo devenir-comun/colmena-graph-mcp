@@ -997,6 +997,11 @@ def _scan_mask(source: str, language: str, blank_strings: bool) -> str:
         quotes |= {"'", "`"}
     elif language in {"c", "cpp", "java", "kotlin", "csharp"}:
         quotes |= {"'"}
+    # '...' and "..." are single-line in these languages (Rust strings may
+    # span lines; Go raw strings use backticks, handled by state).
+    _single_line_string_langs = {
+        "typescript", "javascript", "go", "c", "cpp", "java", "kotlin", "csharp",
+    }
     # frames: ["code", brace_depth, is_template_expr] | ["template"]
     stack: list[list] = [["code", 0, False]]
     state: str | None = None
@@ -1073,7 +1078,21 @@ def _scan_mask(source: str, language: str, blank_strings: bool) -> str:
             i += 1
             continue
         if state in quotes:
-            if ch == "\\" and i + 1 < n:
+            # Unterminated '...'/"..." in single-line-string languages: abort
+            # at EOL instead of swallowing the rest of the file. This bounds
+            # damage from apostrophes in TSX/JSX text (e.g. 'cause) that are
+            # misread as string openers.
+            if (
+                ch == "\n"
+                and state in {"'", '"'}
+                and language in _single_line_string_langs
+            ):
+                state = None
+                i += 1
+                continue
+            # Go raw strings (backticks) have no escape processing: a
+            # backslash is a literal byte, so `\`` still closes the string.
+            if ch == "\\" and i + 1 < n and not (language == "go" and state == "`"):
                 _blank(i)
                 _blank(i + 1)
                 i += 2
@@ -1164,14 +1183,50 @@ def _scan_mask(source: str, language: str, blank_strings: bool) -> str:
         ):
             i += 1
             continue
-        # TS/JSX apostrophe inside text ("it's") is not a string opener
+        # Rust char literals ('"', '\'', b'x') vs lifetimes ('a, 'static):
+        # a char literal is '<char>' or '<escape>' with the closing quote
+        # immediately after one scalar/escape. Anything else starting with
+        # "'" is a lifetime and is consumed as ordinary code text. Without
+        # this, the '"' inside '"' opened a string state and swallowed all
+        # following code until the next '"' in the file.
+        if is_rust and ch == "'":
+            j = i + 1
+            char_ok = False
+            if j < n and source[j] == "\\":
+                j += 1
+                if j + 1 < n and source[j] == "u" and source[j + 1] == "{":
+                    close = source.find("}", j + 2)
+                    if close != -1:
+                        j = close + 1
+                        char_ok = j < n and source[j] == "'"
+                elif j < n and source[j] == "x":
+                    j += 1
+                    hex_seen = 0
+                    while j < n and hex_seen < 2 and source[j] in "0123456789abcdefABCDEF":
+                        j += 1
+                        hex_seen += 1
+                    char_ok = hex_seen > 0 and j < n and source[j] == "'"
+                elif j < n:
+                    j += 1
+                    char_ok = j < n and source[j] == "'"
+            elif j < n and source[j] not in ("'", "\n"):
+                j += 1
+                char_ok = j < n and source[j] == "'"
+            if char_ok:
+                for k in range(i, j + 1):
+                    _blank(k)
+                i = j + 1
+            else:
+                i += 1
+            continue
+        # TS/JSX apostrophe inside text ("it's", possessive "users'") is not
+        # a string opener: a quote immediately after an alphanumeric cannot
+        # start a valid JS/TS string literal (no separator).
         if (
             is_ts
             and ch == "'"
             and i > 0
-            and i + 1 < n
             and source[i - 1].isalnum()
-            and source[i + 1].isalnum()
         ):
             i += 1
             continue

@@ -1,0 +1,70 @@
+{
+  "results": [
+    {
+      "experiment": "E1",
+      "repo": "click",
+      "repo_path": "/mnt/c/Users/Fabrizio/AppData/Local/Temp/opencode/repos_v2/click",
+      "commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "colmena_version": "0.4.0",
+      "oracle": {
+        "tool_name": "scip-python",
+        "tool_version": "0.6.8",
+        "tool_arguments": [],
+        "skipped_local_callee_occurrences": 9190,
+        "skipped_external_callee_occurrences": 16046,
+        "skipped_noncallable_callee_occurrences": 2723
+      },
+      "oracle_index_sha256": "8da018a0853666c379f55d10782ca72e794b0b07c5f3bbf3dd75b624f13f9e8b",
+      "claim_label": "pilot (harness bring-up; powered run pending full 10-repo matrix)",
+      "seed": 20261218,
+      "bootstrap_resamples": 10000,
+      "functions_total": 1779,
+      "functions_mapped": 1778,
+      "colmena_edges_total": 3570,
+      "colmena_edges_unmapped": 3,
+      "oracle_edges_total": 1172,
+      "oracle_edges_mappable": 1136,
+      "ghost_caller_edges": 2110,
+      "ghost_caller_rate_of_mapped": 0.5918653576437588,
+      "metrics": {
+        "all": {
+          "colmena_edges": 3565,
+          "oracle_edges": 1136,
+          "tp": 502,
+          "precision": 0.14081346423562413,
+          "recall": 0.44190140845070425
+        },
+        "intra": {
+          "colmena_edges": 721,
+          "oracle_edges": 998,
+          "tp": 384,
+          "precision": 0.5325936199722607,
+          "recall": 0.3847695390781563
+        },
+        "cross": {
+          "colmena_edges": 2844,
+          "oracle_edges": 138,
+          "tp": 118,
+          "precision": 0.04149085794655415,
+          "recall": 0.855072463768116
+        }
+      },
+      "bootstrap_ci95": {
+        "precision_all": [
+          0.07220386974988202,
+          0.23154362416107382
+        ],
+        "recall_all": [
+          0.28875968992248063,
+          0.5646481178396072
+        ]
+      },
+      "seconds": 3.83,
+      "environment": {
+        "platform": "Linux-6.18.26.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+        "python": "3.14.4",
+        "processor": ""
+      }
+    }
+  ]
+}
