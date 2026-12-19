@@ -69,6 +69,42 @@ test file, confirmation rule unchanged (transplanted tests fail on
 parent, pass at fix). Recorded before the powered run; pilot results
 remain labelled pilot.
 
+## 2026-12-19 — E3/E3b token-saving framing retired; instrument redesigned (owner correction)
+
+Owner correction: measuring whether Colmena "saves tokens" is the wrong
+axis. The tool's value is epistemic, not economic:
+
+1. **Knowledge grep cannot produce** — blast radius, co-change, hidden
+   coupling and test-impact relations that require joining call/import
+   graph edges with git history, not text search.
+2. **Freshness** — whether the answer reflects the current tree and
+   recent history (index staleness, coverage-context age), which no
+   grep provides. Measured as staleness detection and degradation
+   quality, not cost.
+3. **Dynamics** — how the graph evolves: churn, hot/fragile nodes,
+   co-change drift over time; answers that change correctly as the
+   repo changes.
+
+Consequences recorded before any E3c design:
+
+- **E3b stopped at 243/1152 records** (native+DeepSeek, click/zod) by
+  owner decision. Records preserved in the temp workspace; resumable
+  but NOT continued: its gate measured the retired axis. E3b partial
+  results (if reported) must be labelled as such.
+- **Gate G3/G3b are voided as product criteria** (kept in the record as
+  history: E3 full = no token/turn saving, equal success; that result
+  is about the metric, and only secondarily about the tool).
+- **Redesign (E3c, Phase D'): primary metrics become epistemic** —
+  (a) joint-question success: questions answerable only by composing
+  graph + history edges (grep gets the same budget and fails by
+  construction); (b) freshness scenarios: edits between index and
+  query, scored on stale-detection and correct degradation;
+  (c) accuracy under churn: same question at T and T+Δ commits.
+  Tokens/turns are demoted to secondary cost descriptors.
+- **Narrative fix:** README/docs must sell knowledge/freshness/dynamics,
+  not savings. The "skip for trivial lookups" guidance stays — it is
+  the honest boundary of the same argument.
+
 ## 2026-12-19 — E1b scoped binding maps: gate G1b NOT met (no default change)
 
 Binding-map scoping (direct imports + barrel expansion ≤3 hops, ambiguous
