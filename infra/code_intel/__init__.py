@@ -158,16 +158,14 @@ def compute_invariants(graph: OntologyGraph) -> dict:
 
 def explain_symbol(graph: OntologyGraph, symbol: str) -> dict:
     """Get full explanation of a symbol: where defined, callers, callees, ADRs."""
-    from infra.code_intel.impact_analyzer import analyze_impact
+    from infra.code_intel.impact_analyzer import analyze_impact, resolve_symbol
 
-    matches = []
-    for nid, node in graph.nodes.items():
-        name = node.get("name", "")
-        if symbol.lower() == name.lower() or nid == symbol:
-            matches.append({"id": nid, **node})
+    resolved, resolution_info = resolve_symbol(graph, symbol)
+    matches = [{"id": nid, **node} for nid, node in resolved]
 
     result = {
         "symbol": symbol,
+        "resolution": resolution_info,
         "matches": matches[:10],
         "total_matches": len(matches),
     }

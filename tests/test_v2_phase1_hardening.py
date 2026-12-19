@@ -238,3 +238,75 @@ def test_cypher_guard_blocks_remove_clause():
 
     assert validate_readonly_cypher("MATCH (n) REMOVE n.x RETURN n") is not None
     assert validate_readonly_cypher("MATCH (n) RETURN n.xremove") is None
+
+
+# --- Consolidation A1: unified symbol resolution (qualname / leaf / ticket) ---
+
+
+def _a1_repo(tmp_path: Path) -> Path:
+    repo = tmp_path / "repo"
+    (repo / "pkg").mkdir(parents=True)
+    (repo / "pkg" / "core.py").write_text(
+        "class Context:\n"
+        "    def GetInt16(self):\n"
+        "        return 1\n"
+        "    def helper(self):\n"
+        "        return self.GetInt16()\n"
+        "def standalone():\n"
+        "    return Context().GetInt16()\n",
+        encoding="utf-8",
+    )
+    (repo / "other.py").write_text(
+        "def helper():\n    return 2\n",
+        encoding="utf-8",
+    )
+    return repo
+
+
+def test_resolve_symbol_qualname_leaf_and_ticket(tmp_path: Path):
+    from infra.code_intel.impact_analyzer import resolve_symbol
+    from infra.code_intel.ontology_builder import build_ontology
+
+    graph = build_ontology(str(_a1_repo(tmp_path)))
+
+    matches, info = resolve_symbol(graph, "Context.GetInt16")
+    assert info["resolution"] == "qualname" and len(matches) == 1
+
+    matches, info = resolve_symbol(graph, "GetInt16")
+    assert info["resolution"] == "name" and len(matches) == 1
+
+    matches, info = resolve_symbol(graph, "helper")
+    assert info["ambiguous"] is True and len(matches) >= 2
+
+    matches, info = resolve_symbol(graph, "pkg/core.py:Context.helper")
+    assert info["resolution"] == "file_ticket" and len(matches) == 1
+
+    matches, info = resolve_symbol(graph, "no_such_symbol_xyz")
+    assert matches == [] and info["resolution"] == "unresolved"
+
+
+def test_verify_claim_symbol_exists_accepts_qualname(tmp_path: Path):
+    from infra.code_intel.claim_verifier import verify_claim
+    from infra.code_intel.ontology_builder import build_ontology
+
+    graph = build_ontology(str(_a1_repo(tmp_path)))
+    res = verify_claim(graph, "symbol_exists", "Context.GetInt16")
+    assert res["verdict"] == "CONFIRMED"
+    assert res["resolution"]["resolution"] == "qualname"
+    res_leaf = verify_claim(graph, "symbol_exists", "GetInt16")
+    assert res_leaf["verdict"] == "CONFIRMED"
+
+
+def test_impact_and_explain_carry_resolution_metadata(tmp_path: Path):
+    from infra.code_intel import explain_symbol
+    from infra.code_intel.impact_analyzer import analyze_impact
+    from infra.code_intel.ontology_builder import build_ontology
+
+    graph = build_ontology(str(_a1_repo(tmp_path)))
+    impact = analyze_impact(graph, "Context.GetInt16")
+    assert impact.resolution["resolution"] == "qualname"
+    payload = impact.to_dict()
+    assert payload["resolution"]["resolution"] == "qualname"
+    explained = explain_symbol(graph, "Context.GetInt16")
+    assert explained["resolution"]["resolution"] == "qualname"
+    assert explained["impact"]["resolution"]["resolution"] == "qualname"
