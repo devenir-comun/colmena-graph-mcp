@@ -26,7 +26,7 @@ Colmena indexes a repository into a reconstructible graph (Python AST; comment/s
 
 ## Validity envelope by language
 
-Call-edge precision/recall vs SCIP/LSP oracles `[measured, N=10 pinned repos, docs/validation/v2/e1_powered.json]`; symbol extraction on an adversarial hand-labelled corpus `[measured, 408 files, docs/validation/v2/e7_results.json]`. Pooled per language; per-repo variance is large (see JSON).
+Call-edge precision/recall vs SCIP/LSP oracles `[measured, N=10 pinned repos, docs/validation/v2/e1_powered.json]`; symbol extraction on an adversarial hand-labelled corpus `[measured, N=408 files, docs/validation/v2/e7_results.json]`. Pooled per language; per-repo variance is large (see JSON).
 
 | Language | Parser | Call edges intra P/R | Call edges cross P/R | Extraction P/R (E7) |
 |---|---|---|---|---|
@@ -62,23 +62,23 @@ Claim labels: `[measured, N=…, CI]` powered · `[pilot, N=…]` small-N · `[d
 
 | Check | Result |
 |---|---|
-| External call-graph truth (SCIP, 10 repos) | TS cross-file precision **0.48** pooled (zod 0.50, trpc 0.51); Go cross 0.53; Python pooled 0.27 (click 0.04, rich 0.68) `[measured, docs/validation/v2/e1_powered.json]` |
-| Impact ranking walk-forward (8 repos, ~95 commits each) | Colmena ≥ PageRank MRR in 8/8 repos (significant in 5/8); **BM25 beats Colmena MRR on gin/fastapi/axum** `[measured, docs/validation/v2/e4_ranking_ablation.json]` |
-| `pack_context` vs Aider RepoMap (6 repos × ~24 commits) | Colmena recall + touched-token precision higher at nearly all budgets 1k–8k; a trivial seed+imports baseline beats Colmena on precision `[measured, docs/validation/v2/e5_pack_context.json]` |
-| `verify_claim` vs external truth (SCIP labels) | **77%** correct (100 claims, leaf-name targets, the documented form) `[measured, docs/validation/v2/e10_verify_claim_external.json]` |
-| Parser extraction (adversarial corpus) | Leaf P/R 0.95–1.00 across 8 languages `[measured, 408 files, docs/validation/v2/e7_results.json]` |
+| External call-graph truth (SCIP, N=10 repos) | TS cross-file precision **0.48** pooled (zod 0.50, trpc 0.51); Go cross 0.53; Python pooled 0.27 (click 0.04, rich 0.68) `[measured, N=10 repos, docs/validation/v2/e1_powered.json]` |
+| Impact ranking walk-forward (8 repos, ~95 commits each) | Colmena ≥ PageRank MRR in 8/8 repos (significant in 5/8); **BM25 beats Colmena MRR on gin/fastapi/axum** `[measured, N=8 repos, docs/validation/v2/e4_ranking_ablation.json]` |
+| `pack_context` vs Aider RepoMap (6 repos × ~24 commits) | Colmena recall + touched-token precision higher at nearly all budgets 1k–8k; a trivial seed+imports baseline beats Colmena on precision `[measured, N=6 repos, docs/validation/v2/e5_pack_context.json]` |
+| `verify_claim` vs external truth (SCIP labels) | **77%** correct (100 claims, leaf-name targets, the documented form) `[measured, N=100 claims, docs/validation/v2/e10_verify_claim_external.json]` |
+| Parser extraction (adversarial corpus) | Leaf P/R 0.95–1.00 across 8 languages `[measured, N=408 files, docs/validation/v2/e7_results.json]` |
 | Regression test selection (revert-the-fix) | gin: 10/10 confirmed bugs caught at depth ≥1 with ~74% suite reduction `[pilot, N=10, docs/validation/v2/e2_rts_pilot.json]` |
-| Footprint | 6 base packages; `tools/list` schemas 4,710 tokens curated (14 tools) `[measured, docs/VALIDATION.md §3.1b]` |
+| Footprint | 6 base packages; `tools/list` schemas 4,710 tokens curated (14 tools) `[measured, N=1 measurement, docs/validation/mcp_tools_tokens_2026-12-17.json]` |
 
 Pending at time of writing: E3 agentic multi-hop (tokens/turns vs native and @sdsrs/code-graph) and E8 scale — numbers land here only when measured.
 
 ## Known limits & negative results
 
-- **Scoped TS resolution did not pass its gate.** Imports-scoped variants gained +14pp cross-file precision at neutral recall (pooled TS), short of the pre-registered +15pp; not merged. The resolver still falls back to repo-wide name matching, which produces ghost callers (E1 sampling: e.g. click test helpers bound across files).
-- **Ranking:** PageRank beats Colmena on Recall@8 in trpc at powered N (MRR still Colmena's); BM25 beats Colmena MRR significantly on gin/fastapi/axum. A Colmena+PageRank hybrid did not pass its holdout gate → not merged.
-- **`pack_context` precision:** the trivial seed+direct-imports baseline beats Colmena's touched-token precision on every repo/budget (E5). Colmena's advantage is recall at low budgets and neighbour relevance, not precision.
-- **`verify_claim` resolution gap:** qualified targets (`Context.GetInt16`) usually fail to resolve — `_search_nodes`/`symbol_exists` match leaf names only (E10 diagnostic arm 5/26). Use leaf symbol names.
-- **Mutation testing:** frozen-population score **0.5333** vs pre-registered gate **0.70** → `FAIL` (ADR-004). Hunk-level selection is not promoted; file-level lost zero kills in every recorded run.
+- **Scoped TS resolution did not pass its gate.** Imports-scoped variants gained +14pp cross-file precision at neutral recall (pooled TS, N=4 repos), short of the pre-registered +15pp; not merged. The resolver still falls back to repo-wide name matching, which produces ghost callers (E1 sampling: e.g. click test helpers bound across files). `[measured, N=4 repos, docs/validation/v2/e1_powered.json]`
+- **Ranking:** PageRank beats Colmena on Recall@8 in trpc at powered N (N=95 commits); BM25 beats Colmena MRR significantly on gin/fastapi/axum (N=8 repos). A Colmena+PageRank hybrid did not pass its holdout gate → not merged. `[measured, N=8 repos, docs/validation/v2/e4_ranking_ablation.json]`
+- **`pack_context` precision:** the trivial seed+direct-imports baseline beats Colmena's touched-token precision on every repo/budget (N=6 repos). Colmena's advantage is recall at low budgets and neighbour relevance, not precision. `[measured, N=6 repos, docs/validation/v2/e5_pack_context.json]`
+- **`verify_claim` resolution gap:** qualified targets (`Context.GetInt16`) usually fail to resolve — `_search_nodes`/`symbol_exists` match leaf names only (E10 diagnostic arm 5/26, N=26 claims). Use leaf symbol names. `[measured, N=26 claims, docs/validation/v2/e10_verify_claim_external.json]`
+- **Mutation testing:** frozen-population score **0.5333** vs pre-registered gate **0.70** → `FAIL` (ADR-004, N=240 mutants). Hunk-level selection is not promoted; file-level lost zero kills in every recorded run. `[measured, N=240 mutants, docs/validation/v2/e6_mutation_postmortem.md]`
 - **Zod RTS at default depth (historic):** 5/12 confirmed bugs at `max_depth=2`; depth 4 reaches 12/12 at much lower reduction. `[pilot, docs/VALIDATION.md §2.2]`
 - **Pilots are pilots:** RepoMap head-to-head historic runs, GitNexus/Serena/codebase-memory comparisons, and the E2 gin/click RTS numbers above are small-N; E2 powered runs for zod/axum and the pytest-testmon replica are not yet measured.
 - **RSPM:** archived experimental/optional per ADR-002 (not shipped).

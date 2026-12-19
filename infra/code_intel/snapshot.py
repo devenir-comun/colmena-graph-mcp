@@ -82,6 +82,18 @@ def _graph_stats(graph: OntologyGraph) -> dict[str, int]:
     }
 
 
+def _snapshot_checksum(snapshot: dict[str, Any]) -> str:
+    """SHA-256 over the canonical JSON of graph+source (integrity, not authenticity)."""
+    payload = {
+        "schema": snapshot.get("schema"),
+        "source": snapshot.get("source", {}),
+        "graph": snapshot.get("graph", {}),
+        "stats": snapshot.get("stats", {}),
+    }
+    raw = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
 def export_snapshot(
     graph: OntologyGraph,
     *,
@@ -101,7 +113,7 @@ def export_snapshot(
         }
         for mod in graph.modules
     ]
-    return {
+    snapshot = {
         "schema": SNAPSHOT_SCHEMA,
         "created_at": datetime.now(timezone.utc).isoformat(),
         "source": {
@@ -119,6 +131,8 @@ def export_snapshot(
             "built_at": graph.built_at,
         },
     }
+    snapshot["checksum_sha256"] = _snapshot_checksum(snapshot)
+    return snapshot
 
 
 def write_snapshot(snapshot: dict[str, Any], path: str | Path) -> Path:
@@ -186,6 +200,16 @@ def read_snapshot(path: str | Path) -> dict[str, Any]:
         raise ValueError("snapshot graph missing")
     if not isinstance(graph.get("nodes"), dict) or not isinstance(graph.get("edges"), list):
         raise ValueError("snapshot graph nodes/edges invalid")
+    # Consolidation A3: integrity checksum (tamper-evidence, not authenticity).
+    # Snapshots written before A3 have no checksum: accept and mark, so old
+    # files keep loading while new ones are verified.
+    expected = data.get("checksum_sha256")
+    if expected:
+        if _snapshot_checksum(data) != expected:
+            raise ValueError("snapshot checksum mismatch (tampered or corrupt)")
+        data["_checksum_verified"] = True
+    else:
+        data["_checksum_verified"] = False
     return data
 
 
@@ -196,6 +220,13 @@ def snapshot_metadata(snapshot: dict[str, Any]) -> dict[str, Any]:
         "created_at": snapshot.get("created_at"),
         "source": snapshot.get("source", {}),
         "stats": snapshot.get("stats", {}),
+        "checksum_sha256": snapshot.get("checksum_sha256"),
+        "checksum_verified": snapshot.get("_checksum_verified"),
+        "trust_note": (
+            "checksum is integrity-only (tamper evidence); snapshot "
+            "freshness uses a stat fingerprint and is not authenticity "
+            "(REVIEW F10/F11)"
+        ),
     }
 
 

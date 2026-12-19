@@ -1434,7 +1434,66 @@ async def get_system_health(
         result["ontology_error"] = _ONTOLOGY_ERROR or "unknown"
     if graph and isinstance(result.get("ladybug_nodes"), int):
         result["ladybug_matches_ontology"] = result["ladybug_nodes"] == graph.node_count
+    # Consolidation A2: graph quality + freshness surface so callers can
+    # judge trust without trusting headline counts.
+    result["graph_quality"] = _graph_quality_summary(graph) if graph else {
+        "freshness": "unknown",
+        "note": "ontology not built",
+    }
+    result["coverage"] = _coverage_status(os.path.join(_data_dir(), "coverage_contexts.json"))
     return _render_json(result, compact=compact, max_tokens=max_tokens)
+
+
+def _graph_quality_summary(graph: Any) -> dict[str, Any]:
+    """Counts that make call-graph trust explicit (A2).
+
+    ``resolution`` splits call edges by endpoint node type: both endpoints
+    known functions (``resolved``) vs edges touching missing/unknown nodes
+    (``unresolved``). Ambiguous leaf names and the stat-fingerprint caveat
+    are reported rather than hidden.
+    """
+    nodes = graph.nodes
+    resolved = 0
+    unresolved = 0
+    for e in graph.edges:
+        if not isinstance(e, dict) or e.get("type") != "calls":
+            continue
+        src = nodes.get(str(e.get("from")))
+        dst = nodes.get(str(e.get("to")))
+        if (
+            isinstance(src, dict) and isinstance(dst, dict)
+            and src.get("type") == "function" and dst.get("type") == "function"
+        ):
+            resolved += 1
+        else:
+            unresolved += 1
+    from collections import Counter
+
+    leaf_counts = Counter(
+        str(n.get("name", "")).lower()
+        for n in nodes.values()
+        if isinstance(n, dict) and n.get("type") == "function" and n.get("name")
+    )
+    ambiguous = sum(1 for c in leaf_counts.values() if c > 1)
+    try:
+        fp_now = _source_fingerprint()
+        freshness = "fresh" if fp_now == _ONTOLOGY_FINGERPRINT else "stale"
+    except Exception:
+        freshness = "unknown"
+    return {
+        "source": _ONTOLOGY_SOURCE or "unknown",
+        "freshness": freshness,
+        "fingerprint_note": (
+            "stat fingerprint (rel:size:mtime_ns); same-size edits within "
+            "one mtime tick can go undetected (REVIEW F10)"
+        ),
+        "calls_total": resolved + unresolved,
+        "calls_resolved": resolved,
+        "calls_unresolved": unresolved,
+        "unresolved_rate": round(unresolved / (resolved + unresolved), 4)
+        if (resolved + unresolved) else 0.0,
+        "ambiguous_leaf_names": ambiguous,
+    }
 
 
 _READ_MAX_BYTES = 10 * 1024 * 1024

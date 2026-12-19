@@ -310,3 +310,61 @@ def test_impact_and_explain_carry_resolution_metadata(tmp_path: Path):
     explained = explain_symbol(graph, "Context.GetInt16")
     assert explained["resolution"]["resolution"] == "qualname"
     assert explained["impact"]["resolution"]["resolution"] == "qualname"
+
+
+# --- Consolidation A2/A3: health quality surface + snapshot checksum ---
+
+
+def test_graph_quality_summary_counts_unresolved_and_ambiguous(tmp_path: Path):
+    import app.mcp_server_full as srv
+
+    repo = _a1_repo(tmp_path)
+    srv._PROJECT_ROOT = str(repo)
+
+    from infra.code_intel.ontology_builder import build_ontology
+
+    graph = build_ontology(str(repo))
+    summary = srv._graph_quality_summary(graph)
+    assert summary["calls_total"] >= 1
+    assert summary["unresolved_rate"] < 1.0
+    assert summary["ambiguous_leaf_names"] >= 1  # helper in 2 files
+    assert "stat fingerprint" in summary["fingerprint_note"]
+
+
+def test_snapshot_checksum_verifies_and_detects_tamper(tmp_path: Path):
+    from infra.code_intel.ontology_builder import build_ontology
+    from infra.code_intel.snapshot import (
+        export_snapshot,
+        read_snapshot,
+        snapshot_metadata,
+        write_snapshot,
+    )
+
+    repo = _a1_repo(tmp_path)
+    graph = build_ontology(str(repo))
+    snap = export_snapshot(graph, repo_dir=repo)
+    assert "checksum_sha256" in snap
+    out = tmp_path / "s.json.gz"
+    write_snapshot(snap, out)
+    loaded = read_snapshot(out)
+    assert loaded["_checksum_verified"] is True
+    meta = snapshot_metadata(loaded)
+    assert meta["checksum_verified"] is True
+    assert "integrity-only" in meta["trust_note"]
+
+    tampered = tmp_path / "tampered.json.gz"
+    bad = json.loads(loaded.__class__ and "{}") or dict(loaded)
+    bad = dict(loaded)
+    bad.pop("_checksum_verified", None)
+    bad["graph"] = dict(bad["graph"])
+    bad["graph"]["nodes"] = dict(bad["graph"]["nodes"])
+    # flip one node name without updating checksum
+    first_key = next(iter(bad["graph"]["nodes"]))
+    bad["graph"]["nodes"][first_key] = dict(bad["graph"]["nodes"][first_key])
+    bad["graph"]["nodes"][first_key]["name"] = "tampered_name"
+    write_snapshot(bad, tampered)
+    try:
+        read_snapshot(tampered)
+        raise AssertionError("tampered snapshot must raise checksum mismatch")
+    except ValueError as exc:
+        assert "checksum mismatch" in str(exc)
