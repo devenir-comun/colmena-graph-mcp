@@ -19,6 +19,7 @@ import argparse
 import json
 import platform
 import random
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -157,11 +158,83 @@ def measure(root: Path, meta: dict) -> dict:
     }
 
 
+def measure_indocker(root: Path, meta: dict, workdir: Path, image: str, cpus: str, memory: str) -> dict:
+    """Run the in-process measurement inside a capped Docker container.
+
+    The repo copy already lives under ``workdir`` on the host; mount it
+    read-only and run the same build/query probes with limits applied,
+    so scale numbers never come from an uncapped host run.
+    """
+    name = f"colmena-e8-{root.name}"
+    code = (
+        "import sys, json, time, resource\n"
+        "sys.path.insert(0, '/work')\n"
+        "from infra.code_intel.ontology_builder import build_ontology\n"
+        "from infra.code_intel.snapshot import export_snapshot, source_fingerprint, write_snapshot\n"
+        "from infra.code_intel.impact_analyzer import analyze_impact, rank_file_impact\n"
+        "import random, statistics\n"
+        "root=sys.argv[1]\n"
+        "t0=time.perf_counter()\n"
+        "g=build_ontology(root)\n"
+        "cold=time.perf_counter()-t0\n"
+        "rss=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss\n"
+        "snap=export_snapshot(g, repo_dir=root, source_signature=source_fingerprint(root))\n"
+        "tw=time.perf_counter()\n"
+        "write_snapshot(snap, '/tmp/snap.json.gz')\n"
+        "snap_s=time.perf_counter()-tw\n"
+        "import os\n"
+        "snap_b=os.path.getsize('/tmp/snap.json.gz')\n"
+        "rng=random.Random(20261218)\n"
+        "fns=[str(n.get('name')) for n in g.nodes.values() if n.get('type')=='function' and n.get('name')]\n"
+        "files=[str(n.get('name')) for n in g.nodes.values() if n.get('type')=='file' and n.get('name')]\n"
+        "def pct(xs,p):\n"
+        "    xs=sorted(xs); return round(xs[min(len(xs)-1,int(p/100*len(xs)))],4) if xs else None\n"
+        "imp=[]\n"
+        "for s in rng.sample(fns, min(12,len(fns))):\n"
+        "    t=time.perf_counter(); analyze_impact(g,s,max_depth=2); imp.append((time.perf_counter()-t)*1000)\n"
+        "rnk=[]\n"
+        "for f in rng.sample(files, min(12,len(files))):\n"
+        "    t=time.perf_counter(); rank_file_impact(g,f,top_k=8,live_files=set(files),semantic_backfill=False); rnk.append((time.perf_counter()-t)*1000)\n"
+        "print(json.dumps({'seconds':round(cold,3),'nodes':g.node_count,'edges':g.edge_count,'rss_kb':rss,"
+        "'snapshot_bytes':snap_b,'snapshot_write_seconds':round(snap_s,3),"
+        "'impact_p50':pct(imp,50),'impact_p95':pct(imp,95),'rank_p50':pct(rnk,50),'rank_p95':pct(rnk,95)}))\n"
+    )
+    cmd = [
+        "docker", "run", "--rm", "--name", name,
+        "--cpus", cpus, "--memory", memory,
+        "-v", f"{workdir}:/data:ro",
+        "-v", f"{Path(__file__).resolve().parents[1]}:/work:ro",
+        "-w", "/work",
+        image, "sh", "-lc",
+        "pip install -q -e /work >/dev/null 2>&1; exec python3 -c " + json.dumps(code) + f" /data/{root.name}",
+    ]
+    t0 = time.time()
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=3600)
+        last = [ln for ln in (r.stdout or "").splitlines() if ln.strip().startswith("{")]
+        result = json.loads(last[-1]) if last else {}
+        err = (r.stderr or "")[-500:] if r.returncode != 0 else None
+    except Exception as exc:
+        result, err = {}, f"{type(exc).__name__}: {exc}"
+    return {
+        **meta,
+        "measurement": "docker-capped",
+        "docker": {"image": image, "cpus": cpus, "memory": memory, "returncode": err is None},
+        "result": result,
+        "error": err,
+        "seconds_total": round(time.time() - t0, 1),
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--sizes", default="1000,10000,50000")
     ap.add_argument("--workdir", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--docker", action="store_true", help="run measurements in capped Docker")
+    ap.add_argument("--image", default="python:3.12-slim")
+    ap.add_argument("--cpus", default="2")
+    ap.add_argument("--memory", default="8g")
     args = ap.parse_args()
     work = Path(args.workdir)
     work.mkdir(parents=True, exist_ok=True)
@@ -170,9 +243,12 @@ def main() -> int:
         root = work / f"tree{size}"
         meta = generate(root, size)
         print(f"[{size}] generated {meta['by_language']}", flush=True)
-        r = measure(root, meta)
+        if args.docker:
+            r = measure_indocker(root, meta, work, args.image, args.cpus, args.memory)
+        else:
+            r = measure(root, meta)
         results.append(r)
-        print(f"[{size}] done nodes={r['nodes']} snapshot={r['snapshot_bytes']}", flush=True)
+        print(f"[{size}] done nodes={r.get('nodes')}", flush=True)
     out = {
         "experiment": "E8",
         "claim_label": "measured (synthetic corpora; timings host-relative)",
