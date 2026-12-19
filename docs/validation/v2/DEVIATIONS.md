@@ -69,6 +69,33 @@ test file, confirmation rule unchanged (transplanted tests fail on
 parent, pass at fix). Recorded before the powered run; pilot results
 remain labelled pilot.
 
+## 2026-12-19 — E1b scoped binding maps: gate G1b NOT met (no default change)
+
+Binding-map scoping (direct imports + barrel expansion ≤3 hops, ambiguous
+bare names refused) measured on the identical E1 TS/Python repos/oracles
+(raw: `e1b_scoped_raw.json` vs baseline `e1_powered_raw.json`):
+
+| Language | Cross P baseline → scoped | Cross R baseline → scoped | Ghost baseline → scoped |
+|---|---:|---:|---:|
+| TS pooled (4 repos) | 0.482 → **0.604** | 0.693 → 0.737 | — |
+| zod | 0.505 → 0.672 | 0.795 → 0.892 | 0.256 → 0.182 |
+| trpc | 0.509 → 0.591 | 0.581 → 0.572 | 0.283 → 0.221 |
+| axios | 0.155 → 0.215 | 0.721 → 0.884 | 0.143 → 0.124 |
+| preact | 0.738 → 0.794 | 0.861 → 0.750 | 0.115 → 0.076 |
+| Python pooled (2) | 0.267 → **0.276** | 0.632 → 0.636 | — |
+| click | 0.041 → 0.043 | 0.855 → 0.855 | 0.592 → 0.717 |
+| rich | 0.599 → 0.612 | 0.615 → 0.620 | 0.332 → 0.326 |
+
+Gate G1b (TS ≥0.75, Py ≥0.65, ghost ≤10%) **not met**. Python barely moves:
+its ghost mass is receiver-method calls (`obj.m()`) whose binding needs
+receiver types, which name+import scoping cannot supply — the remaining
+TS FP mass is likewise receiver-heavy. Scoped mode stays behind
+`COLMENA_SCOPED_RESOLUTION` (default off); enabling it is an operator
+choice trading ghost edges for unresolved ones. Per PREREGISTRATION-v2.1,
+further variant tuning against this test set stops here: the next
+semantic step requires receiver/type information (LSP/SCIP sidecar),
+costed separately.
+
 ## 2026-12-18 — E3 agent model changed to OpenCode Go DeepSeek V4.1 Flash
 
 Per campaign owner instruction (2026-12-18), the E3 agent provider is

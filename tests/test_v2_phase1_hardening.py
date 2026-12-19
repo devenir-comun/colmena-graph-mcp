@@ -312,6 +312,48 @@ def test_impact_and_explain_carry_resolution_metadata(tmp_path: Path):
     assert explained["impact"]["resolution"]["resolution"] == "qualname"
 
 
+def test_scoped_resolution_flag_off_binds_globally_flag_on_restricts(
+    tmp_path: Path, monkeypatch
+):
+    """E1b: with COLMENA_SCOPED_RESOLUTION on, a bare ambiguous name with no
+    in-scope candidate must not produce a ghost edge; with it off, legacy
+    behaviour is preserved."""
+    from infra.code_intel.ontology_builder import build_ontology
+
+    repo = tmp_path / "repo"
+    (repo / "pkg").mkdir(parents=True)
+    (repo / "pkg" / "a.py").write_text(
+        "def helper():\n    return 'a'\n", encoding="utf-8"
+    )
+    (repo / "pkg" / "b.py").write_text(
+        "def helper():\n    return 'b'\n", encoding="utf-8"
+    )
+    (repo / "caller.py").write_text(
+        "def caller():\n    return helper()\n", encoding="utf-8"
+    )
+
+    def call_targets(graph) -> list[str]:
+        fn_by_id = {
+            nid: n for nid, n in graph.nodes.items() if n.get("type") == "function"
+        }
+        out = []
+        for e in graph.edges:
+            if isinstance(e, dict) and e.get("type") == "calls":
+                src = fn_by_id.get(str(e.get("from")), {})
+                dst = fn_by_id.get(str(e.get("to")), {})
+                if src.get("name") == "caller":
+                    out.append(f"{dst.get('file')}:{dst.get('qualname')}")
+        return sorted(out)
+
+    monkeypatch.delenv("COLMENA_SCOPED_RESOLUTION", raising=False)
+    off = build_ontology(str(repo))
+    assert call_targets(off), "legacy mode should bind helper somewhere"
+
+    monkeypatch.setenv("COLMENA_SCOPED_RESOLUTION", "1")
+    on = build_ontology(str(repo))
+    assert call_targets(on) == [], "scoped mode must refuse ambiguous ghost binding"
+
+
 # --- Consolidation A2/A3: health quality surface + snapshot checksum ---
 
 

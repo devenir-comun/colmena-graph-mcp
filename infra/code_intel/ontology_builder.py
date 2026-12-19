@@ -1372,11 +1372,19 @@ def _resolve_call_target(
     file_fn_lookup: dict[str, dict[str, list[str]]],
     fn_lookup: dict[str, list[str]],
     nodes: dict[str, dict],
+    allowed_ids: set[str] | None = None,
 ) -> str | None:
     """Resolve calls deterministically, preferring lexical/local and same-module candidates.
 
     ``self.X`` / ``cls.X`` / ``this.X`` call tokens prefer methods defined
     on the caller's own class before falling back to bare-name resolution.
+
+    ``allowed_ids`` (E1b scoped binding maps, `COLMENA_SCOPED_RESOLUTION`):
+    when given, the global candidate pool is restricted to functions bound
+    by the caller file's imports (direct imports plus barrel re-export
+    expansion). Ambiguous bare names with no in-scope candidate resolve to
+    None instead of binding to an unrelated same-named function; a
+    repo-unique bare name still resolves.
     """
     def ordered(candidates: list[str]) -> list[str]:
         return list(dict.fromkeys(candidates))
@@ -1405,6 +1413,16 @@ def _resolve_call_target(
 
     local = [cid for cid in file_fn_lookup.get(caller_file_key, {}).get(target_name, []) if cid != fid]
     candidates = [cid for cid in fn_lookup.get(target_name, []) if cid != fid]
+    if allowed_ids is not None:
+        scoped = [cid for cid in candidates if cid in allowed_ids]
+        if scoped:
+            candidates = scoped
+        elif len(candidates) != 1 or receiver:
+            # Ambiguous name with no in-scope candidate: refuse to bind
+            # to an arbitrary same-named function elsewhere (ghost edge).
+            # A repo-unique bare name survives as the sole candidate;
+            # receiver calls (obj.m()) get no unique fallback.
+            candidates = []
 
     if receiver:
         caller_norm = norm_qual(str(nodes.get(fid, {}).get("qualname", "")))
@@ -1546,12 +1564,80 @@ def build_ontology(
         if result.references:
             pending_refs.append((nid, node_path, mod_name, list(result.references)))
 
+    # E1b scoped binding maps (COLMENA_SCOPED_RESOLUTION=1): restrict
+    # cross-file candidates to functions in files bound by this file's
+    # imports, expanded through re-export barrels up to 3 hops. TS uses
+    # the same file-resolution machinery as IMPORTS_FILE edges; Python
+    # uses module-path resolution against indexed files. Other languages
+    # keep the legacy local/same-module/global policy.
+    _scoped_allowed: dict[str, set[str]] = {}
+    _scoped_on = os.environ.get("COLMENA_SCOPED_RESOLUTION", "").strip().lower() in {
+        "1", "true", "yes", "on",
+    }
+    _scoped_langs = {"typescript", "javascript", "python"}
+    _scoped_keys = {
+        fp for fp, res in parsed.items() if res.language in _scoped_langs
+    }
+    if _scoped_on and _scoped_keys:
+        _file_paths = {
+            nid: str(node.get("name", ""))
+            for nid, node in graph.nodes.items()
+            if node.get("type") == "file"
+        }
+        _mod_to_fid = _module_file_index_from_paths(_file_paths)
+        _ts_packages = _build_ts_package_index(_file_paths, root_dir)
+        _project_modules = {
+            str(node.get("name", ""))
+            for node in graph.nodes.values()
+            if node.get("type") == "module"
+        }
+        _fid_to_key = {_node_id("file", k): k for k in file_fn_lookup}
+        _targets_cache: dict[str, list[str]] = {}
+
+        def _targets_of(_fp2: str) -> list[str]:
+            if _fp2 not in _targets_cache:
+                _fid2 = _node_id("file", _fp2)
+                _rel2 = str(graph.nodes.get(_fid2, {}).get("name", "")).replace("\\", "/")
+                _t2, _m2 = _resolve_file_dependencies(
+                    _fid2, _rel2, imports_map.get(_fp2, []), _mod_to_fid,
+                    _project_modules, file_paths=_file_paths, root_dir=root_dir,
+                    rust_index=None, ts_packages=_ts_packages,
+                )
+                _targets_cache[_fp2] = _t2
+            return _targets_cache[_fp2]
+
+        for _fp in _scoped_keys:
+            _f_id = _node_id("file", _fp)
+            _seen_files = {_f_id}
+            _frontier = [_f_id]
+            for _hop in range(3):
+                _next: list[str] = []
+                for _cur in _frontier:
+                    _cur_key = _fid_to_key.get(_cur)
+                    if not _cur_key:
+                        continue
+                    for _t in _targets_of(_cur_key):
+                        if _t not in _seen_files:
+                            _seen_files.add(_t)
+                            _next.append(_t)
+                _frontier = _next
+                if not _frontier:
+                    break
+            _allowed: set[str] = set()
+            for _tfid in _seen_files:
+                _tkey = _fid_to_key.get(_tfid)
+                if _tkey:
+                    for _ids in file_fn_lookup.get(_tkey, {}).values():
+                        _allowed.update(_ids)
+            _scoped_allowed[_fp] = _allowed
+
     for fid, node_path, mod_name, calls in pending_calls:
         for call_name in calls:
             if not call_name or (call_name.startswith("__") and call_name.endswith("__")):
                 continue
             target_id = _resolve_call_target(
-                call_name, node_path, mod_name, fid, file_fn_lookup, fn_lookup, graph.nodes
+                call_name, node_path, mod_name, fid, file_fn_lookup, fn_lookup, graph.nodes,
+                allowed_ids=_scoped_allowed.get(node_path),
             )
             if target_id and target_id != fid:
                 graph.edges.append({"from": fid, "to": target_id, "type": "calls"})
