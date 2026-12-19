@@ -45,7 +45,8 @@ SEED = 20261218
 RESAMPLES = 10_000
 BURN_IN = 20
 HOLDOUT = ("fastapi", "trpc")
-ARMS = ("colmena", "colmena_ast_only", "pagerank", "bm25", "degree", "hybrid_rrf")
+ARMS = ("colmena", "colmena_ast_only", "pagerank", "bm25", "degree", "hybrid_rrf",
+        "rrf_graph_bm25", "w_fusion_50_50", "w_fusion_70_30")
 
 
 def _ndcg8(ranked, gt, k=8):
@@ -76,6 +77,15 @@ def _rrf(lists: list[list[str]], k=60, limit=16):
     for lst in lists:
         for i, f in enumerate(lst, 1):
             scores[f] = scores.get(f, 0.0) + 1.0 / (k + i)
+    return [f for f, _ in sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))[:limit]]
+
+
+def _weighted_fusion(ranked_lists: list[list[str]], weights: list[float], limit=16):
+    """Weighted RRF: score = sum_j w_j / (60 + rank_j). Missing = 0."""
+    scores: dict[str, float] = {}
+    for lst, w in zip(ranked_lists, weights, strict=True):
+        for i, f in enumerate(lst, 1):
+            scores[f] = scores.get(f, 0.0) + w / (60 + i)
     return [f for f, _ in sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))[:limit]]
 
 
@@ -184,10 +194,14 @@ def evaluate(repo_name: str, repo: Path, n_commits: int) -> dict:
                 bm = [f for f, _s in bm25.search(bm25.tokens_for(seed), limit=16, exclude={seed})]
                 degree = [f for f in degree_order if f != seed][:16]
                 hybrid = _rrf([colmena, pagerank])
+                rrf_gb = _rrf([colmena, bm])
+                w5050 = _weighted_fusion([colmena, bm], [0.5, 0.5])
+                w7030 = _weighted_fusion([colmena, bm], [0.7, 0.3])
                 for arm, ranked in (
                     ("colmena", colmena), ("colmena_ast_only", ast_only),
                     ("pagerank", pagerank), ("bm25", bm), ("degree", degree),
-                    ("hybrid_rrf", hybrid),
+                    ("hybrid_rrf", hybrid), ("rrf_graph_bm25", rrf_gb),
+                    ("w_fusion_50_50", w5050), ("w_fusion_70_30", w7030),
                 ):
                     arm_metrics[arm].append(_metrics([f for f in ranked if f != seed], gt))
             if all(arm_metrics[a] for a in ARMS):
@@ -209,7 +223,8 @@ def evaluate(repo_name: str, repo: Path, n_commits: int) -> dict:
             for k in per_commit[0][arm]
         }
     comparisons = {}
-    for other in ("pagerank", "bm25", "degree", "colmena_ast_only", "hybrid_rrf"):
+    for other in ("pagerank", "bm25", "degree", "colmena_ast_only", "hybrid_rrf",
+                  "rrf_graph_bm25", "w_fusion_50_50", "w_fusion_70_30"):
         comparisons[f"colmena_minus_{other}"] = {
             metric: _bootstrap_ci(
                 [c["colmena"][metric] - c[other][metric] for c in per_commit], rng
@@ -262,12 +277,39 @@ def main() -> int:
                 "recall8_hybrid_minus_colmena": round(
                     r["arms"]["hybrid_rrf"]["recall@8"] - r["arms"]["colmena"]["recall@8"], 4),
             }
+    # Gate G4b diagnostic (consolidation): fusions vs best single baseline.
+    g4b = {}
+    for r in results:
+        if r["repo"] not in HOLDOUT or not r["arms"]:
+            continue
+        arms = r["arms"]
+        best_single = max(
+            ("colmena", "bm25", "pagerank"),
+            key=lambda a: arms[a]["mrr"] if arms.get(a) else -1,
+        )
+        entry = {"best_single_baseline": best_single}
+        for fusion in ("rrf_graph_bm25", "w_fusion_50_50", "w_fusion_70_30"):
+            if not arms.get(fusion):
+                continue
+            ci_key = f"colmena_minus_{fusion}"
+            mrr_ci = r["paired_bootstrap_ci95_colmena_minus"].get(ci_key, {}).get("mrr")
+            entry[fusion] = {
+                "mrr": arms[fusion]["mrr"],
+                "recall8": arms[fusion]["recall@8"],
+                "vs_best_single_mrr_delta": round(
+                    arms[fusion]["mrr"] - arms[best_single]["mrr"], 4),
+                "colmena_minus_fusion_mrr_ci95": mrr_ci,
+                "recall8_vs_colmena": round(
+                    arms[fusion]["recall@8"] - arms["colmena"]["recall@8"], 4),
+            }
+        g4b[r["repo"]] = entry
     out = {
-        "experiment": "E4",
-        "claim_label": "measured (walk-forward, paired bootstrap by commit)",
+        "experiment": "E4b",
+        "claim_label": "measured (walk-forward fusion ablation, holdout gate diagnostic)",
         "commits_target_per_repo": args.commits,
         "holdout_repos": list(HOLDOUT),
         "gate_G4_diagnostic": g4,
+        "gate_G4b_diagnostic": g4b,
         "per_repo": results,
     }
     p = Path(args.out)

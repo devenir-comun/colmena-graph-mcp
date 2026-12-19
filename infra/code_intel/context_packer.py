@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ast
+import os
 from pathlib import Path
 
 from infra.code_intel.impact_analyzer import rank_file_impact
@@ -171,35 +172,141 @@ def pack_context(
         else 0.0
     )
 
-    for item in ranked:
-        rel = str(item["file"]).replace("\\", "/")
-        if score_floor > 0.0 and float(item.get("score", 0.0) or 0.0) < score_floor:
-            filtered_by_score += 1
-            skipped += 1
-            continue
-        fpath = root / rel
-        try:
-            fpath.resolve().relative_to(root_resolved)
-        except ValueError:
-            skipped += 1
-            continue
-        if not fpath.is_file():
-            skipped += 1
-            continue
-        skel = _extract_skeleton(
-            fpath.read_text(encoding="utf-8", errors="replace"), str(fpath)
+    # E5b allocator (default since gate G5b passed): seed + direct imports
+    # first, then neighbours greedily by referenced-symbol density per
+    # token. COLMENA_PACKER=legacy restores the score-ordered loop below.
+    if os.environ.get("COLMENA_PACKER", "").strip().lower() != "legacy":
+        seed_id = next(
+            (
+                nid for nid, n in graph.nodes.items()
+                if n.get("type") == "file" and str(n.get("name", "")).replace("\\", "/") == norm_seed
+            ),
+            None,
         )
-        if not skel.strip():
-            skipped += 1
-            continue
-        block = f"\n### NEIGHBOR ({item.get('score', 0.0):.3f}): {rel}\n```python\n{skel}\n```\n"
-        btok = _estimate_tokens(block)
-        if used_tokens + btok > token_budget:
-            skipped += 1
-            continue
-        blocks.append(block)
-        used_tokens += btok
-        included.append({"file": rel, "score": item.get("score", 0.0), "tokens": btok})
+        name_by_id = {
+            nid: str(n.get("name", "")).replace("\\", "/")
+            for nid, n in graph.nodes.items() if n.get("type") == "file"
+        }
+        direct_imports = sorted(
+            name_by_id[str(e.get("to"))]
+            for e in graph.edges
+            if isinstance(e, dict) and e.get("type") == "imports_file"
+            and str(e.get("from")) == seed_id and str(e.get("to")) in name_by_id
+        )
+        scores = {
+            str(i["file"]).replace("\\", "/"): float(i.get("score", 0.0) or 0.0)
+            for i in ranked
+        }
+        syms_by_file: dict[str, set[str]] = {}
+        for n in graph.nodes.values():
+            if n.get("type") in {"function", "class"} and n.get("file") and n.get("name"):
+                syms_by_file.setdefault(
+                    str(n["file"]).replace("\\", "/"), set()
+                ).add(str(n["name"]))
+        seed_symbols = {
+            s for s in syms_by_file.get(norm_seed, set()) if len(s) > 2
+        }
+
+        def _alloc_block(rel: str) -> tuple[str, int] | None:
+            fpath = root / rel
+            try:
+                fpath.resolve().relative_to(root_resolved)
+            except ValueError:
+                return None
+            if not fpath.is_file():
+                return None
+            skel = _extract_skeleton(
+                fpath.read_text(encoding="utf-8", errors="replace"), str(fpath)
+            )
+            if not skel.strip():
+                return None
+            block = f"\n### NEIGHBOR ({scores.get(rel, 0.0):.3f}): {rel}\n```python\n{skel}\n```\n"
+            return block, _estimate_tokens(block)
+
+        candidate_order: list[str] = []
+        for rel in direct_imports:
+            if rel != norm_seed and rel not in candidate_order:
+                candidate_order.append(rel)
+        for item in ranked:
+            rel = str(item["file"]).replace("\\", "/")
+            if rel != norm_seed and rel not in candidate_order:
+                candidate_order.append(rel)
+
+        remaining = list(candidate_order)
+        while True:
+            best_rel, best_block, best_gain, best_tokens = None, "", 0.0, 0
+            for rel in remaining:
+                if score_floor > 0.0 and scores.get(rel, 0.0) and scores[rel] < score_floor and rel not in direct_imports:
+                    continue
+                got = _alloc_block(rel)
+                if got is None:
+                    continue
+                block, btok = got
+                if used_tokens + btok > token_budget:
+                    continue
+                hits = sum(1 for s in seed_symbols if s in block) if seed_symbols else 0
+                gain = hits / max(1, btok)
+                if gain > best_gain:
+                    best_rel, best_block, best_gain, best_tokens = rel, block, gain, btok
+            if best_rel is None:
+                # No symbol-density gain anywhere: fill remaining budget in
+                # ranked order (legacy behaviour) so low-overlap neighbours
+                # are not silently dropped.
+                for rel in remaining:
+                    if score_floor > 0.0 and scores.get(rel, 0.0) and scores[rel] < score_floor and rel not in direct_imports:
+                        filtered_by_score += 1
+                        continue
+                    got = _alloc_block(rel)
+                    if got is None:
+                        continue
+                    block, btok = got
+                    if used_tokens + btok > token_budget:
+                        continue
+                    blocks.append(block)
+                    used_tokens += btok
+                    included.append({"file": rel, "score": scores.get(rel, 0.0), "tokens": btok})
+                    remaining.remove(rel)
+                    break
+                else:
+                    break
+                continue
+            if score_floor > 0.0 and scores.get(best_rel, 0.0) and scores[best_rel] < score_floor and best_rel not in direct_imports:
+                filtered_by_score += 1
+            blocks.append(best_block)
+            used_tokens += best_tokens
+            included.append({"file": best_rel, "score": scores.get(best_rel, 0.0), "tokens": best_tokens})
+            remaining.remove(best_rel)
+        skipped = len(remaining)
+    else:
+        for item in ranked:
+            rel = str(item["file"]).replace("\\", "/")
+            if score_floor > 0.0 and float(item.get("score", 0.0) or 0.0) < score_floor:
+                filtered_by_score += 1
+                skipped += 1
+                continue
+            fpath = root / rel
+            try:
+                fpath.resolve().relative_to(root_resolved)
+            except ValueError:
+                skipped += 1
+                continue
+            if not fpath.is_file():
+                skipped += 1
+                continue
+            skel = _extract_skeleton(
+                fpath.read_text(encoding="utf-8", errors="replace"), str(fpath)
+            )
+            if not skel.strip():
+                skipped += 1
+                continue
+            block = f"\n### NEIGHBOR ({item.get('score', 0.0):.3f}): {rel}\n```python\n{skel}\n```\n"
+            btok = _estimate_tokens(block)
+            if used_tokens + btok > token_budget:
+                skipped += 1
+                continue
+            blocks.append(block)
+            used_tokens += btok
+            included.append({"file": rel, "score": item.get("score", 0.0), "tokens": btok})
 
     neighbor_tokens = sum(int(item.get("tokens", 0) or 0) for item in included)
     return {

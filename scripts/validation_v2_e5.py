@@ -129,6 +129,90 @@ def _seed_imports_arm(graph, snapshot, seed, touched, referenced, budgets):
     return out
 
 
+def _allocator_arm(graph, snapshot, seed, touched, referenced, budgets, cochange):
+    """E5b allocator: seed skeleton + direct imports first (seed+imports
+    skeleton), then Colmena neighbours ranked by marginal referenced-
+    symbol hits per token until budget. Deterministic greedy."""
+    from infra.code_intel.impact_analyzer import rank_file_impact
+
+    seed_path = snapshot / seed
+    seed_text = seed_path.read_text(encoding="utf-8", errors="replace") if seed_path.is_file() else ""
+    file_id_by_name = {
+        str(n.get("name", "")).replace("\\", "/"): nid
+        for nid, n in graph.nodes.items() if n.get("type") == "file"
+    }
+    seed_id = file_id_by_name.get(seed)
+    name_by_id = {v: k for k, v in file_id_by_name.items()}
+    live = set(file_id_by_name)
+    direct_imports = sorted(
+        name_by_id[str(e.get("to"))]
+        for e in graph.edges
+        if e.get("type") == "imports_file" and str(e.get("from")) == seed_id
+        and str(e.get("to")) in name_by_id
+    )
+    ranked = [
+        str(i.get("file", "")).replace("\\", "/")
+        for i in rank_file_impact(
+            graph, seed, cochange_matrix=cochange, top_k=32,
+            live_files=live, semantic_backfill=False,
+        )
+    ]
+    candidate_order: list[str] = []
+    for rel in direct_imports + ranked:
+        if rel != seed and rel not in candidate_order:
+            candidate_order.append(rel)
+
+    def skeleton_of(rel: str) -> str:
+        p = snapshot / rel
+        if not p.is_file():
+            return ""
+        text = _extract_skeleton(p.read_text(encoding="utf-8", errors="replace"), str(p))
+        return text or p.read_text(encoding="utf-8", errors="replace")[:2000]
+
+    out = {}
+    for budget in budgets:
+        max_chars = max(80, (budget // 2) * 4)
+        seed_block = f"### SEED: {seed}\n```\n{seed_text[:max_chars]}\n```"
+        used = _estimate_tokens(seed_block)
+        parts = [seed_block]
+        included: list[tuple[str, int]] = []
+        remaining = list(candidate_order)
+        while True:
+            best_rel, best_block, best_gain, best_tokens = None, "", 0.0, 0
+            for rel in remaining:
+                skel = skeleton_of(rel)
+                if not skel:
+                    continue
+                block = f"\n### {rel}\n```\n{skel}\n```"
+                t = _estimate_tokens(block)
+                if used + t > budget:
+                    continue
+                hits = brepo._symbol_hits(block, referenced) if referenced else 0
+                gain = hits / max(1, t)
+                if gain > best_gain:
+                    best_rel, best_block, best_gain, best_tokens = rel, block, gain, t
+            if best_rel is None:
+                break
+            parts.append(best_block)
+            included.append((best_rel, best_tokens))
+            used += best_tokens
+            remaining.remove(best_rel)
+        text = "".join(parts)
+        total = _rough_tokens(text)
+        touched_tokens = sum(t for rel, t in included if rel in touched)
+        seed_tokens = _rough_tokens(seed_block)
+        out[budget] = {
+            "symbol_recall": brepo._symbol_hits(text, referenced) / len(referenced) if referenced else 0.0,
+            "touched_token_precision": (seed_tokens + touched_tokens) / total if total else 0.0,
+            "neighbor_token_share": max(0, total - seed_tokens) / total if total else 0.0,
+            "file_precision": (
+                sum(1 for rel, _t in included if rel in touched) / len(included) if included else 0.0
+            ),
+            "token_estimate_error": 0.0,
+        }
+    return out
+
+
 def _select(repo: Path, n: int) -> list[dict]:
     """First n eligible commits after burn-in via lazy diff-tree (see E4)."""
     from infra.code_intel.ast_parser import is_source_file
@@ -207,6 +291,7 @@ def evaluate(repo_name: str, repo: Path, n_commits: int, use_repomap: bool) -> d
                 arms = {
                     "colmena": _colmena_arm(graph, snapshot, seed, touched, referenced, BUDGETS, cochange),
                     "seed_imports": _seed_imports_arm(graph, snapshot, seed, touched, referenced, BUDGETS),
+                    "allocator": _allocator_arm(graph, snapshot, seed, touched, referenced, BUDGETS, cochange),
                 }
                 if use_repomap:
                     arms["repomap"] = brepo._repomap_metrics(
