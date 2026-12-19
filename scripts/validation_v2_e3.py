@@ -92,6 +92,20 @@ def score_task(task: dict, answer: dict | None) -> dict:
     gt = task["ground_truth"]
     if answer is None:
         return {"success": False, "parse_error": True}
+    if cat == "freshness":
+        # K2: success = stale flagged in answer OR new-caller file included
+        # after the drill edit (harness records which branch fired).
+        pred = {_norm(f) for f in answer.get("files", []) if isinstance(f, str)}
+        truth = {_norm(f) for f in gt.get("files", [])}
+        stale_flag = bool(answer.get("stale") or answer.get("index_stale"))
+        new_caller = _norm(gt.get("stale_file", "")) in pred
+        base_ok = pred.issubset(truth | {_norm(gt.get("stale_file", ""))})
+        return {
+            "success": bool(stale_flag or new_caller) and base_ok,
+            "stale_flagged": stale_flag,
+            "new_caller_included": new_caller,
+            "predicted_n": len(pred),
+        }
     if cat in ("blast_radius", "pr_risk"):
         pred = {_norm(f) for f in answer.get("files", []) if isinstance(f, str)}
         truth = {_norm(f) for f in gt["files"]}
