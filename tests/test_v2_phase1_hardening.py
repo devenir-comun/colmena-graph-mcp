@@ -354,6 +354,26 @@ def test_scoped_resolution_flag_off_binds_globally_flag_on_restricts(
     assert call_targets(on) == [], "scoped mode must refuse ambiguous ghost binding"
 
 
+def test_minimal_profile_registers_six_tools(monkeypatch):
+    """E3b minimal profile (COLMENA_MCP_PROFILE=minimal): exactly the six
+    adjudicating tools register; curated default stays 14."""
+    import importlib
+
+    monkeypatch.setenv("COLMENA_MCP_PROFILE", "minimal")
+    monkeypatch.delenv("COLMENA_MCP_FULL", raising=False)
+    import app.mcp_server_full as srv
+
+    importlib.reload(srv)
+    names = {t["name"] for t in srv.mcp.list_tools()}
+    assert names == {
+        "search_code", "explain_symbol", "impact_analysis",
+        "pack_context", "select_tests", "verify_claim",
+    }
+    monkeypatch.delenv("COLMENA_MCP_PROFILE", raising=False)
+    importlib.reload(srv)
+    assert len(srv.mcp.list_tools()) == 14
+
+
 # --- Consolidation A2/A3: health quality surface + snapshot checksum ---
 
 

@@ -72,6 +72,20 @@ _CURATED_TOOLS = {
     "find_hidden_coupling",
     "trace_route",
 }
+# E3b minimal profile: the six tools the agentic experiment varies as an
+# arm. Selection accuracy vs surface size is the question; product default
+# stays curated until E3b gate G3b decides.
+_MINIMAL_MODE = (
+    os.environ.get("COLMENA_MCP_PROFILE", "").strip().lower() == "minimal"
+)
+_MINIMAL_TOOLS = {
+    "search_code",
+    "explain_symbol",
+    "impact_analysis",
+    "pack_context",
+    "select_tests",
+    "verify_claim",
+}
 
 
 def _is_link_or_junction(path: str) -> bool:
@@ -144,7 +158,13 @@ _TOOL_ANNOTATIONS = {
 
 def _tool(fn):
     """Register a tool only when it belongs to the active MCP profile."""
-    if _FULL_MODE or fn.__name__ in _CURATED_TOOLS:
+    if _FULL_MODE:
+        allowed = True
+    elif _MINIMAL_MODE:
+        allowed = fn.__name__ in _MINIMAL_TOOLS
+    else:
+        allowed = fn.__name__ in _CURATED_TOOLS
+    if allowed:
         return mcp.tool(
             title=_TOOL_TITLES.get(fn.__name__),
             annotations=_TOOL_ANNOTATIONS,

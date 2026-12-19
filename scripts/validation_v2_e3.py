@@ -43,6 +43,18 @@ DEFAULT_MODEL = "opencode-go/deepseek-v4.1-flash"
 REPETITIONS = 3
 
 
+def _validate_codegraph_preindex(repo: Path) -> dict:
+    """E3b: the E3 code-graph arm was invalid (preindex silently failed).
+    Run the indexer and verify a non-trivial DB exists before any task."""
+    info = _preindex_codegraph(repo)
+    db = repo / ".code-graph" / "index.db"
+    size = db.stat().st_size if db.is_file() else 0
+    info["db_path"] = str(db)
+    info["db_bytes"] = size
+    info["valid"] = bool(size > 100_000 and info.get("returncode") == 0)
+    return info
+
+
 def _cli_bin() -> str:
     env_bin = os.environ.get("OPENCODE_CLI_BIN")
     if env_bin:
@@ -115,6 +127,16 @@ def _arm_config_dir(base: Path, repo: Path, arm: str, cli_bin: str) -> Path:
             "environment": {
                 "PYTHONPATH": str(ROOT),
                 "COLMENA_TARGET_REPO": str(repo),
+            },
+        }
+    elif arm == "colmena-minimal":
+        config["mcp"]["servers"]["colmena"] = {
+            "type": "local",
+            "command": [sys.executable, "-P", "-m", "app.mcp_server_full"],
+            "environment": {
+                "PYTHONPATH": str(ROOT),
+                "COLMENA_TARGET_REPO": str(repo),
+                "COLMENA_MCP_PROFILE": "minimal",
             },
         }
     elif arm == "codegraph":
@@ -305,7 +327,7 @@ async def amain(args) -> int:
         for line in out_path.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 r = json.loads(line)
-                done[(r["task_id"], r["arm"], r["rep"])] = r
+                done[(r["task_id"], r["arm"], r.get("model", args.model), r["rep"])] = r
     total_spent = sum(r["total_tokens"] for r in done.values())
     print(f"resuming: {len(done)} records, tokens so far {total_spent}", flush=True)
     arms = [a.strip() for a in args.arms.split(",") if a.strip()]
@@ -313,6 +335,7 @@ async def amain(args) -> int:
     with tempfile.TemporaryDirectory(prefix="e3_cfg_") as td:
         base = Path(td)
         stop = False
+        models = [m.strip() for m in args.models.split(",") if m.strip()] or [args.model]
         for repo_name, repo in repos.items():
             if stop:
                 break
@@ -323,31 +346,38 @@ async def amain(args) -> int:
                 if stop:
                     break
                 if arm == "codegraph" and repo_name not in preindex:
-                    preindex[repo_name] = await asyncio.to_thread(_preindex_codegraph, repo)
-                    print(f"  codegraph preindex {repo_name}: {preindex[repo_name]}", flush=True)
+                    preindex[repo_name] = await asyncio.to_thread(_validate_codegraph_preindex, repo)
+                    print(f"  codegraph preindex {repo_name}: valid={preindex[repo_name].get('valid')} "
+                          f"db_bytes={preindex[repo_name].get('db_bytes')}", flush=True)
+                    if not preindex[repo_name].get("valid"):
+                        print(f"  codegraph arm SKIPPED for {repo_name} (preindex invalid)", flush=True)
+                        continue
                 cfg_dir = _arm_config_dir(base, repo, arm, cli_bin)
-                for task in tasks:
+                for run_model in models:
                     if stop:
                         break
-                    for rep in range(args.reps):
-                        key = (task["id"], arm, rep)
-                        if key in done:
-                            continue
-                        if args.max_total_tokens and total_spent >= args.max_total_tokens:
-                            print(f"BUDGET STOP at {total_spent} tokens", flush=True)
-                            stop = True
+                    for task in tasks:
+                        if stop:
                             break
-                        rec = await run_task(
-                            cli_bin, args.model, repo, task, cfg_dir, rep, args.timeout_s
-                        )
-                        rec["arm"] = arm
-                        total_spent += rec["total_tokens"]
-                        with out_path.open("a", encoding="utf-8") as fh:
-                            fh.write(json.dumps(rec) + "\n")
-                        done[key] = rec
-                        print(f"  {arm} {task['id']} rep={rep} success={rec['success']} "
-                              f"tok={rec['total_tokens']} turns={rec['steps_turns']} "
-                              f"(cum {total_spent})", flush=True)
+                        for rep in range(args.reps):
+                            key = (task["id"], arm, run_model, rep)
+                            if key in done:
+                                continue
+                            if args.max_total_tokens and total_spent >= args.max_total_tokens:
+                                print(f"BUDGET STOP at {total_spent} tokens", flush=True)
+                                stop = True
+                                break
+                            rec = await run_task(
+                                cli_bin, run_model, repo, task, cfg_dir, rep, args.timeout_s
+                            )
+                            rec["arm"] = arm
+                            total_spent += rec["total_tokens"]
+                            with out_path.open("a", encoding="utf-8") as fh:
+                                fh.write(json.dumps(rec) + "\n")
+                            done[key] = rec
+                            print(f"  {arm} {task['id']} model={run_model} rep={rep} success={rec['success']} "
+                                  f"tok={rec['total_tokens']} turns={rec['steps_turns']} "
+                                  f"(cum {total_spent})", flush=True)
     records = list(done.values())
     agg = aggregate(records)
     summary_path = out_path.with_suffix(".summary.json")
@@ -373,6 +403,8 @@ def main() -> int:
     ap.add_argument("--arms", default="native,colmena,codegraph")
     ap.add_argument("--reps", type=int, default=REPETITIONS)
     ap.add_argument("--model", default=DEFAULT_MODEL)
+    ap.add_argument("--models", default="",
+                    help="comma list overriding --model for multi-model runs")
     ap.add_argument("--timeout-s", type=int, default=600)
     ap.add_argument("--max-total-tokens", type=int, default=0)
     ap.add_argument("--only-category", action="append", default=[])
