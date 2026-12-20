@@ -37,6 +37,10 @@ class ImpactResult:
         self.hot_fragile = hot_fragile or []
         self.recommended_tests = recommended_tests or []
         self.max_depth = max_depth
+        # Consolidation A1/A2: how the query resolved (set by analyze_impact).
+        self.resolution: dict[str, Any] = {
+            "resolution": "unresolved", "ambiguous": False, "candidate_count": 0,
+        }
 
     @property
     def summary(self) -> str:
@@ -58,6 +62,7 @@ class ImpactResult:
         """Tiered L1/L2/L3 summary designed for LLM context without flooding."""
         return {
             "symbol": self.symbol,
+            "resolution": self.resolution,
             "risk_level": self.risk_level,
             "summary": self.summary,
             "affected_modules": self.affected_modules,
@@ -96,6 +101,7 @@ class ImpactResult:
     def to_dict(self) -> dict:
         return {
             "symbol": self.symbol,
+            "resolution": self.resolution,
             "direct_callers": len(self.direct_callers),
             "transitive_callers": len(self.transitive_callers),
             "callees": len(self.callees),
@@ -210,6 +216,139 @@ def _search_nodes(graph: OntologyGraph, query: str) -> list[tuple[str, dict]]:
     result = exact if exact else matches
     cache[q] = result
     return result
+
+
+def resolve_symbol(
+    graph: OntologyGraph, query: str
+) -> tuple[list[tuple[str, dict]], dict[str, Any]]:
+    """Resolve a symbol query to graph nodes with explicit resolution metadata.
+
+    Resolution forms (consolidation A1): node id, exact ``qualname``
+    (``Class.method``), leaf ``name``, or ``file:symbol`` ticket. Exact
+    forms win over leaf matches; a leaf name shared by several nodes is
+    returned with ``ambiguous: true`` and all candidates, never a silent
+    first hit. Fuzzy substring matching is kept only as a last resort and
+    labelled ``fuzzy``.
+
+    Returns ``(matches, info)`` with info keys: ``resolution``, ``query``,
+    ``ambiguous``, ``candidate_count``.
+    """
+    q = (query or "").strip()
+    info: dict[str, Any] = {
+        "resolution": "unresolved",
+        "query": q,
+        "ambiguous": False,
+        "candidate_count": 0,
+    }
+    if not q:
+        return [], info
+    nodes = graph.nodes
+
+    def finish(matches: list[tuple[str, dict]], resolution: str) -> tuple[list[tuple[str, dict]], dict[str, Any]]:
+        info["resolution"] = resolution
+        info["candidate_count"] = len(matches)
+        info["ambiguous"] = len(matches) > 1
+        return matches, info
+
+    # node id (exact or prefix, as before)
+    if q in nodes:
+        return finish([(q, nodes[q])], "id")
+    id_matches = [(nid, n) for nid, n in nodes.items() if nid.startswith(q)]
+    if id_matches:
+        return finish(id_matches, "id")
+
+    # file:symbol ticket
+    if ":" in q:
+        file_part, _, sym_part = q.rpartition(":")
+        if file_part and sym_part:
+            t_matches = [
+                (nid, n)
+                for nid, n in nodes.items()
+                if str(n.get("file", "")).replace("\\", "/").endswith(file_part.replace("\\", "/"))
+                and (n.get("qualname") == sym_part or n.get("name") == sym_part)
+            ]
+            if t_matches:
+                return finish(t_matches, "file_ticket")
+
+    # Exact qualname first: explicit node qualname, class-derived qualname
+    # ("Class.method" from the class node's methods list), then
+    # case-insensitive. Class-derived qualnames cover parsers that store
+    # only leaf names on function nodes (Python methods, TS class methods).
+    class_methods: dict[str, list[str]] = {}
+    for nid, n in nodes.items():
+        if n.get("type") == "class" and n.get("methods"):
+            cname = str(n.get("qualname") or n.get("name", ""))
+            if cname:
+                class_methods.setdefault(cname, []).extend(
+                    str(m) for m in n["methods"] if m
+                )
+
+    def qualname_hits(want: str, ci: bool = False) -> list[tuple[str, dict]]:
+        hits: list[tuple[str, dict]] = []
+        for nid, n in nodes.items():
+            qn = str(n.get("qualname") or "")
+            if (qn.lower() == want.lower() if ci else qn == want):
+                hits.append((nid, n))
+                continue
+            if n.get("type") != "function":
+                continue
+            leaf = str(n.get("name", ""))
+            if "." not in want:
+                continue
+            want_cls, want_leaf = want.rsplit(".", 1)
+            cands = [
+                c for c in class_methods
+                if (c.lower() == want_cls.lower() if ci else c == want_cls)
+            ]
+            for c in cands:
+                methods = class_methods[c]
+                leaf_ok = (
+                    any(m.lower() == want_leaf.lower() for m in methods)
+                    if ci else want_leaf in methods
+                )
+                if not leaf_ok:
+                    continue
+                # scope to functions in the class's own file
+                class_files = {
+                    str(nn.get("file", "")).replace("\\", "/")
+                    for _cid, nn in nodes.items()
+                    if nn.get("type") == "class"
+                    and str(nn.get("qualname") or nn.get("name", "")) == c
+                }
+                if not class_files:
+                    continue
+                f = str(n.get("file", "")).replace("\\", "/")
+                if f in class_files and (
+                    leaf.lower() == want_leaf.lower() if ci else leaf == want_leaf
+                ):
+                    hits.append((nid, n))
+                    break
+        return hits
+
+    if "." in q:
+        hits = qualname_hits(q, ci=False)
+        if hits:
+            return finish(hits, "qualname")
+        hits_ci = qualname_hits(q, ci=True)
+        if hits_ci:
+            return finish(hits_ci, "qualname")
+
+    # leaf name exact (case-insensitive for parity with callers like CLI)
+    ql = q.lower()
+    leaf = [
+        (nid, n) for nid, n in nodes.items()
+        if str(n.get("name", "")).lower() == ql
+    ]
+    if leaf:
+        return finish(leaf, "name")
+
+    # Legacy fuzzy substring fallback, explicitly labelled. `_search_nodes`
+    # returns exact substring matches first, so reuse it only here (no exact
+    # leaf matched above), never as a substitute for ambiguity reporting.
+    fuzzy = _search_nodes(graph, q)
+    if fuzzy:
+        return finish(fuzzy, "fuzzy")
+    return [], info
 
 
 def _get_risk_level(total: int) -> str:
@@ -429,11 +568,13 @@ def analyze_impact(
     hot_threshold: float = 10.0,
 ) -> ImpactResult:
     """Analyze the tiered blast radius (L1/L2/L3) of changing a symbol."""
-    matches = _search_nodes(graph, symbol)
+    matches, resolution_info = resolve_symbol(graph, symbol)
     if not matches:
-        return ImpactResult(symbol=symbol, direct_callers=[], transitive_callers=[],
-                            callees=[], affected_modules=[], total_impact_count=0,
-                            risk_level="none", max_depth=max_depth)
+        empty = ImpactResult(symbol=symbol, direct_callers=[], transitive_callers=[],
+                             callees=[], affected_modules=[], total_impact_count=0,
+                             risk_level="none", max_depth=max_depth)
+        empty.resolution = resolution_info  # type: ignore[attr-defined]
+        return empty
 
     symbol_ids = {nid for nid, _ in matches}
     affected, our_files, our_modules = _collect_affected_modules(matches, graph)
@@ -449,12 +590,14 @@ def analyze_impact(
     )
 
     total = len(all_direct) + len(all_transitive) + len(all_callees) + len(file_deps)
-    return ImpactResult(
+    result = ImpactResult(
         symbol=symbol, direct_callers=all_direct, transitive_callers=all_transitive,
         callees=all_callees, affected_modules=sorted_affected,
         total_impact_count=total, risk_level=_get_risk_level(total),
         hot_fragile=hot_fragile, recommended_tests=rec_tests, max_depth=max_depth,
     )
+    result.resolution = resolution_info
+    return result
 
 
 def analyze_impact_batch(

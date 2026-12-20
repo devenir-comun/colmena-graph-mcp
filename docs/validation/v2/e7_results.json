@@ -1,0 +1,562 @@
+{
+  "experiment": "E7",
+  "claim_label": "measured (adversarial corpus; validity envelope, not field estimate)",
+  "corpus_files": 408,
+  "languages": {
+    "cpp": {
+      "files": 51,
+      "functions_leaf": {
+        "tp": 63,
+        "extracted": 63,
+        "expected": 63,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "functions_qualname": {
+        "tp": 39,
+        "extracted": 69,
+        "expected": 63,
+        "precision": 0.5652173913043478,
+        "recall": 0.6190476190476191
+      },
+      "classes_leaf": {
+        "tp": 27,
+        "extracted": 27,
+        "expected": 27,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "classes_qualname": {
+        "tp": 27,
+        "extracted": 27,
+        "expected": 27,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "misses": []
+    },
+    "csharp": {
+      "files": 51,
+      "functions_leaf": {
+        "tp": 60,
+        "extracted": 60,
+        "expected": 63,
+        "precision": 1.0,
+        "recall": 0.9523809523809523
+      },
+      "functions_qualname": {
+        "tp": 60,
+        "extracted": 60,
+        "expected": 63,
+        "precision": 1.0,
+        "recall": 0.9523809523809523
+      },
+      "classes_leaf": {
+        "tp": 54,
+        "extracted": 54,
+        "expected": 60,
+        "precision": 1.0,
+        "recall": 0.9
+      },
+      "classes_qualname": {
+        "tp": 54,
+        "extracted": 54,
+        "expected": 60,
+        "precision": 1.0,
+        "recall": 0.9
+      },
+      "misses": [
+        {
+          "file": "csharp/case05_alpha.cs",
+          "functions_leaf_missing": [],
+          "functions_leaf_ghost": [],
+          "classes_leaf_missing": [
+            "AlphaPoint"
+          ],
+          "classes_leaf_ghost": []
+        },
+        {
+          "file": "csharp/case05_beta.cs",
+          "functions_leaf_missing": [],
+          "functions_leaf_ghost": [],
+          "classes_leaf_missing": [
+            "BetaPoint"
+          ],
+          "classes_leaf_ghost": []
+        },
+        {
+          "file": "csharp/case05_gamma.cs",
+          "functions_leaf_missing": [],
+          "functions_leaf_ghost": [],
+          "classes_leaf_missing": [
+            "GammaPoint"
+          ],
+          "classes_leaf_ghost": []
+        },
+        {
+          "file": "csharp/case15_alpha.cs",
+          "functions_leaf_missing": [
+            "Run"
+          ],
+          "functions_leaf_ghost": [],
+          "classes_leaf_missing": [
+            "Alpha"
+          ],
+          "classes_leaf_ghost": []
+        },
+        {
+          "file": "csharp/case15_beta.cs",
+          "functions_leaf_missing": [
+            "Run"
+          ],
+          "functions_leaf_ghost": [],
+          "classes_leaf_missing": [
+            "Beta"
+          ],
+          "classes_leaf_ghost": []
+        },
+        {
+          "file": "csharp/case15_gamma.cs",
+          "functions_leaf_missing": [
+            "Run"
+          ],
+          "functions_leaf_ghost": [],
+          "classes_leaf_missing": [
+            "Gamma"
+          ],
+          "classes_leaf_ghost": []
+        }
+      ]
+    },
+    "go": {
+      "files": 51,
+      "functions_leaf": {
+        "tp": 57,
+        "extracted": 57,
+        "expected": 60,
+        "precision": 1.0,
+        "recall": 0.95
+      },
+      "functions_qualname": {
+        "tp": 57,
+        "extracted": 57,
+        "expected": 60,
+        "precision": 1.0,
+        "recall": 0.95
+      },
+      "classes_leaf": {
+        "tp": 12,
+        "extracted": 12,
+        "expected": 15,
+        "precision": 1.0,
+        "recall": 0.8
+      },
+      "classes_qualname": {
+        "tp": 12,
+        "extracted": 12,
+        "expected": 15,
+        "precision": 1.0,
+        "recall": 0.8
+      },
+      "misses": [
+        {
+          "file": "go/case15_alpha.go",
+          "functions_leaf_missing": [
+            "Get"
+          ],
+          "functions_leaf_ghost": [],
+          "classes_leaf_missing": [
+            "AlphaBox"
+          ],
+          "classes_leaf_ghost": []
+        },
+        {
+          "file": "go/case15_beta.go",
+          "functions_leaf_missing": [
+            "Get"
+          ],
+          "functions_leaf_ghost": [],
+          "classes_leaf_missing": [
+            "BetaBox"
+          ],
+          "classes_leaf_ghost": []
+        },
+        {
+          "file": "go/case15_gamma.go",
+          "functions_leaf_missing": [
+            "Get"
+          ],
+          "functions_leaf_ghost": [],
+          "classes_leaf_missing": [
+            "GammaBox"
+          ],
+          "classes_leaf_ghost": []
+        }
+      ]
+    },
+    "java": {
+      "files": 51,
+      "functions_leaf": {
+        "tp": 60,
+        "extracted": 60,
+        "expected": 63,
+        "precision": 1.0,
+        "recall": 0.9523809523809523
+      },
+      "functions_qualname": {
+        "tp": 57,
+        "extracted": 60,
+        "expected": 63,
+        "precision": 0.95,
+        "recall": 0.9047619047619048
+      },
+      "classes_leaf": {
+        "tp": 60,
+        "extracted": 60,
+        "expected": 66,
+        "precision": 1.0,
+        "recall": 0.9090909090909091
+      },
+      "classes_qualname": {
+        "tp": 57,
+        "extracted": 60,
+        "expected": 66,
+        "precision": 0.95,
+        "recall": 0.8636363636363636
+      },
+      "misses": [
+        {
+          "file": "java/case08_alpha.java",
+          "functions_leaf_missing": [
+            "act"
+          ],
+          "functions_leaf_ghost": [],
+          "classes_leaf_missing": [],
+          "classes_leaf_ghost": []
+        },
+        {
+          "file": "java/case08_beta.java",
+          "functions_leaf_missing": [
+            "act"
+          ],
+          "functions_leaf_ghost": [],
+          "classes_leaf_missing": [],
+          "classes_leaf_ghost": []
+        },
+        {
+          "file": "java/case08_gamma.java",
+          "functions_leaf_missing": [
+            "act"
+          ],
+          "functions_leaf_ghost": [],
+          "classes_leaf_missing": [],
+          "classes_leaf_ghost": []
+        },
+        {
+          "file": "java/case09_alpha.java",
+          "functions_leaf_missing": [],
+          "functions_leaf_ghost": [],
+          "classes_leaf_missing": [
+            "AlphaPoint"
+          ],
+          "classes_leaf_ghost": []
+        },
+        {
+          "file": "java/case09_beta.java",
+          "functions_leaf_missing": [],
+          "functions_leaf_ghost": [],
+          "classes_leaf_missing": [
+            "BetaPoint"
+          ],
+          "classes_leaf_ghost": []
+        },
+        {
+          "file": "java/case09_gamma.java",
+          "functions_leaf_missing": [],
+          "functions_leaf_ghost": [],
+          "classes_leaf_missing": [
+            "GammaPoint"
+          ],
+          "classes_leaf_ghost": []
+        },
+        {
+          "file": "java/case14_alpha.java",
+          "functions_leaf_missing": [],
+          "functions_leaf_ghost": [],
+          "classes_leaf_missing": [
+            "AlphaShape"
+          ],
+          "classes_leaf_ghost": []
+        },
+        {
+          "file": "java/case14_beta.java",
+          "functions_leaf_missing": [],
+          "functions_leaf_ghost": [],
+          "classes_leaf_missing": [
+            "BetaShape"
+          ],
+          "classes_leaf_ghost": []
+        },
+        {
+          "file": "java/case14_gamma.java",
+          "functions_leaf_missing": [],
+          "functions_leaf_ghost": [],
+          "classes_leaf_missing": [
+            "GammaShape"
+          ],
+          "classes_leaf_ghost": []
+        }
+      ]
+    },
+    "kotlin": {
+      "files": 51,
+      "functions_leaf": {
+        "tp": 54,
+        "extracted": 54,
+        "expected": 54,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "functions_qualname": {
+        "tp": 51,
+        "extracted": 57,
+        "expected": 54,
+        "precision": 0.8947368421052632,
+        "recall": 0.9444444444444444
+      },
+      "classes_leaf": {
+        "tp": 30,
+        "extracted": 30,
+        "expected": 42,
+        "precision": 1.0,
+        "recall": 0.7142857142857143
+      },
+      "classes_qualname": {
+        "tp": 30,
+        "extracted": 30,
+        "expected": 42,
+        "precision": 1.0,
+        "recall": 0.7142857142857143
+      },
+      "misses": [
+        {
+          "file": "kotlin/case01_alpha.kt",
+          "functions_leaf_missing": [],
+          "functions_leaf_ghost": [],
+          "classes_leaf_missing": [
+            "AlphaPoint"
+          ],
+          "classes_leaf_ghost": []
+        },
+        {
+          "file": "kotlin/case01_beta.kt",
+          "functions_leaf_missing": [],
+          "functions_leaf_ghost": [],
+          "classes_leaf_missing": [
+            "BetaPoint"
+          ],
+          "classes_leaf_ghost": []
+        },
+        {
+          "file": "kotlin/case01_gamma.kt",
+          "functions_leaf_missing": [],
+          "functions_leaf_ghost": [],
+          "classes_leaf_missing": [
+            "GammaPoint"
+          ],
+          "classes_leaf_ghost": []
+        },
+        {
+          "file": "kotlin/case10_alpha.kt",
+          "functions_leaf_missing": [],
+          "functions_leaf_ghost": [],
+          "classes_leaf_missing": [
+            "AlphaErr",
+            "AlphaOk",
+            "AlphaResult"
+          ],
+          "classes_leaf_ghost": []
+        },
+        {
+          "file": "kotlin/case10_beta.kt",
+          "functions_leaf_missing": [],
+          "functions_leaf_ghost": [],
+          "classes_leaf_missing": [
+            "BetaErr",
+            "BetaOk",
+            "BetaResult"
+          ],
+          "classes_leaf_ghost": []
+        },
+        {
+          "file": "kotlin/case10_gamma.kt",
+          "functions_leaf_missing": [],
+          "functions_leaf_ghost": [],
+          "classes_leaf_missing": [
+            "GammaErr",
+            "GammaOk",
+            "GammaResult"
+          ],
+          "classes_leaf_ghost": []
+        }
+      ]
+    },
+    "python": {
+      "files": 51,
+      "functions_leaf": {
+        "tp": 93,
+        "extracted": 93,
+        "expected": 93,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "functions_qualname": {
+        "tp": 96,
+        "extracted": 96,
+        "expected": 96,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "classes_leaf": {
+        "tp": 21,
+        "extracted": 21,
+        "expected": 21,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "classes_qualname": {
+        "tp": 21,
+        "extracted": 21,
+        "expected": 21,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "misses": []
+    },
+    "rust": {
+      "files": 51,
+      "functions_leaf": {
+        "tp": 54,
+        "extracted": 54,
+        "expected": 57,
+        "precision": 1.0,
+        "recall": 0.9473684210526315
+      },
+      "functions_qualname": {
+        "tp": 45,
+        "extracted": 54,
+        "expected": 57,
+        "precision": 0.8333333333333334,
+        "recall": 0.7894736842105263
+      },
+      "classes_leaf": {
+        "tp": 15,
+        "extracted": 15,
+        "expected": 15,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "classes_qualname": {
+        "tp": 15,
+        "extracted": 15,
+        "expected": 15,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "misses": [
+        {
+          "file": "rust/case14_alpha.rs",
+          "functions_leaf_missing": [
+            "act"
+          ],
+          "functions_leaf_ghost": [],
+          "classes_leaf_missing": [],
+          "classes_leaf_ghost": []
+        },
+        {
+          "file": "rust/case14_beta.rs",
+          "functions_leaf_missing": [
+            "act"
+          ],
+          "functions_leaf_ghost": [],
+          "classes_leaf_missing": [],
+          "classes_leaf_ghost": []
+        },
+        {
+          "file": "rust/case14_gamma.rs",
+          "functions_leaf_missing": [
+            "act"
+          ],
+          "functions_leaf_ghost": [],
+          "classes_leaf_missing": [],
+          "classes_leaf_ghost": []
+        }
+      ]
+    },
+    "typescript": {
+      "files": 51,
+      "functions_leaf": {
+        "tp": 75,
+        "extracted": 78,
+        "expected": 75,
+        "precision": 0.9615384615384616,
+        "recall": 1.0
+      },
+      "functions_qualname": {
+        "tp": 75,
+        "extracted": 78,
+        "expected": 75,
+        "precision": 0.9615384615384616,
+        "recall": 1.0
+      },
+      "classes_leaf": {
+        "tp": 18,
+        "extracted": 18,
+        "expected": 18,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "classes_qualname": {
+        "tp": 18,
+        "extracted": 18,
+        "expected": 18,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "misses": [
+        {
+          "file": "typescript/case07_alpha.ts",
+          "functions_leaf_missing": [],
+          "functions_leaf_ghost": [
+            "inner"
+          ],
+          "classes_leaf_missing": [],
+          "classes_leaf_ghost": []
+        },
+        {
+          "file": "typescript/case07_beta.ts",
+          "functions_leaf_missing": [],
+          "functions_leaf_ghost": [
+            "inner"
+          ],
+          "classes_leaf_missing": [],
+          "classes_leaf_ghost": []
+        },
+        {
+          "file": "typescript/case07_gamma.ts",
+          "functions_leaf_missing": [],
+          "functions_leaf_ghost": [
+            "inner"
+          ],
+          "classes_leaf_missing": [],
+          "classes_leaf_ghost": []
+        }
+      ]
+    }
+  },
+  "seconds": 0.1,
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.14.4"
+  }
+}

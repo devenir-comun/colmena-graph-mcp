@@ -12,6 +12,49 @@
 > Machine-readable summary:
 > [`validation/summary_2026-12-17.json`](validation/summary_2026-12-17.json).
 
+## 0. Validation campaign v2 — 2026-12-18 (addendum)
+
+Pre-registered in [`validation/PREREGISTRATION-v2.md`](validation/PREREGISTRATION-v2.md)
+(gates frozen before any v2 result; deviations logged in
+[`validation/v2/DEVIATIONS.md`](validation/v2/DEVIATIONS.md)). Raw JSON per
+experiment lives in [`validation/v2/`](validation/v2/). Headlines:
+
+- **E1 external call-graph truth (SCIP, 10 pinned repos):** TS pooled
+  cross-file precision 0.482 (intra 0.822); Go cross 0.530; Python pooled
+  cross 0.267 (click 0.041, rich 0.684); Rust split unreliable (oracle
+  artefact). Gate G1 triggered; four scoped-TS variants measured (best
+  +14.4pp precision, −0.4pp recall, pooled) → **gate not met, no merge**.
+  [`e1_powered.json`](validation/v2/e1_powered.json)
+- **E4 ranking ablation (~95 commits × 8 repos):** Colmena ≥ PageRank MRR
+  in 8/8 (significant 5/8); PageRank wins trpc Recall@8 (0.655 vs 0.603);
+  **BM25 beats Colmena MRR significantly on gin/fastapi/axum**. Hybrid
+  gate G4 not met (trpc holdout + click R@8) → no merge.
+  [`e4_ranking_ablation.json`](validation/v2/e4_ranking_ablation.json)
+- **E5 pack_context:** beats Aider RepoMap (0.86.2) on recall/precision at
+  nearly all budgets 1k–8k; trivial seed+imports baseline wins on
+  touched-token precision everywhere. Guard sweep: shipped 0.12 not
+  dominated. [`e5_pack_context.json`](validation/v2/e5_pack_context.json)
+- **E7 parser envelope:** adversarial corpus 408 files/8 languages, leaf
+  P/R 0.95–1.00. [`e7_results.json`](validation/v2/e7_results.json)
+- **E10 verify_claim external:** 77/100 correct vs SCIP labels (leaf-name
+  targets); qualified targets mostly fail to resolve (diagnostic arm).
+  [`e10_verify_claim_external.json`](validation/v2/e10_verify_claim_external.json)
+- **E6 mutation post-mortem:** 0.5333 FAIL stands; quantified path to
+  0.70 (+19 kills beyond pass-2 projection + harness restoration +
+  population re-version); hunk selection stays unpromoted.
+  [`e6_mutation_postmortem.md`](validation/v2/e6_mutation_postmortem.md)
+- **E2 RTS:** pilot only — gin 10 confirmed (100% caught, ~74% reduction),
+  click 2 confirmed. Powered gin screening cancelled by owner instruction
+  (host load); gate G2 evaluated as pilot evidence.
+  [`e2_rts_pilot.json`](validation/v2/e2_rts_pilot.json)
+- **E3 agentic multi-hop:** manifest frozen (60 tasks); full run in
+  progress at time of writing — no numbers claimed here yet.
+- **E9 red-team:** consolidated in [`e9_redteam.md`](validation/v2/e9_redteam.md);
+  Phase-1 fixes in [`../REVIEW.md`](../REVIEW.md).
+
+Sections 1–7 below are the pre-v2 historical record (2026-12-17 snapshot);
+where they conflict with the v2 addendum, the v2 numbers supersede.
+
 ## 1. Correctness, tests and CI
 
 - Unit/integration suite: **299 passed** on Windows CI and **298 passed,

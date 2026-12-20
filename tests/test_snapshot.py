@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -126,10 +127,17 @@ def test_server_loads_fresh_snapshot_and_rebuilds_when_stale(tmp_path: Path, mon
     assert srv._ONTOLOGY_SOURCE == "snapshot"
 
     # Change a source file so the snapshot signature no longer matches.
-    (repo / "app.py").write_text(
+    # The rewritten content has the same size, so also bump mtime
+    # explicitly: the stat fingerprint (size + mtime_ns) can otherwise
+    # collide when the rewrite lands in the same filesystem timestamp
+    # tick, which made this test flaky on fast local writes.
+    app_py = repo / "app.py"
+    app_py.write_text(
         "def helper(x):\n    return x + 2\n\ndef run(x):\n    return helper(x)\n",
         encoding="utf-8",
     )
+    st = app_py.stat()
+    os.utime(app_py, ns=(st.st_atime_ns, st.st_mtime_ns + 2_000_000_000))
     rebuilt_graph = build_ontology(str(repo))
     calls: list[str] = []
 

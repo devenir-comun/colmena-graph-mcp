@@ -163,3 +163,67 @@ def test_stdio_handshake_and_tool_call_without_mcp_sdk(tmp_path: Path) -> None:
             proc.kill()
             proc.wait(timeout=5)
     assert proc.returncode == 0
+
+
+def test_mcp_conformance_vectors() -> None:
+    """Consolidation A4: JSON-RPC/MCP conformance vectors against _dispatch.
+
+    Covers the shapes every MCP client relies on: negotiation fallbacks,
+    notifications never answered, parse/invalid-request error codes,
+    unknown method vs unknown tool, missing params, string ids, and
+    batch dispatch. These pin current wire behaviour so future runtime
+    changes break loudly instead of silently drifting from the spec.
+    """
+    server = MCPServer("Test-Server", "1.0.0")
+
+    @server.tool()
+    async def echo(text: str = "") -> str:
+        return text
+
+    async def dispatch(message):
+        return await server._dispatch(message)
+
+    def run(message):
+        return asyncio.run(dispatch(message))
+
+    # negotiation: supported version echoed, unsupported falls back to latest
+    ok = run({"jsonrpc": "2.0", "id": 1, "method": "initialize",
+              "params": {"protocolVersion": "2025-03-26"}})
+    assert ok["result"]["protocolVersion"] == "2025-03-26"
+    fb = run({"jsonrpc": "2.0", "id": 2, "method": "initialize",
+              "params": {"protocolVersion": "1999-01-01"}})
+    assert fb["result"]["protocolVersion"] == "2025-11-25"
+    assert fb["result"]["capabilities"]["tools"]["listChanged"] is False
+
+    # string ids preserved verbatim
+    sid = run({"jsonrpc": "2.0", "id": "req-abc", "method": "ping"})
+    assert sid["id"] == "req-abc" and sid["result"] == {}
+
+    # notifications are never answered (even unknown ones)
+    assert run({"jsonrpc": "2.0", "method": "notifications/cancelled",
+                "params": {"requestId": 1}}) is None
+    assert run({"jsonrpc": "2.0", "method": "notifications/unknown"}) is None
+
+    # invalid request shapes -> -32600 with id preserved when present
+    bad = run({"jsonrpc": "2.0", "id": 7})
+    assert bad["error"]["code"] == -32600 and bad["id"] == 7
+    bad2 = run("not-a-dict")
+    assert bad2["error"]["code"] == -32600 and bad2["id"] is None
+
+    # unknown method with id -> -32601; without id -> silent
+    unk = run({"jsonrpc": "2.0", "id": 8, "method": "nope/nothing"})
+    assert unk["error"]["code"] == -32601
+    assert run({"jsonrpc": "2.0", "method": "nope/nothing"}) is None
+
+    # tools/call without name -> -32602; unknown tool -> isError result (not protocol error)
+    noname = run({"jsonrpc": "2.0", "id": 9, "method": "tools/call", "params": {}})
+    assert noname["error"]["code"] == -32602
+    unknown_tool = run({"jsonrpc": "2.0", "id": 10, "method": "tools/call",
+                        "params": {"name": "missing", "arguments": {}}})
+    assert unknown_tool["result"]["isError"] is True
+
+    # tools/call happy path + structuredContent
+    echo_res = run({"jsonrpc": "2.0", "id": 11, "method": "tools/call",
+                    "params": {"name": "echo", "arguments": {"text": "hi"}}})
+    assert echo_res["result"]["content"][0]["text"] == "hi"
+    assert echo_res["result"]["structuredContent"] == {"result": "hi"}

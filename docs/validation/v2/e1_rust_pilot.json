@@ -1,0 +1,136 @@
+{
+  "results": [
+    {
+      "experiment": "E1",
+      "repo": "clap",
+      "repo_path": "/mnt/c/Users/Fabrizio/AppData/Local/Temp/opencode/repos_v2/clap",
+      "commit": "54fac10c7b2287eed9eff478105f86dc69aaf0a4",
+      "colmena_version": "0.4.0",
+      "oracle": {
+        "tool_name": "rust-analyzer",
+        "tool_version": "1.95.0 (59807616 2026-04-14)",
+        "tool_arguments": [],
+        "skipped_local_callee_occurrences": 15669,
+        "skipped_external_callee_occurrences": 29518,
+        "skipped_noncallable_callee_occurrences": 20474
+      },
+      "oracle_index_sha256": "456481e1edddeda1947ccc2f946d202f5b6da9ee287d5ae9c13e831aa46269e3",
+      "claim_label": "pilot (harness bring-up; powered run pending full 10-repo matrix)",
+      "seed": 20261218,
+      "bootstrap_resamples": 10000,
+      "functions_total": 3529,
+      "functions_mapped": 1890,
+      "colmena_edges_total": 15910,
+      "colmena_edges_unmapped": 12104,
+      "oracle_edges_total": 10562,
+      "oracle_edges_mappable": 717,
+      "ghost_caller_edges": 440,
+      "ghost_caller_rate_of_mapped": 0.1156677181913775,
+      "metrics": {
+        "all": {
+          "colmena_edges": 3804,
+          "oracle_edges": 717,
+          "tp": 643,
+          "precision": 0.16903259726603576,
+          "recall": 0.8967921896792189
+        },
+        "intra": {
+          "colmena_edges": 552,
+          "oracle_edges": 0,
+          "tp": 0,
+          "precision": 0.0,
+          "recall": null
+        },
+        "cross": {
+          "colmena_edges": 3252,
+          "oracle_edges": 717,
+          "tp": 643,
+          "precision": 0.19772447724477243,
+          "recall": 0.8967921896792189
+        }
+      },
+      "bootstrap_ci95": {
+        "precision_all": [
+          0.12829131652661063,
+          0.21124104111655978
+        ],
+        "recall_all": [
+          0.8473053892215568,
+          0.9362745098039216
+        ]
+      },
+      "seconds": 9.49,
+      "environment": {
+        "platform": "Linux-6.18.26.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+        "python": "3.14.4",
+        "processor": ""
+      }
+    },
+    {
+      "experiment": "E1",
+      "repo": "axum",
+      "repo_path": "/mnt/c/Users/Fabrizio/AppData/Local/Temp/opencode/repos_v2/axum",
+      "commit": "c59208c86fded335cd85e388030ad59347b0e5ae",
+      "colmena_version": "0.4.0",
+      "oracle": {
+        "tool_name": "rust-analyzer",
+        "tool_version": "1.95.0 (59807616 2026-04-14)",
+        "tool_arguments": [],
+        "skipped_local_callee_occurrences": 8840,
+        "skipped_external_callee_occurrences": 22369,
+        "skipped_noncallable_callee_occurrences": 8883
+      },
+      "oracle_index_sha256": "b17013ecfe20e342b46dc87a33b3b5fe18d5864edbd7384f184e9544c4749b6b",
+      "claim_label": "pilot (harness bring-up; powered run pending full 10-repo matrix)",
+      "seed": 20261218,
+      "bootstrap_resamples": 10000,
+      "functions_total": 2020,
+      "functions_mapped": 897,
+      "colmena_edges_total": 4641,
+      "colmena_edges_unmapped": 3879,
+      "oracle_edges_total": 2517,
+      "oracle_edges_mappable": 288,
+      "ghost_caller_edges": 121,
+      "ghost_caller_rate_of_mapped": 0.1590013140604468,
+      "metrics": {
+        "all": {
+          "colmena_edges": 761,
+          "oracle_edges": 288,
+          "tp": 41,
+          "precision": 0.05387647831800263,
+          "recall": 0.1423611111111111
+        },
+        "intra": {
+          "colmena_edges": 445,
+          "oracle_edges": 0,
+          "tp": 0,
+          "precision": 0.0,
+          "recall": null
+        },
+        "cross": {
+          "colmena_edges": 316,
+          "oracle_edges": 288,
+          "tp": 41,
+          "precision": 0.12974683544303797,
+          "recall": 0.1423611111111111
+        }
+      },
+      "bootstrap_ci95": {
+        "precision_all": [
+          0.02810304449648712,
+          0.07322175732217573
+        ],
+        "recall_all": [
+          0.0738255033557047,
+          0.22549019607843138
+        ]
+      },
+      "seconds": 6.96,
+      "environment": {
+        "platform": "Linux-6.18.26.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+        "python": "3.14.4",
+        "processor": ""
+      }
+    }
+  ]
+}

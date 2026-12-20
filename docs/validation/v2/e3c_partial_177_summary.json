@@ -1,0 +1,64 @@
+{
+  "experiment": "E3c",
+  "status": "PARTIAL_CANCELLED",
+  "complete_records": 177,
+  "planned_records": 312,
+  "label": "pilot parcial N=177 (cancelado por reinicio del server; gin/rich incompletos)",
+  "timeout_records_rc_minus99": 9,
+  "by_arm_category": {
+    "colmena:freshness": {
+      "n": 12,
+      "success_rate": 0.6667,
+      "mean_total_tokens": 78457.9,
+      "mean_turns": 21
+    },
+    "colmena:pr_risk": {
+      "n": 24,
+      "success_rate": 0.3333,
+      "mean_total_tokens": 34285.9,
+      "mean_turns": 11.88
+    },
+    "colmena:test_selection": {
+      "n": 16,
+      "success_rate": 0.625,
+      "mean_total_tokens": 20424.6,
+      "mean_turns": 7.75
+    },
+    "colmena-minimal:freshness": {
+      "n": 12,
+      "success_rate": 0.6667,
+      "mean_total_tokens": 70499.4,
+      "mean_turns": 18
+    },
+    "colmena-minimal:pr_risk": {
+      "n": 24,
+      "success_rate": 0.2917,
+      "mean_total_tokens": 46562.8,
+      "mean_turns": 12.88
+    },
+    "colmena-minimal:test_selection": {
+      "n": 16,
+      "success_rate": 0.8125,
+      "mean_total_tokens": 33410.1,
+      "mean_turns": 10.12
+    },
+    "native:freshness": {
+      "n": 17,
+      "success_rate": 0.2941,
+      "mean_total_tokens": 57289.8,
+      "mean_turns": 16.71
+    },
+    "native:pr_risk": {
+      "n": 32,
+      "success_rate": 0.5312,
+      "mean_total_tokens": 41363,
+      "mean_turns": 12.59
+    },
+    "native:test_selection": {
+      "n": 24,
+      "success_rate": 0.7917,
+      "mean_total_tokens": 22632.9,
+      "mean_turns": 6.5
+    }
+  }
+}

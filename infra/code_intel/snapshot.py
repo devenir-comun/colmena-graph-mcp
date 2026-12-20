@@ -6,6 +6,7 @@ import gzip
 import hashlib
 import json
 import os
+import zlib
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -15,6 +16,10 @@ from infra.code_intel.ontology_builder import OntologyGraph, OntologyModule
 
 SNAPSHOT_SCHEMA = "colmena.graph.snapshot.v1"
 MAX_SNAPSHOT_BYTES = 256 * 1024 * 1024
+# Bound on the *decompressed* payload: the compressed-size check alone let a
+# ~300 KB gzip expand to hundreds of MiB in RAM (gzip bomb). Legitimate
+# snapshots are far below this; streaming reads abort once exceeded.
+MAX_DECOMPRESSED_SNAPSHOT_BYTES = 512 * 1024 * 1024
 _SKIP_DIRS = {
     ".git", ".venv", "venv", "node_modules", "__pycache__",
     "build", "dist", ".colmena", "data",
@@ -77,6 +82,18 @@ def _graph_stats(graph: OntologyGraph) -> dict[str, int]:
     }
 
 
+def _snapshot_checksum(snapshot: dict[str, Any]) -> str:
+    """SHA-256 over the canonical JSON of graph+source (integrity, not authenticity)."""
+    payload = {
+        "schema": snapshot.get("schema"),
+        "source": snapshot.get("source", {}),
+        "graph": snapshot.get("graph", {}),
+        "stats": snapshot.get("stats", {}),
+    }
+    raw = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
 def export_snapshot(
     graph: OntologyGraph,
     *,
@@ -96,7 +113,7 @@ def export_snapshot(
         }
         for mod in graph.modules
     ]
-    return {
+    snapshot = {
         "schema": SNAPSHOT_SCHEMA,
         "created_at": datetime.now(timezone.utc).isoformat(),
         "source": {
@@ -114,6 +131,8 @@ def export_snapshot(
             "built_at": graph.built_at,
         },
     }
+    snapshot["checksum_sha256"] = _snapshot_checksum(snapshot)
+    return snapshot
 
 
 def write_snapshot(snapshot: dict[str, Any], path: str | Path) -> Path:
@@ -146,11 +165,33 @@ def read_snapshot(path: str | Path) -> dict[str, Any]:
     if size > MAX_SNAPSHOT_BYTES:
         raise ValueError(f"snapshot too large ({size} bytes)")
     try:
-        raw = target.read_bytes()
         if target.suffix.lower() == ".gz":
-            raw = gzip.decompress(raw)
+            # Stream-decompress with an output cap instead of
+            # gzip.decompress(), which materialised the entire expansion
+            # in memory before any size validation could run.
+            chunks: list[bytes] = []
+            total = 0
+            with gzip.open(target, "rb") as handle:
+                while True:
+                    chunk = handle.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    total += len(chunk)
+                    if total > MAX_DECOMPRESSED_SNAPSHOT_BYTES:
+                        raise ValueError(
+                            "decompressed snapshot too large "
+                            f"(>{MAX_DECOMPRESSED_SNAPSHOT_BYTES} bytes)"
+                        )
+                    chunks.append(chunk)
+            raw = b"".join(chunks)
+        else:
+            raw = target.read_bytes()
         data = json.loads(raw.decode("utf-8"))
-    except (OSError, ValueError) as exc:
+    except (OSError, EOFError, zlib.error, ValueError) as exc:
+        # The decompressed-size ValueError above must surface with its own
+        # message; re-raise it rather than masking it as "invalid".
+        if isinstance(exc, ValueError) and "decompressed snapshot too large" in str(exc):
+            raise
         raise ValueError(f"invalid snapshot: {exc}") from exc
     if not isinstance(data, dict) or data.get("schema") != SNAPSHOT_SCHEMA:
         raise ValueError("unsupported snapshot schema")
@@ -159,6 +200,16 @@ def read_snapshot(path: str | Path) -> dict[str, Any]:
         raise ValueError("snapshot graph missing")
     if not isinstance(graph.get("nodes"), dict) or not isinstance(graph.get("edges"), list):
         raise ValueError("snapshot graph nodes/edges invalid")
+    # Consolidation A3: integrity checksum (tamper-evidence, not authenticity).
+    # Snapshots written before A3 have no checksum: accept and mark, so old
+    # files keep loading while new ones are verified.
+    expected = data.get("checksum_sha256")
+    if expected:
+        if _snapshot_checksum(data) != expected:
+            raise ValueError("snapshot checksum mismatch (tampered or corrupt)")
+        data["_checksum_verified"] = True
+    else:
+        data["_checksum_verified"] = False
     return data
 
 
@@ -169,6 +220,13 @@ def snapshot_metadata(snapshot: dict[str, Any]) -> dict[str, Any]:
         "created_at": snapshot.get("created_at"),
         "source": snapshot.get("source", {}),
         "stats": snapshot.get("stats", {}),
+        "checksum_sha256": snapshot.get("checksum_sha256"),
+        "checksum_verified": snapshot.get("_checksum_verified"),
+        "trust_note": (
+            "checksum is integrity-only (tamper evidence); snapshot "
+            "freshness uses a stat fingerprint and is not authenticity "
+            "(REVIEW F10/F11)"
+        ),
     }
 
 
@@ -191,34 +249,51 @@ def graph_from_snapshot(snapshot: dict[str, Any], *, target_root: str | Path | N
     source = snapshot.get("source") if isinstance(snapshot.get("source"), dict) else {}
     old_root = str(source.get("repo_root") or "")
     new_root = str(Path(target_root).resolve()) if target_root else old_root
+    raw_nodes = graph_data.get("nodes", {})
+    raw_edges = graph_data.get("edges", [])
+    raw_modules = graph_data.get("modules", [])
+    if not isinstance(raw_nodes, dict) or not isinstance(raw_edges, list) or not isinstance(raw_modules, list):
+        raise ValueError("snapshot graph nodes/edges/modules invalid")
     nodes: dict[str, dict[str, Any]] = {}
-    for nid, node in graph_data.get("nodes", {}).items():
+    for nid, node in raw_nodes.items():
+        if not isinstance(node, dict):
+            raise ValueError("snapshot node is not an object")
         item = _plain(node)
         if old_root and new_root and old_root != new_root:
             for key in ("path", "file"):
                 if isinstance(item.get(key), str):
                     item[key] = _rebase_path(item[key], old_root, new_root)
         nodes[str(nid)] = item
-    edges = [_plain(edge) for edge in graph_data.get("edges", []) if isinstance(edge, dict)]
+    edges = [_plain(edge) for edge in raw_edges if isinstance(edge, dict)]
     modules: list[OntologyModule] = []
-    for mod in graph_data.get("modules", []):
+    for mod in raw_modules:
         if not isinstance(mod, dict):
             continue
         mod_path = str(mod.get("path", ""))
         if old_root and new_root and old_root != new_root:
             mod_path = _rebase_path(mod_path, old_root, new_root)
+        try:
+            file_count = int(mod.get("file_count", 0) or 0)
+            function_count = int(mod.get("function_count", 0) or 0)
+            class_count = int(mod.get("class_count", 0) or 0)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"snapshot module counts invalid: {exc}") from exc
         modules.append(
             OntologyModule(
                 name=str(mod.get("name", "")),
                 path=mod_path,
-                file_count=int(mod.get("file_count", 0) or 0),
-                function_count=int(mod.get("function_count", 0) or 0),
-                class_count=int(mod.get("class_count", 0) or 0),
+                file_count=file_count,
+                function_count=function_count,
+                class_count=class_count,
             )
         )
+    try:
+        built_at = float(graph_data.get("built_at", 0.0) or 0.0)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"snapshot built_at invalid: {exc}") from exc
     return OntologyGraph(
         nodes=nodes,
         edges=edges,
         modules=modules,
-        built_at=float(graph_data.get("built_at", 0.0) or 0.0),
+        built_at=built_at,
     )

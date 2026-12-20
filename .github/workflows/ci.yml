@@ -56,6 +56,9 @@ jobs:
       - name: Architecture contracts (import-linter)
         run: lint-imports --config .importlinter
 
+      - name: Claim lint (README numbers need label + N + raw JSON)
+        run: python scripts/ci_claim_lint.py
+
       - name: Public hygiene check (no private workstation paths)
         run: |
           python - <<'PY'

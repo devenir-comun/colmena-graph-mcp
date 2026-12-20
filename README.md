@@ -6,9 +6,11 @@
 [![PyPI](https://img.shields.io/pypi/v/colmena-graph-mcp)](https://pypi.org/project/colmena-graph-mcp/)
 [![Glama](https://glama.ai/mcp/servers/devenir-comun/colmena-graph-mcp/badges/score.svg)](https://glama.ai/mcp/servers/devenir-comun/colmena-graph-mcp)
 
-**Local, deterministic, $0-LLM code intelligence MCP server for coding agents** — Python, TypeScript/JavaScript, Go, Rust, C/C++, Java, Kotlin, and C#.
+**If your agent routinely needs multi-file blast-radius, test-selection, or PR-risk answers in Python, TypeScript, Go, Rust, Java, Kotlin, C#, or C++, Colmena gives it those answers from a local structural graph — no LLM calls, no telemetry, no network.**
 
-Colmena indexes a repository into a reconstructible structural graph (Python AST; comment/string-masked regex scanners for the other languages) + imports + calls + git co-change, then answers blast-radius, context-packing, PR-risk, and test-selection questions locally. No LLM calls, no telemetry, no external services required by the base install.
+Colmena indexes a repository into a reconstructible graph (Python AST; comment/string-masked regex scanners for the other languages) plus imports, calls, and git co-change, then answers impact, context-packing, test-selection, and PR-risk questions over MCP stdio. Base install is only `pydantic` + `structlog` (6 packages including transitive deps).
+
+> **Call graph is heuristic.** Cross-file call resolution is name-based with ghost callers; measured precision varies by language and repo (see the validity envelope below). Treat callers as candidates, not proof.
 
 <!-- mcp-name: io.github.devenir-comun/colmena-graph-mcp -->
 
@@ -16,13 +18,25 @@ Colmena indexes a repository into a reconstructible structural graph (Python AST
   <img src="docs/assets/colmena-mcp-hero.jpg" alt="Colmena Graph MCP — Local Code Intelligence for AI Agents by devenir-comun" width="100%">
 </p>
 
-## Architecture
+## When to use — and when not to
 
-![Colmena MCP architecture](docs/assets/colmena-architecture.jpg)
+- **Use it for:** multi-file blast radius (`impact_analysis`), token-budgeted graph context (`pack_context`), graph-based test selection (`select_tests`), PR risk / co-change (`pr_risk_report`), and claim audits (`verify_claim`) across eight languages.
+- **Skip MCP overhead for:** "where is file X?" or single-file lookups — native `grep`/glob/read tools are faster and cheaper. Measured on trivial lookups, adding Colmena's schemas cost ~4× tokens vs native tools alone `[measured, N=10 tasks, docs/validation/llm_e2e_lookup10_2026-12-17.json]`.
+- **No LLM required:** indexing, queries, ranking, packing, audit, and test selection are deterministic and run locally.
 
-Structural parsers cover Python (built-in `ast`), TypeScript/JavaScript, Go, Rust, C/C++, Java, Kotlin, and C# (regex-based scanners over comment/string-masked source - not full ASTs). `[storage]` optionally adds LadybugDB persistence and Blue-Green snapshots. The default install runs fully in memory with zero required external services.
+## Validity envelope by language
 
-0.4.0 adds: curated `trace_route` (FastAPI/OpenAPI route → handler → callers → downstream), uniform `compact`/`max_tokens` output budgets on JSON tools, portable gzip graph snapshots (`colmena snapshot`), and an optional `[semantic]` extra for local `fastembed` semantic/hybrid search.
+Call-edge precision/recall vs SCIP/LSP oracles `[measured, N=10 pinned repos, docs/validation/v2/e1_powered.json]`; symbol extraction on an adversarial hand-labelled corpus `[measured, N=408 files, docs/validation/v2/e7_results.json]`. Pooled per language; per-repo variance is large (see JSON).
+
+| Language | Parser | Call edges intra P/R | Call edges cross P/R | Extraction P/R (E7) |
+|---|---|---|---|---|
+| Python | AST | 0.65 / 0.50 | 0.27 / 0.63 | 1.00 / 1.00 |
+| TypeScript/JS | regex scanners | 0.82 / 0.79 | 0.48 / 0.69 | 0.96 / 1.00 |
+| Go | regex scanners | 0.89 / 0.92 | 0.53 / 0.78 | 1.00 / 0.95 |
+| Rust | regex scanners | — split unreliable (oracle artefact) — | all: 0.15 / 0.68 | 1.00 / 0.95 |
+| Java / Kotlin / C# / C++ | regex scanners | not measured vs oracle | not measured vs oracle | 0.95–1.00 / 0.95–1.00 |
+
+Known scanner edges: Go generic receivers (`*Box[T].Get`), C# namespace-block methods, Java abstract methods, Rust trait-impl ordering, record/sealed class forms (E7 misses, documented in the JSON).
 
 ## Quick Start
 
@@ -30,145 +44,66 @@ Structural parsers cover Python (built-in `ast`), TypeScript/JavaScript, Go, Rus
 pip install colmena-graph-mcp   # or: uv tool install colmena-graph-mcp
 colmena init --path /path/to/repo
 colmena index --path /path/to/repo
+colmena doctor --path /path/to/repo   # verify install + index freshness
 colmena mcp install --path /path/to/repo --client opencode --write
 ```
 
-- `mcp install` prints the client config; `--write` merges it into the
-  file the client actually reads (OpenCode: `opencode.json` →
-  `mcp.servers.colmena`; Claude Code: `.mcp.json` → `mcpServers.colmena`).
-  The emitted command is the stable `colmena-graph-mcp` entry point (or `uvx`
-  when running under `uvx`), never a cache interpreter path.
-- `--full` / `COLMENA_MCP_FULL=1` exposes the 19-tool full profile (requires
-  `[storage]` for the 5 LadybugDB-backed tools).
-- Base-only `colmena index` also writes a portable `<data-dir>/graph.snapshot.json.gz`
-  snapshot (inspect/share with `colmena snapshot`; the server loads it when fresh).
-- `[semantic]` is optional: it adds local embeddings for `search_code` semantic/hybrid modes.
-- From a source checkout: `python -m pip install -e ".[dev]"` (or `"./all"`).
+Requirements: Python `>=3.12`. The server speaks MCP over stdio; `--full` / `COLMENA_MCP_FULL=1` adds 5 LadybugDB-backed tools (requires the `[storage]` extra). Base-only `colmena index` also writes a portable `<data-dir>/graph.snapshot.json.gz` snapshot. Docker: `docker build -t colmena-graph-mcp . && docker run --rm -i -v /path/to/repo:/workspace colmena-graph-mcp`.
 
-Requirements: Python `>=3.12` (full test suite on Linux/Windows 3.12; clean-install smoke matrix on Linux/Windows 3.12, 3.13 and 3.14). Base runtime dependencies are only `pydantic` and `structlog` (6 dependency packages installed including transitive deps; no MCP SDK HTTP/OAuth stack).
+Typical agent workflow: `get_system_health` → `search_code` / `trace_route` → `explain_symbol` → `impact_analysis` → `pack_context` → `select_tests` / `pr_risk_report` → `verify_claim`. JSON tools accept `compact: true` and `max_tokens` to bound output cost.
 
-### Docker
+## Tools (14 curated / 19 full)
 
-```bash
-docker build -t colmena-graph-mcp .
-docker run --rm -i -v /path/to/repo:/workspace colmena-graph-mcp
-```
+Discover: `search_code`, `read_file`, `explain_symbol`, `get_code_stats`, `get_system_health`, `trace_route`. Impact: `impact_analysis`, `impact_analysis_batch`, `pack_context`. Safe change: `select_tests`, `pr_risk_report`, `verify_claim`. Audit: `find_coverage_blindspots`, `find_hidden_coupling`. `--full` adds `find_circular_dependencies`, `query_code_graph`, `find_hot_functions`, `find_high_coupling_modules`, `get_dependency_chain`. Full inventory, inputs, and safety notes: [`docs/TOOLS.md`](docs/TOOLS.md).
 
-The image uses the base runtime only (no LadybugDB); pass
-`--build-arg EXTRAS=storage` to include the optional persistence extra.
-Mount the target repository at `/workspace` or set `COLMENA_TARGET_REPO`.
+## Benchmarks — headline results
 
-### Typical agent workflow
-
-1. **Orient:** `get_system_health` → `get_code_stats` → `search_code`; use `trace_route` for HTTP endpoints.
-2. **Understand impact:** `explain_symbol` → `impact_analysis` / `impact_analysis_batch`.
-3. **Gather context:** `pack_context(seed_file, token_budget=3000)`.
-4. **Choose tests:** `select_tests(changed_files, use_git_diff=True)`; generate coverage contexts for dynamic precision.
-5. **Guard a PR:** `pr_risk_report(changed_files, use_git_diff=True)`.
-6. **Audit architecture/tests:** `find_hidden_coupling`, `find_coverage_blindspots`, `verify_claim`.
-7. **Control output cost:** JSON tools accept `compact: true` and `max_tokens` to bound responses without cutting JSON.
-
-### When to use Colmena (and when not to)
-
-- **Use it for:** multi-file blast radius, token-budgeted graph context, graph + coverage test selection, PR risk/co-change analysis, claim verification and architecture/test audit across eight languages.
-- **Skip MCP overhead for:** "where is file X?" or single-file symbol lookup — native `grep`/glob/read tools are faster and cheaper. Our Step-5 LLM smoke (earlier 13-tool profile) showed that on trivial file lookups, adding the schema increased tokens ~4–6× (3-task smoke 6×; 10-task follow-up 4×) and elapsed time vs native tools alone.
-- **No LLM required:** indexing, graph queries, impact/ranking, context packing, audit and test selection are deterministic and run locally.
-
-## Curated MCP Tools (14 default / 19 full)
-
-| Phase | Tool | What it does |
-|---|---|---|
-| Discover | `search_code` | Search functions, classes, and files by name/docstring. |
-| Discover | `read_file` | Read repository-contained files (symlink/traversal safe). |
-| Discover | `explain_symbol` | Definition, callers, callees, modules, ADR references. |
-| Discover | `get_code_stats` | Node/edge/module/file totals. |
-| Discover | `get_system_health` | Server, index, storage, coverage and optional-dep status. |
-| Discover | `trace_route` | Trace an HTTP route (FastAPI/OpenAPI) to its handler, callers and downstream calls. |
-| Impact | `impact_analysis` | Tiered blast radius: L1 direct, L2 transitive, L3 hot/fragile. |
-| Impact | `impact_analysis_batch` | Batched blast radius for multiple symbols. |
-| Context | `pack_context` | Seed file + signature skeleton of ranked neighbors within a token budget. |
-| Safe change | `select_tests` | Ranked minimal regression tests (graph + optional per-test coverage contexts). |
-| Safe change | `pr_risk_report` | Risk level/score, impacted files, co-change candidates, required tests. |
-| Safe change | `verify_claim` | Deterministic evidence audit for caller/importer/symbol/profile claims. |
-| Audit | `find_coverage_blindspots` | High-fan-in/churn files lacking in-process coverage. |
-| Audit | `find_hidden_coupling` | Git co-change pairs with no AST edge. |
-
-**`--full` adds (LadybugDB `[storage]`):** `find_circular_dependencies`, `query_code_graph`, `find_hot_functions`, `find_high_coupling_modules`, `get_dependency_chain`.
-
-All 14 curated tools work in a base install without `[storage]` or optional extras. Basic grep/glob/directory-tree helpers are intentionally left to the client's native tools. See [`docs/TOOLS.md`](docs/TOOLS.md) for the full inventory and safety notes.
-
-## Benchmarks (honest summary)
-
-Raw results, methodology, reproduce commands and caveats live in [`docs/VALIDATION.md`](docs/VALIDATION.md) and [`BENCHMARKS.md`](BENCHMARKS.md); machine-readable JSON is in [`docs/validation/`](docs/validation/). The headline in-repo numbers reproduce in one command from a source checkout (needs the `bench` extra for `tiktoken`):
-
-```bash
-pip install -e ".[storage,bench]"
-python scripts/bench_quick.py --repo click=/path/to/full-clone-of-click
-```
+Claim labels: `[measured, N=…, CI]` powered · `[pilot, N=…]` small-N · `[design claim]` intent. Every number links its raw JSON. Full methodology and history: [`docs/VALIDATION.md`](docs/VALIDATION.md), [`BENCHMARKS.md`](BENCHMARKS.md).
 
 | Check | Result |
 |---|---|
-| Correctness | **299 passed** Windows CI; **298 passed, 1 skipped** Linux CI (Windows-junction-only test); local Windows without symlink support 296 passed, 3 skipped; ruff/mypy/import-linter clean |
-| Runtime footprint | Base dependency tree: **6 packages** (`pydantic`, `structlog` + 4 transitive) vs 29 dependency packages with the previous full MCP SDK stack (30 installed including the project); no cryptography/HTTP/OAuth deps |
-| MCP context cost | `tools/list` schemas in 0.4.0 (adds `trace_route` + `compact`/`max_tokens`): **4,710 tokens curated** (14 tools, 21.1 KB) vs **6,183 tokens full** (19 tools, 27.7 KB) with `cl100k_base` (Python 3.14; 0.3.0 was 3,378/4,476; @sdsrs/code-graph 7 tools = 2,131 tokens) |
-| @sdsrs/code-graph 0.205.0 head-to-head (click/zod/gin/axum) | Competitor: ~2-3.5x faster cold index, AST-scoped call precision, 2,131 schema tokens (7 tools) vs Colmena 4,710 (14 tools). Colmena: ~46-76x smaller snapshot artifact (103-185 KB vs 4.7-13.8 MB SQLite), faster MCP impact query round-trips in sample (1.4-3.5 ms vs 1.9-8.9 ms), much larger test-selection reduction (e.g. axum 53-95% vs ~1.5%; zod ~88% vs ~3%, but zod changed-test recall 0.56 vs 1.0); see §3.9 |
-| Memory (optional LadybugDB bulk index) | click peak RSS **133.5 MB** (was 545?561 MB); 133?166 MB end-to-end across six repos with a 64 MiB pool + 1 writer thread |
-| Serena 2.1 (LSP MCP) pilot | click project index 4.3 s, 427.6 MB peak RSS, 5.0 MB cache; MCP startup 1.5 s, 3 tools / 952 `cl100k` tokens (REPL interface) |
-| codebase-memory-mcp 0.13.0 (WSL2/Linux) | click cold index 2.11 s, 27.5 MB peak RSS, 2.57 MiB index; 17-tool schema 6,364 `cl100k` tokens; Windows wrapper still fails (`could not load saved runtime settings`) |
-| pytest-testmon (`click`, 10 commits) | 43.5% mean suite reduction, 100% changed-test-file recall on the 9 commits that changed tests; no `httpx` run (upstream baseline failures) |
-| SCIP call-edge ground truth (`zod` pilot) | **67.0%** of mapped call edges corroborated by SCIP type-aware references (96.1% same-file, 54.2% cross-file); 82.7% SCIP call-reference recall — call graph is heuristic |
-| LLM E2E lookup smoke (NVIDIA Step-5 preview) | 10 file-lookup tasks on `click`: baseline 10/10, 2,140 mean tokens, 64 s; MCP arm 10/10, 8,536 mean tokens (~4?), 88 s ? schema/extra turn overhead dominated on trivial lookup |
-| Impact ranking vs PageRank | Six repos, **N ≥ 35** evaluated commits each: Colmena wins or ties MRR in **6/6** (significant gains in zod, gin, fastapi) |
-| `pack_context` vs Aider `RepoMap` | Pilot (5 commits × 4 repos, 2k/4k): Colmena recall higher in **7/8** cells, touched-token precision higher in **8/8** |
-| GitNexus 1.6.12 | Cold index + impact pilot measured on click/zod/gin/fastapi; directional Colmena advantage in 3/4 with far fewer output tokens; small-N caveats documented |
-| Multi-language RTS | Gin **12/12**; Zod **5/12** at default `max_depth=2` (6/12 at depth 3; 12/12 at depth 4 with 35.3% reduction) |
-| Audit | 0 dead-symbol alerts across click/zod/gin/fastapi |
-| `verify_claim` | **48/48** internal-consistency checks against the indexed graph (not an external ground-truth or graph-blind-spot test) |
+| External call-graph truth (SCIP, N=10 repos) | TS cross-file precision **0.48** pooled (zod 0.50, trpc 0.51); Go cross 0.53; Python pooled 0.27 (click 0.04, rich 0.68) `[measured, N=10 repos, docs/validation/v2/e1_powered.json]` |
+| Impact ranking walk-forward (8 repos, ~95 commits each) | Colmena ≥ PageRank MRR in 8/8 repos (significant in 5/8); **BM25 beats Colmena MRR on gin/fastapi/axum** `[measured, N=8 repos, docs/validation/v2/e4_ranking_ablation.json]` |
+| `pack_context` vs Aider RepoMap (6 repos × ~24 commits) | Colmena recall + touched-token precision higher at nearly all budgets 1k–8k; a trivial seed+imports baseline beats Colmena on precision `[measured, N=6 repos, docs/validation/v2/e5_pack_context.json]` |
+| `verify_claim` vs external truth (SCIP labels) | **77%** correct (100 claims, leaf-name targets, the documented form) `[measured, N=100 claims, docs/validation/v2/e10_verify_claim_external.json]` |
+| Agentic epistemic pilot (freshness drills) | Colmena freshness handling 67% vs native 29% on stale-edit drills `[pilot parcial N=177 registros de 1.152 planeados, cancelado por reinicio del server, docs/validation/v2/e3c_partial_177_summary.json]` |
+| Parser extraction (adversarial corpus) | Leaf P/R 0.95–1.00 across 8 languages `[measured, N=408 files, docs/validation/v2/e7_results.json]` |
+| Field audit on a foreign codebase (lob-core, 574 files) | 22/22 tool surfaces OK after 1 fix; live freshness drill + snapshot tamper detection verified `[measured, docs/validation/v2/LOBCORE_AUDIT.md]` |
+| Regression test selection (revert-the-fix) | gin: 10/10 confirmed bugs caught at depth ≥1 with ~74% suite reduction `[pilot, N=10, docs/validation/v2/e2_rts_pilot.json]` |
+| Footprint | 6 base packages; `tools/list` schemas 4,710 tokens curated (14 tools) `[measured, N=1 measurement, docs/validation/mcp_tools_tokens_2026-12-17.json]` |
 
-### Known Limits & Negative Results
+Pending at time of writing: E8 scale (1k/10k/50k, capped-Docker harness ready) — numbers land here only when measured. E3c agentic run stopped at a partial pilot (see table); its token-saving gate was retired by owner correction in favour of epistemic axes (knowledge × history, freshness, dynamics).
 
-- **PageRank nuance:** on `trpc`, PageRank has significantly higher Recall@8 than Colmena; MRR is not worse. No PageRank hybrid was merged.
-- **Zod RTS at default depth:** only 5/12 confirmed bugs hit at `max_depth=2`; depth 3 only reaches 6/12, while `max_depth=4` reaches 12/12 but with much lower suite reduction (35.3% vs 89.5%).
-- **Call graph is heuristic:** the SCIP `zod` pilot found 67.0% of mapped call edges corroborated (96.1% same-file, 54.2% cross-file); name collisions create false callers. `impact_analysis` callers are candidates, and `verify_claim` checks consistency against the indexed graph — not independent semantic truth.
-- **Mutation testing:** historical frozen-population score **0.5333** vs pre-registered gate **0.70** → verdict `FAIL`; hunk-level recall remains unpromoted.
-- **`pack_context`:** improves touched-token precision but file-level precision is low; it is a discovery/context tool, not a change oracle.
-- **Pilots are pilots:** RepoMap (5 commits/repo), GitNexus impact (1–2 commits/repo), Serena (single repo `click`), SCIP (single TS repo `zod`), codebase-memory-mcp (single repo `click`, Linux/WSL), and pytest-testmon (10 recent `click` commits) are small, non-statistically-powered samples; GitNexus FTS was unavailable on Windows and 1.6.3 crashed natively.
-- **Peak RSS:** in-memory ontology building peaks around ~74 MB on `click`; the optional LadybugDB bulk index now peaks at **133.5 MB** end-to-end on `click` and 133–166 MB across six repos (previously 545–561 MB) after bounding the buffer pool to 64 MiB with one writer thread; post-index resident memory is ~83 MB.
-- **Still pending / limited:** pytest-testmon was measured on `click` only (the `httpx` baseline suite failed under the pinned deps used here); codebase-memory-mcp works on Linux/WSL but its Windows wrapper still fails before tool execution (`could not load saved runtime settings`); LLM E2E is only a file-lookup smoke (10 tasks: both arms 10/10, MCP ~4? tokens), not a SWE-bench pass-rate claim; cross-file TypeScript call resolution needs import/type scoping.
-- **RSPM:** archived experimental/optional per `ADR-002` (not shipped in MVP).
+## Known limits & negative results
 
-## Optional Extras
+- **Scoped TS resolution did not pass its gate.** Imports-scoped variants gained +14pp cross-file precision at neutral recall (pooled TS, N=4 repos), short of the pre-registered +15pp; not merged. The resolver still falls back to repo-wide name matching, which produces ghost callers (E1 sampling: e.g. click test helpers bound across files). `[measured, N=4 repos, docs/validation/v2/e1_powered.json]`
+- **Ranking:** PageRank beats Colmena on Recall@8 in trpc at powered N (N=95 commits); BM25 beats Colmena MRR significantly on gin/fastapi/axum (N=8 repos). A Colmena+PageRank hybrid did not pass its holdout gate → not merged. `[measured, N=8 repos, docs/validation/v2/e4_ranking_ablation.json]`
+- **`pack_context` precision:** the trivial seed+direct-imports baseline beats Colmena's touched-token precision on every repo/budget (N=6 repos). Colmena's advantage is recall at low budgets and neighbour relevance, not precision. `[measured, N=6 repos, docs/validation/v2/e5_pack_context.json]`
+- **`verify_claim` resolution gap:** qualified targets (`Context.GetInt16`) usually fail to resolve — `_search_nodes`/`symbol_exists` match leaf names only (E10 diagnostic arm 5/26, N=26 claims). Use leaf symbol names. `[measured, N=26 claims, docs/validation/v2/e10_verify_claim_external.json]`
+- **Mutation testing:** frozen-population score **0.5333** vs pre-registered gate **0.70** → `FAIL` (ADR-004, N=240 mutants). Hunk-level selection is not promoted; file-level lost zero kills in every recorded run. `[measured, N=240 mutants, docs/validation/v2/e6_mutation_postmortem.md]`
+- **Zod RTS at default depth (historic):** 5/12 confirmed bugs at `max_depth=2`; depth 4 reaches 12/12 at much lower reduction. `[pilot, docs/VALIDATION.md §2.2]`
+- **Pilots are pilots:** RepoMap head-to-head historic runs, GitNexus/Serena/codebase-memory comparisons, and the E2 gin/click RTS numbers above are small-N; E2 powered runs for zod/axum and the pytest-testmon replica are not yet measured.
+- **RSPM:** archived experimental/optional per ADR-002 (not shipped).
 
-Base install ships only the two runtime dependencies (`pydantic`, `structlog`); extras are opt-in.
+## Optional extras
 
-| Extra | What it adds |
-|---|---|
-| `storage` | `real_ladybug` persistent graph, Blue-Green snapshots, `--full` graph tools |
-| `semantic` | `fastembed` local embeddings for `search_code` semantic/hybrid modes; downloads a model on first use; not in base |
-| `bench` | MCP client (`mcp`), `psutil` process sampling and `tiktoken` token counting for benchmark harnesses |
-| `dev` | MCP client, pytest, ruff, mypy, import-linter, `psutil`, `real_ladybug` (LadybugDB tests) |
+Base install ships only the two runtime dependencies; extras are opt-in and never imported by the base server: `storage` (LadybugDB persistence, `--full` tools), `semantic` (local `fastembed` embeddings), `bench` (benchmark harnesses), `dev` (tests/lint). Install: `python -m pip install -e ".[all]"` from a source checkout.
 
-```bash
-python -m pip install -e ".[all]"
-```
+## Security & trust
 
-## Security & Trust
-
-- Local-first and read-only by default; no required network calls or LLM keys.
-- Repository path containment (`realpath`), symlink skips, read-only Cypher guard, and hard-disabled external diff/textconv drivers in git helpers.
-- Report vulnerabilities privately via GitHub Private Vulnerability Reporting; see [`SECURITY.md`](SECURITY.md).
+Local-first and read-only by default; no required network calls or LLM keys. Repository path containment (`realpath`), symlink/junction skips, a read-only Cypher guard, hard-disabled external diff/textconv drivers **and** hostile-repo `core.fsmonitor` overrides in git helpers, NTFS ADS-aware secret policy in `read_file`, and size-capped snapshot loading. Details: [`REVIEW.md`](REVIEW.md), [`docs/validation/v2/e9_redteam.md`](docs/validation/v2/e9_redteam.md), [`SECURITY.md`](SECURITY.md).
 
 ## Documentation
 
-- [`docs/USAGE.md`](docs/USAGE.md) — full CLI and MCP setup guide
-- [`docs/TOOLS.md`](docs/TOOLS.md) — 13/18 tool inventory and safety notes
-- [`docs/VALIDATION.md`](docs/VALIDATION.md) — measured results and limitations
-- [`BENCHMARKS.md`](BENCHMARKS.md) — benchmark methodology, ablations and historical negative results
-- [`docs/PUBLISHING.md`](docs/PUBLISHING.md) — release/PyPI publishing checklist
-- [`CONTRIBUTING.md`](CONTRIBUTING.md) — development setup, architecture rules and PR checklist
-- [`CHANGELOG.md`](CHANGELOG.md) — release notes
-- [`docs/adr/`](docs/adr/) — architecture decision records
-- [`docs/BRANDING.md`](docs/BRANDING.md) — brand assets, palette, typography and usage notes
+- [`docs/USAGE.md`](docs/USAGE.md) — CLI and MCP setup guide
+- [`docs/TOOLS.md`](docs/TOOLS.md) — 14/19 tool inventory and safety notes
+- [`docs/VALIDATION.md`](docs/VALIDATION.md) — measured results, methodology, limitations
+- [`docs/validation/v2/`](docs/validation/v2/) — v2 raw JSON, pre-registration, deviations
+- [`BENCHMARKS.md`](BENCHMARKS.md) — benchmark history and ablations
+- [`REVIEW.md`](REVIEW.md) — Phase-1 security/correctness review
+- [`SYNTHESIS.md`](SYNTHESIS.md) — campaign synthesis: what survived, what broke, validity envelope
+- [`docs/validation/v2/LOBCORE_AUDIT.md`](docs/validation/v2/LOBCORE_AUDIT.md) — live functional audit on lob-core
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`CHANGELOG.md`](CHANGELOG.md) · [`docs/adr/`](docs/adr/)
 
 ## License
 

@@ -1,0 +1,1477 @@
+{
+  "experiment": "E10",
+  "claim_label": "measured (external SCIP labels, N=100 claims per arm)",
+  "seed": 20261218,
+  "per_repo": [
+    {
+      "repo": "click",
+      "oracle": {
+        "tool_name": "scip-python",
+        "tool_version": "0.6.8",
+        "tool_arguments": [],
+        "skipped_local_callee_occurrences": 9190,
+        "skipped_external_callee_occurrences": 16046,
+        "skipped_noncallable_callee_occurrences": 2723
+      },
+      "n_claims": 39,
+      "n_correct": 18,
+      "accuracy": 0.46153846153846156,
+      "leaf_accuracy": 0.68,
+      "by_claim_type": {
+        "has_callers": {
+          "n": 10,
+          "correct": 1
+        },
+        "no_callers": {
+          "n": 5,
+          "correct": 5
+        },
+        "has_transitive_callers": {
+          "n": 8,
+          "correct": 0
+        },
+        "no_transitive_callers": {
+          "n": 5,
+          "correct": 5
+        },
+        "symbol_exists": {
+          "n": 11,
+          "correct": 7
+        }
+      },
+      "by_form": {
+        "leaf": {
+          "n": 25,
+          "correct": 17
+        },
+        "qualname": {
+          "n": 14,
+          "correct": 1
+        }
+      },
+      "claims": [
+        {
+          "claim_type": "has_callers",
+          "form": "leaf",
+          "target": "a_very_very_very_long",
+          "file": "tests/test_formatting.py",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'a_very_very_very_long' has 0 direct callers."
+        },
+        {
+          "claim_type": "has_callers",
+          "form": "qualname",
+          "target": "test_wrapping_long_command_name.a_very_very_very_long",
+          "file": "tests/test_formatting.py",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'test_wrapping_long_command_name.a_very_very_very_long' has 0 direct callers."
+        },
+        {
+          "claim_type": "has_callers",
+          "form": "leaf",
+          "target": "showtype",
+          "file": "tests/test_basic.py",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'showtype' has 0 direct callers."
+        },
+        {
+          "claim_type": "has_callers",
+          "form": "qualname",
+          "target": "test_path_option.showtype",
+          "file": "tests/test_basic.py",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'test_path_option.showtype' has 0 direct callers."
+        },
+        {
+          "claim_type": "has_callers",
+          "form": "leaf",
+          "target": "cmd",
+          "file": "tests/test_arguments.py",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'cmd' has 0 direct callers."
+        },
+        {
+          "claim_type": "has_callers",
+          "form": "qualname",
+          "target": "test_good_defaults_for_nargs.cmd",
+          "file": "tests/test_arguments.py",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'test_good_defaults_for_nargs.cmd' has 0 direct callers."
+        },
+        {
+          "claim_type": "has_callers",
+          "form": "leaf",
+          "target": "get_default_prog_name",
+          "file": "src/click/testing.py",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'get_default_prog_name' has 1 direct caller(s)."
+        },
+        {
+          "claim_type": "has_callers",
+          "form": "qualname",
+          "target": "CliRunner.get_default_prog_name",
+          "file": "src/click/testing.py",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'CliRunner.get_default_prog_name' has 0 direct callers."
+        },
+        {
+          "claim_type": "has_callers",
+          "form": "leaf",
+          "target": "cli",
+          "file": "tests/test_termui.py",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'cli' has 0 direct callers."
+        },
+        {
+          "claim_type": "has_callers",
+          "form": "qualname",
+          "target": "test_hide_input_value_never_leaks_when_err_true.cli",
+          "file": "tests/test_termui.py",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'test_hide_input_value_never_leaks_when_err_true.cli' has 0 direct callers."
+        },
+        {
+          "claim_type": "no_callers",
+          "form": "leaf",
+          "target": "test_removing_multiline_marker",
+          "file": "tests/test_formatting.py",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'test_removing_multiline_marker' has 0 direct callers."
+        },
+        {
+          "claim_type": "no_callers",
+          "form": "leaf",
+          "target": "test_capture_invalid_mode",
+          "file": "tests/test_testing.py",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'test_capture_invalid_mode' has 0 direct callers."
+        },
+        {
+          "claim_type": "no_callers",
+          "form": "leaf",
+          "target": "test_choice_special_characters",
+          "file": "tests/test_shell_completion.py",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'test_choice_special_characters' has 0 direct callers."
+        },
+        {
+          "claim_type": "no_callers",
+          "form": "leaf",
+          "target": "test_command_context_class",
+          "file": "tests/test_custom_classes.py",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'test_command_context_class' has 0 direct callers."
+        },
+        {
+          "claim_type": "no_callers",
+          "form": "leaf",
+          "target": "test_bool_flag_group_parameter_source",
+          "file": "tests/test_options.py",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'test_bool_flag_group_parameter_source' has 0 direct callers."
+        },
+        {
+          "claim_type": "has_transitive_callers",
+          "form": "leaf",
+          "target": "test_hidden_prompt",
+          "file": "tests/test_testing.py",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'test_hidden_prompt' has 0 transitive callers."
+        },
+        {
+          "claim_type": "has_transitive_callers",
+          "form": "qualname",
+          "target": "test_echo_stdin_prompts.test_hidden_prompt",
+          "file": "tests/test_testing.py",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'test_echo_stdin_prompts.test_hidden_prompt' has 0 transitive callers."
+        },
+        {
+          "claim_type": "has_transitive_callers",
+          "form": "leaf",
+          "target": "cli",
+          "file": "tests/test_testing.py",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'cli' has 0 transitive callers."
+        },
+        {
+          "claim_type": "has_transitive_callers",
+          "form": "qualname",
+          "target": "test_capture_fd_os_write.cli",
+          "file": "tests/test_testing.py",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'test_capture_fd_os_write.cli' has 0 transitive callers."
+        },
+        {
+          "claim_type": "has_transitive_callers",
+          "form": "leaf",
+          "target": "scan",
+          "file": "tests/test_options.py",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'scan' has 0 transitive callers."
+        },
+        {
+          "claim_type": "has_transitive_callers",
+          "form": "qualname",
+          "target": "test_custom_type_flag_value_standalone_option.scan",
+          "file": "tests/test_options.py",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'test_custom_type_flag_value_standalone_option.scan' has 0 transitive callers."
+        },
+        {
+          "claim_type": "has_transitive_callers",
+          "form": "leaf",
+          "target": "isolation",
+          "file": "src/click/testing.py",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'isolation' has 0 transitive callers."
+        },
+        {
+          "claim_type": "has_transitive_callers",
+          "form": "qualname",
+          "target": "CliRunner.isolation",
+          "file": "src/click/testing.py",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'CliRunner.isolation' has 0 transitive callers."
+        },
+        {
+          "claim_type": "no_transitive_callers",
+          "form": "leaf",
+          "target": "test_progressbar_length_hint",
+          "file": "tests/test_termui.py",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'test_progressbar_length_hint' has 0 transitive callers."
+        },
+        {
+          "claim_type": "no_transitive_callers",
+          "form": "leaf",
+          "target": "test_with_resource_nested_exception",
+          "file": "tests/test_context.py",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'test_with_resource_nested_exception' has 0 transitive callers."
+        },
+        {
+          "claim_type": "no_transitive_callers",
+          "form": "leaf",
+          "target": "__init__",
+          "file": "examples/complex/complex/cli.py",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: '__init__' has 0 transitive callers."
+        },
+        {
+          "claim_type": "no_transitive_callers",
+          "form": "qualname",
+          "target": "Environment.__init__",
+          "file": "examples/complex/complex/cli.py",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'Environment.__init__' has 0 transitive callers."
+        },
+        {
+          "claim_type": "no_transitive_callers",
+          "form": "leaf",
+          "target": "test_capture_fd_os_write",
+          "file": "tests/test_testing.py",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'test_capture_fd_os_write' has 0 transitive callers."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "leaf",
+          "target": "format_completion",
+          "file": "src/click/shell_completion.py",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: found 5 node(s) named 'format_completion'."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "qualname",
+          "target": "FishComplete.format_completion",
+          "file": "src/click/shell_completion.py",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: no symbol named 'FishComplete.format_completion' exists in the code graph."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "leaf",
+          "target": "cmd",
+          "file": "tests/test_termui.py",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: found 54 node(s) named 'cmd'."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "qualname",
+          "target": "test_false_show_default_cause_no_default_display_in_prompt.cmd",
+          "file": "tests/test_termui.py",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: no symbol named 'test_false_show_default_cause_no_default_display_in_prompt.cmd' exists in the code graph."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "leaf",
+          "target": "_less_uses_raw_mode",
+          "file": "src/click/_termui_impl.py",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: found 1 node(s) named '_less_uses_raw_mode'."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "leaf",
+          "target": "cli",
+          "file": "tests/test_context.py",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: found 237 node(s) named 'cli'."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "qualname",
+          "target": "test_get_context_objects_no_ensuring.cli",
+          "file": "tests/test_context.py",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: no symbol named 'test_get_context_objects_no_ensuring.cli' exists in the code graph."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "leaf",
+          "target": "__init__",
+          "file": "src/click/utils.py",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: found 70 node(s) named '__init__'."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "qualname",
+          "target": "_LazyFile.__init__",
+          "file": "src/click/utils.py",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: no symbol named '_LazyFile.__init__' exists in the code graph."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "leaf",
+          "target": "nonexistent_symbol_v2_e10_alpha",
+          "file": null,
+          "oracle_label_true": false,
+          "verdict": "REFUTED",
+          "correct": true,
+          "summary": "REFUTED: no symbol named 'nonexistent_symbol_v2_e10_alpha' exists in the code graph."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "leaf",
+          "target": "nonexistent_symbol_v2_e10_beta",
+          "file": null,
+          "oracle_label_true": false,
+          "verdict": "REFUTED",
+          "correct": true,
+          "summary": "REFUTED: no symbol named 'nonexistent_symbol_v2_e10_beta' exists in the code graph."
+        }
+      ],
+      "note": "Rust oracle caller attribution is unreliable for intra/cross splits (see E1 DEVIATIONS); direct/transitive labels use the all-edges graph."
+    },
+    {
+      "repo": "zod",
+      "oracle": {
+        "tool_name": "scip-typescript",
+        "tool_version": "0.5.2",
+        "tool_arguments": [],
+        "skipped_local_callee_occurrences": 54657,
+        "skipped_external_callee_occurrences": 27356,
+        "skipped_noncallable_callee_occurrences": 69502
+      },
+      "n_claims": 26,
+      "n_correct": 22,
+      "accuracy": 0.8461538461538461,
+      "leaf_accuracy": 0.84,
+      "by_claim_type": {
+        "has_callers": {
+          "n": 5,
+          "correct": 4
+        },
+        "no_callers": {
+          "n": 5,
+          "correct": 4
+        },
+        "has_transitive_callers": {
+          "n": 4,
+          "correct": 3
+        },
+        "no_transitive_callers": {
+          "n": 5,
+          "correct": 4
+        },
+        "symbol_exists": {
+          "n": 7,
+          "correct": 7
+        }
+      },
+      "by_form": {
+        "leaf": {
+          "n": 25,
+          "correct": 21
+        },
+        "qualname": {
+          "n": 1,
+          "correct": 1
+        }
+      },
+      "claims": [
+        {
+          "claim_type": "has_callers",
+          "form": "leaf",
+          "target": "_normalize",
+          "file": "packages/zod/src/v4/core/api.ts",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: '_normalize' has 0 direct callers."
+        },
+        {
+          "claim_type": "has_callers",
+          "form": "leaf",
+          "target": "_array",
+          "file": "packages/zod/src/v4/core/api.ts",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: '_array' has 1 direct caller(s)."
+        },
+        {
+          "claim_type": "has_callers",
+          "form": "leaf",
+          "target": "fetchAdvisories",
+          "file": "scripts/triage-signal.ts",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'fetchAdvisories' has 1 direct caller(s)."
+        },
+        {
+          "claim_type": "has_callers",
+          "form": "leaf",
+          "target": "isPlainObject",
+          "file": "packages/zod/src/v4/core/util.ts",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'isPlainObject' has 4 direct caller(s)."
+        },
+        {
+          "claim_type": "has_callers",
+          "form": "leaf",
+          "target": "time",
+          "file": "packages/zod/src/v4/classic/iso.ts",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'time' has 1 direct caller(s)."
+        },
+        {
+          "claim_type": "no_callers",
+          "form": "leaf",
+          "target": "undefinedProcessor",
+          "file": "packages/zod/src/v4/core/json-schema-processors.ts",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'undefinedProcessor' has 0 direct callers."
+        },
+        {
+          "claim_type": "no_callers",
+          "form": "leaf",
+          "target": "nullableProcessor",
+          "file": "packages/zod/src/v4/core/json-schema-processors.ts",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'nullableProcessor' has 0 direct callers."
+        },
+        {
+          "claim_type": "no_callers",
+          "form": "leaf",
+          "target": "lazyProcessor",
+          "file": "packages/zod/src/v4/core/json-schema-processors.ts",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'lazyProcessor' has 0 direct callers."
+        },
+        {
+          "claim_type": "no_callers",
+          "form": "leaf",
+          "target": "mapProcessor",
+          "file": "packages/zod/src/v4/core/json-schema-processors.ts",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'mapProcessor' has 0 direct callers."
+        },
+        {
+          "claim_type": "no_callers",
+          "form": "leaf",
+          "target": "padL",
+          "file": "packages/bench/validate-abort-sweep.ts",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'padL' has 1 direct caller(s): packages/bench/compile-matrix.ts:report"
+        },
+        {
+          "claim_type": "has_transitive_callers",
+          "form": "leaf",
+          "target": "union",
+          "file": "packages/zod/src/v4/mini/schemas.ts",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'union' has 15 transitive caller(s)."
+        },
+        {
+          "claim_type": "has_transitive_callers",
+          "form": "leaf",
+          "target": "literalEquality",
+          "file": "packages/zod/src/v4/core/compile.ts",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'literalEquality' has 0 transitive callers."
+        },
+        {
+          "claim_type": "has_transitive_callers",
+          "form": "leaf",
+          "target": "record",
+          "file": "packages/zod/src/v4/classic/schemas.ts",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'record' has 10 transitive caller(s)."
+        },
+        {
+          "claim_type": "has_transitive_callers",
+          "form": "leaf",
+          "target": "addUserConstant",
+          "file": "packages/zod/src/v4/core/compile.ts",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'addUserConstant' has 14 transitive caller(s)."
+        },
+        {
+          "claim_type": "no_transitive_callers",
+          "form": "leaf",
+          "target": "_xor",
+          "file": "packages/zod/src/v4/core/api.ts",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: '_xor' has 0 transitive callers."
+        },
+        {
+          "claim_type": "no_transitive_callers",
+          "form": "leaf",
+          "target": "int",
+          "file": "packages/zod/src/v4/core/tests/compile-generative.test.ts",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'int' has 15 transitive caller(s)."
+        },
+        {
+          "claim_type": "no_transitive_callers",
+          "form": "leaf",
+          "target": "_parse",
+          "file": "packages/zod/src/v3/types.ts",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: '_parse' has 0 transitive callers."
+        },
+        {
+          "claim_type": "no_transitive_callers",
+          "form": "qualname",
+          "target": "ZodLazy._parse",
+          "file": "packages/zod/src/v3/types.ts",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'ZodLazy._parse' has 0 transitive callers."
+        },
+        {
+          "claim_type": "no_transitive_callers",
+          "form": "leaf",
+          "target": "pad",
+          "file": "packages/bench/compile-matrix.ts",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'pad' has 0 transitive callers."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "leaf",
+          "target": "urlHostnameOk",
+          "file": "packages/zod/src/v4/core/schemas.ts",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: found 1 node(s) named 'urlHostnameOk'."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "leaf",
+          "target": "bundle",
+          "file": "packages/treeshake/bundle-size.test.ts",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: found 3 node(s) named 'bundle'."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "leaf",
+          "target": "convertSchema",
+          "file": "packages/zod/src/v4/classic/from-json-schema.ts",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: found 1 node(s) named 'convertSchema'."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "leaf",
+          "target": "makeJwt",
+          "file": "packages/zod/src/v3/tests/string.test.ts",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: found 2 node(s) named 'makeJwt'."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "leaf",
+          "target": "_uppercase",
+          "file": "packages/zod/src/v4/core/api.ts",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: found 1 node(s) named '_uppercase'."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "leaf",
+          "target": "nonexistent_symbol_v2_e10_alpha",
+          "file": null,
+          "oracle_label_true": false,
+          "verdict": "REFUTED",
+          "correct": true,
+          "summary": "REFUTED: no symbol named 'nonexistent_symbol_v2_e10_alpha' exists in the code graph."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "leaf",
+          "target": "nonexistent_symbol_v2_e10_beta",
+          "file": null,
+          "oracle_label_true": false,
+          "verdict": "REFUTED",
+          "correct": true,
+          "summary": "REFUTED: no symbol named 'nonexistent_symbol_v2_e10_beta' exists in the code graph."
+        }
+      ],
+      "note": "Rust oracle caller attribution is unreliable for intra/cross splits (see E1 DEVIATIONS); direct/transitive labels use the all-edges graph."
+    },
+    {
+      "repo": "gin",
+      "oracle": {
+        "tool_name": "scip-go",
+        "tool_version": "0.2.10",
+        "tool_arguments": [
+          "index",
+          "--repository-remote=github.com/gin-gonic/gin",
+          "--module-version=73726dc606"
+        ],
+        "skipped_local_callee_occurrences": 13827,
+        "skipped_external_callee_occurrences": 14488,
+        "skipped_noncallable_callee_occurrences": 5646
+      },
+      "n_claims": 36,
+      "n_correct": 22,
+      "accuracy": 0.6111111111111112,
+      "leaf_accuracy": 0.76,
+      "by_claim_type": {
+        "has_callers": {
+          "n": 7,
+          "correct": 5
+        },
+        "no_callers": {
+          "n": 6,
+          "correct": 5
+        },
+        "has_transitive_callers": {
+          "n": 8,
+          "correct": 1
+        },
+        "no_transitive_callers": {
+          "n": 6,
+          "correct": 4
+        },
+        "symbol_exists": {
+          "n": 9,
+          "correct": 7
+        }
+      },
+      "by_form": {
+        "leaf": {
+          "n": 25,
+          "correct": 19
+        },
+        "qualname": {
+          "n": 11,
+          "correct": 3
+        }
+      },
+      "claims": [
+        {
+          "claim_type": "has_callers",
+          "form": "leaf",
+          "target": "resolveAddress",
+          "file": "utils.go",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'resolveAddress' has 1 direct caller(s)."
+        },
+        {
+          "claim_type": "has_callers",
+          "form": "leaf",
+          "target": "GetInt16",
+          "file": "context.go",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'GetInt16' has 1 direct caller(s)."
+        },
+        {
+          "claim_type": "has_callers",
+          "form": "qualname",
+          "target": "Context.GetInt16",
+          "file": "context.go",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'Context.GetInt16' has 0 direct callers."
+        },
+        {
+          "claim_type": "has_callers",
+          "form": "leaf",
+          "target": "joinPaths",
+          "file": "utils.go",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'joinPaths' has 2 direct caller(s)."
+        },
+        {
+          "claim_type": "has_callers",
+          "form": "leaf",
+          "target": "IsWebsocket",
+          "file": "context.go",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'IsWebsocket' has 1 direct caller(s)."
+        },
+        {
+          "claim_type": "has_callers",
+          "form": "qualname",
+          "target": "Context.IsWebsocket",
+          "file": "context.go",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'Context.IsWebsocket' has 0 direct callers."
+        },
+        {
+          "claim_type": "has_callers",
+          "form": "leaf",
+          "target": "assert1",
+          "file": "utils.go",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'assert1' has 4 direct caller(s)."
+        },
+        {
+          "claim_type": "no_callers",
+          "form": "leaf",
+          "target": "Encode",
+          "file": "binding/json_test.go",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'Encode' has 5 direct caller(s): binding/binding_msgpack_test.go:TestBindingMsgPack, binding/msgpack_test.go:msgpackBody, render/json.go:Render, render/msgpack.go:WriteMsgPack, render/xml.go:Render"
+        },
+        {
+          "claim_type": "no_callers",
+          "form": "qualname",
+          "target": "timeCodec.Encode",
+          "file": "binding/json_test.go",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'timeCodec.Encode' has 0 direct callers."
+        },
+        {
+          "claim_type": "no_callers",
+          "form": "leaf",
+          "target": "TestSliceValidationError",
+          "file": "binding/default_validator_test.go",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'TestSliceValidationError' has 0 direct callers."
+        },
+        {
+          "claim_type": "no_callers",
+          "form": "leaf",
+          "target": "TestContextRenderJSONP",
+          "file": "context_test.go",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'TestContextRenderJSONP' has 0 direct callers."
+        },
+        {
+          "claim_type": "no_callers",
+          "form": "leaf",
+          "target": "TestShouldBindUri",
+          "file": "githubapi_test.go",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'TestShouldBindUri' has 0 direct callers."
+        },
+        {
+          "claim_type": "no_callers",
+          "form": "leaf",
+          "target": "TestBindingJSONStringMap",
+          "file": "binding/binding_test.go",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'TestBindingJSONStringMap' has 0 direct callers."
+        },
+        {
+          "claim_type": "has_transitive_callers",
+          "form": "leaf",
+          "target": "GetErrorSlice",
+          "file": "context.go",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'GetErrorSlice' has 0 transitive callers."
+        },
+        {
+          "claim_type": "has_transitive_callers",
+          "form": "qualname",
+          "target": "Context.GetErrorSlice",
+          "file": "context.go",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'Context.GetErrorSlice' has 0 transitive callers."
+        },
+        {
+          "claim_type": "has_transitive_callers",
+          "form": "leaf",
+          "target": "WriteContentType",
+          "file": "render/text.go",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'WriteContentType' has 209 transitive caller(s)."
+        },
+        {
+          "claim_type": "has_transitive_callers",
+          "form": "qualname",
+          "target": "String.WriteContentType",
+          "file": "render/text.go",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'String.WriteContentType' has 0 transitive callers."
+        },
+        {
+          "claim_type": "has_transitive_callers",
+          "form": "leaf",
+          "target": "ShouldBindJSON",
+          "file": "context.go",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'ShouldBindJSON' has 0 transitive callers."
+        },
+        {
+          "claim_type": "has_transitive_callers",
+          "form": "qualname",
+          "target": "Context.ShouldBindJSON",
+          "file": "context.go",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'Context.ShouldBindJSON' has 0 transitive callers."
+        },
+        {
+          "claim_type": "has_transitive_callers",
+          "form": "leaf",
+          "target": "BindYAML",
+          "file": "context.go",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'BindYAML' has 0 transitive callers."
+        },
+        {
+          "claim_type": "has_transitive_callers",
+          "form": "qualname",
+          "target": "Context.BindYAML",
+          "file": "context.go",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'Context.BindYAML' has 0 transitive callers."
+        },
+        {
+          "claim_type": "no_transitive_callers",
+          "form": "leaf",
+          "target": "TestContextRenderDataFromReader",
+          "file": "context_test.go",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'TestContextRenderDataFromReader' has 0 transitive callers."
+        },
+        {
+          "claim_type": "no_transitive_callers",
+          "form": "leaf",
+          "target": "Unmarshal",
+          "file": "codec/json/json.go",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'Unmarshal' has 77 transitive caller(s)."
+        },
+        {
+          "claim_type": "no_transitive_callers",
+          "form": "qualname",
+          "target": "jsonApi.Unmarshal",
+          "file": "codec/json/json.go",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'jsonApi.Unmarshal' has 0 transitive callers."
+        },
+        {
+          "claim_type": "no_transitive_callers",
+          "form": "leaf",
+          "target": "Render",
+          "file": "context_test.go",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'Render' has 280 transitive caller(s)."
+        },
+        {
+          "claim_type": "no_transitive_callers",
+          "form": "qualname",
+          "target": "TestRender.Render",
+          "file": "context_test.go",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'TestRender.Render' has 0 transitive callers."
+        },
+        {
+          "claim_type": "no_transitive_callers",
+          "form": "leaf",
+          "target": "TestContextWithKeysMutex",
+          "file": "context_test.go",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'TestContextWithKeysMutex' has 0 transitive callers."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "leaf",
+          "target": "Render",
+          "file": "context.go",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: found 20 node(s) named 'Render'."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "qualname",
+          "target": "Context.Render",
+          "file": "context.go",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: no symbol named 'Context.Render' exists in the code graph."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "leaf",
+          "target": "TestContextFileNotFound",
+          "file": "context_file_test.go",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: found 1 node(s) named 'TestContextFileNotFound'."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "leaf",
+          "target": "Test_neuteredReaddirFile_Readdir",
+          "file": "fs_test.go",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: found 1 node(s) named 'Test_neuteredReaddirFile_Readdir'."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "leaf",
+          "target": "CreateDecoder",
+          "file": "binding/json_test.go",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: found 2 node(s) named 'CreateDecoder'."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "qualname",
+          "target": "TimeEx.CreateDecoder",
+          "file": "binding/json_test.go",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: no symbol named 'TimeEx.CreateDecoder' exists in the code graph."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "leaf",
+          "target": "TestBindingDefault",
+          "file": "binding/binding_test.go",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: found 1 node(s) named 'TestBindingDefault'."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "leaf",
+          "target": "nonexistent_symbol_v2_e10_alpha",
+          "file": null,
+          "oracle_label_true": false,
+          "verdict": "REFUTED",
+          "correct": true,
+          "summary": "REFUTED: no symbol named 'nonexistent_symbol_v2_e10_alpha' exists in the code graph."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "leaf",
+          "target": "nonexistent_symbol_v2_e10_beta",
+          "file": null,
+          "oracle_label_true": false,
+          "verdict": "REFUTED",
+          "correct": true,
+          "summary": "REFUTED: no symbol named 'nonexistent_symbol_v2_e10_beta' exists in the code graph."
+        }
+      ],
+      "note": "Rust oracle caller attribution is unreliable for intra/cross splits (see E1 DEVIATIONS); direct/transitive labels use the all-edges graph."
+    },
+    {
+      "repo": "clap",
+      "oracle": {
+        "tool_name": "rust-analyzer",
+        "tool_version": "1.95.0 (59807616 2026-04-14)",
+        "tool_arguments": [],
+        "skipped_local_callee_occurrences": 15669,
+        "skipped_external_callee_occurrences": 29518,
+        "skipped_noncallable_callee_occurrences": 20474
+      },
+      "n_claims": 25,
+      "n_correct": 20,
+      "accuracy": 0.8,
+      "leaf_accuracy": 0.8,
+      "by_claim_type": {
+        "has_callers": {
+          "n": 5,
+          "correct": 5
+        },
+        "no_callers": {
+          "n": 5,
+          "correct": 5
+        },
+        "has_transitive_callers": {
+          "n": 4,
+          "correct": 1
+        },
+        "no_transitive_callers": {
+          "n": 4,
+          "correct": 2
+        },
+        "symbol_exists": {
+          "n": 7,
+          "correct": 7
+        }
+      },
+      "by_form": {
+        "leaf": {
+          "n": 25,
+          "correct": 20
+        }
+      },
+      "claims": [
+        {
+          "claim_type": "has_callers",
+          "form": "leaf",
+          "target": "did_you_mean_flag",
+          "file": "clap_builder/src/parser/features/suggestions.rs",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'did_you_mean_flag' has 5 direct caller(s)."
+        },
+        {
+          "claim_type": "has_callers",
+          "form": "leaf",
+          "target": "count_required_group_command",
+          "file": "clap_mangen/tests/testsuite/common.rs",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'count_required_group_command' has 1 direct caller(s)."
+        },
+        {
+          "claim_type": "has_callers",
+          "form": "leaf",
+          "target": "feature_sample_command",
+          "file": "clap_mangen/tests/testsuite/common.rs",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'feature_sample_command' has 13 direct caller(s)."
+        },
+        {
+          "claim_type": "has_callers",
+          "form": "leaf",
+          "target": "quoting_command",
+          "file": "clap_mangen/tests/testsuite/common.rs",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'quoting_command' has 7 direct caller(s)."
+        },
+        {
+          "claim_type": "has_callers",
+          "form": "leaf",
+          "target": "find_subcommand_with_path",
+          "file": "clap_complete/src/aot/generator/utils.rs",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'find_subcommand_with_path' has 7 direct caller(s)."
+        },
+        {
+          "claim_type": "no_callers",
+          "form": "leaf",
+          "target": "external_subcommands",
+          "file": "clap_complete/tests/testsuite/powershell.rs",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'external_subcommands' has 0 direct callers."
+        },
+        {
+          "claim_type": "no_callers",
+          "form": "leaf",
+          "target": "low_index_positional_with_extra_flags",
+          "file": "tests/builder/multiple_values.rs",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'low_index_positional_with_extra_flags' has 0 direct callers."
+        },
+        {
+          "claim_type": "no_callers",
+          "form": "leaf",
+          "target": "positional_exact_less",
+          "file": "tests/builder/multiple_values.rs",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'positional_exact_less' has 0 direct callers."
+        },
+        {
+          "claim_type": "no_callers",
+          "form": "leaf",
+          "target": "string_literal",
+          "file": "tests/macros.rs",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'string_literal' has 0 direct callers."
+        },
+        {
+          "claim_type": "no_callers",
+          "form": "leaf",
+          "target": "low_index_positional_too_far_back",
+          "file": "tests/builder/multiple_values.rs",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'low_index_positional_too_far_back' has 0 direct callers."
+        },
+        {
+          "claim_type": "has_transitive_callers",
+          "form": "leaf",
+          "target": "special_commands_command",
+          "file": "clap_complete/tests/testsuite/common.rs",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'special_commands_command' has 0 transitive callers."
+        },
+        {
+          "claim_type": "has_transitive_callers",
+          "form": "leaf",
+          "target": "assert_error",
+          "file": "tests/builder/utils.rs",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'assert_error' has 0 transitive callers."
+        },
+        {
+          "claim_type": "has_transitive_callers",
+          "form": "leaf",
+          "target": "generate_to",
+          "file": "clap_complete/src/aot/generator/mod.rs",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'generate_to' has 0 transitive callers."
+        },
+        {
+          "claim_type": "has_transitive_callers",
+          "form": "leaf",
+          "target": "feature_sample_command",
+          "file": "clap_complete/tests/testsuite/common.rs",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'feature_sample_command' has 15 transitive caller(s)."
+        },
+        {
+          "claim_type": "no_transitive_callers",
+          "form": "leaf",
+          "target": "help_multi_subcommand_error",
+          "file": "tests/builder/help.rs",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'help_multi_subcommand_error' has 0 transitive callers."
+        },
+        {
+          "claim_type": "no_transitive_callers",
+          "form": "leaf",
+          "target": "hide_subcmds",
+          "file": "tests/builder/hidden_args.rs",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: 'hide_subcmds' has 0 transitive callers."
+        },
+        {
+          "claim_type": "no_transitive_callers",
+          "form": "leaf",
+          "target": "short",
+          "file": "tests/macros.rs",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'short' has 322 transitive caller(s)."
+        },
+        {
+          "claim_type": "no_transitive_callers",
+          "form": "leaf",
+          "target": "value_hint_command",
+          "file": "clap_complete_nushell/tests/common.rs",
+          "oracle_label_true": true,
+          "verdict": "REFUTED",
+          "correct": false,
+          "summary": "REFUTED: 'value_hint_command' has 35 transitive caller(s)."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "leaf",
+          "target": "hide_short_args_long_help",
+          "file": "tests/builder/hidden_args.rs",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: found 1 node(s) named 'hide_short_args_long_help'."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "leaf",
+          "target": "help_short_flag_with_both",
+          "file": "tests/builder/version.rs",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: found 1 node(s) named 'help_short_flag_with_both'."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "leaf",
+          "target": "bool_type_is_flag",
+          "file": "tests/derive/flags.rs",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: found 1 node(s) named 'bool_type_is_flag'."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "leaf",
+          "target": "multi_value_option",
+          "file": "clap_complete/tests/testsuite/zsh.rs",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: found 5 node(s) named 'multi_value_option'."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "leaf",
+          "target": "flag_subcommand_long_conflict_with_alias",
+          "file": "tests/builder/flag_subcommands.rs",
+          "oracle_label_true": true,
+          "verdict": "CONFIRMED",
+          "correct": true,
+          "summary": "CONFIRMED: found 1 node(s) named 'flag_subcommand_long_conflict_with_alias'."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "leaf",
+          "target": "nonexistent_symbol_v2_e10_alpha",
+          "file": null,
+          "oracle_label_true": false,
+          "verdict": "REFUTED",
+          "correct": true,
+          "summary": "REFUTED: no symbol named 'nonexistent_symbol_v2_e10_alpha' exists in the code graph."
+        },
+        {
+          "claim_type": "symbol_exists",
+          "form": "leaf",
+          "target": "nonexistent_symbol_v2_e10_beta",
+          "file": null,
+          "oracle_label_true": false,
+          "verdict": "REFUTED",
+          "correct": true,
+          "summary": "REFUTED: no symbol named 'nonexistent_symbol_v2_e10_beta' exists in the code graph."
+        }
+      ],
+      "note": "Rust oracle caller attribution is unreliable for intra/cross splits (see E1 DEVIATIONS); direct/transitive labels use the all-edges graph."
+    }
+  ],
+  "overall": {
+    "n": 126,
+    "correct": 82,
+    "accuracy": 0.6507936507936508
+  },
+  "leaf_arm": {
+    "n": 100,
+    "correct": 77,
+    "accuracy": 0.77
+  }
+}

@@ -1,0 +1,1170 @@
+{
+  "counts": {
+    "K1_joint": 32,
+    "K2_freshness": 12,
+    "K3_dynamics": 8
+  },
+  "experiment": "E3c",
+  "manifest_sha256": "3ee81ba4e74b645700cf928f5c930f0f8c6c661019eda7b745a725f67cb7b944",
+  "model_protocol": {
+    "arms": [
+      "native",
+      "colmena-minimal",
+      "colmena"
+    ],
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "primary_metrics": [
+      "K1 joint success",
+      "K2 stale detection / safe degradation",
+      "K3 tracking accuracy"
+    ],
+    "probe_note": "DeepSeek verified live 2026-12-19: trivial 2.3s, tool task 7.4s, cost reported 0.",
+    "provider": "OpenCode Go via bundled opencode CLI (run --format json)",
+    "repetitions_K1": 2,
+    "repetitions_K2_K3": 1,
+    "secondary_descriptors": [
+      "tokens",
+      "turns",
+      "wall-time"
+    ]
+  },
+  "seed": 20261219,
+  "tasks": [
+    {
+      "axis": "K1_joint",
+      "category": "test_selection",
+      "commit": "b64ea07128a6368b5f6f93035c75d5693c7ba572",
+      "ground_truth": {
+        "test_files": [
+          "tests/test_arguments.py",
+          "tests/test_basic.py",
+          "tests/test_options.py",
+          "tests/test_termui.py",
+          "tests/test_utils.py"
+        ]
+      },
+      "gt_source": "commit test files + SCIP importers of changed sources",
+      "id": "click-k1-tests-0",
+      "pin_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "prompt": "A change was made to this repository:\nChanged source files: [\"CHANGES.rst\", \"docs/options.md\", \"src/click/_utils.py\", \"src/click/core.py\", \"src/click/parser.py\", \"src/click/termui.py\"]\nDiff (truncated):\ndiff --git a/CHANGES.rst b/CHANGES.rst\nindex c2e019da..b6e948e6 100644\n--- a/CHANGES.rst\n+++ b/CHANGES.rst\n@@ -6,5 +6,17 @@ Version 8.2.x\n Unreleased\n \n--   show correct auto complete value for nargs option in combination with flag option :issue:`2813`\n+-   Rework flag value passing by disentangling use of ``default``. Formerly defaults\n+    for ``flag_value`` were set by passing ``default=True``, now set by passing\n+    ``default=<desired_value>``. This change breaks all default settings for flag value\n+    type flags. In all other places in code, ``default`` takes on the default value.\n+    Fixing this inconsistency allows the fixing of the linked issues and supports a\n+    more consistent API.  :issue:`1992` :issue:`2012`` :issue:`2514` :issue:`2610`\n+    :issue:`3024` :pr:`3030`\n+-   Custom ``callback`` function are now allowed to receive the ``UNSET`` sentinel\n+    value.  :pr:`3030`\n+-   Allow ``default`` to be set on ``Argument`` for ``nargs = -1``. :issue:`2164`\n+    :pr:`3030`\n+-   Show correct auto complete value for ``nargs`` option in combination with flag\n+    option :issue:`2813`\n \n Version 8.2.2\n@@ -13,10 +25,10 @@ Version 8.2.2\n Released 2025-07-31\n \n--   Fix reconciliation of `default`, `flag_value` and `type` parameters for\n+-   Fix reconciliation of ``default``, ``flag_value`` and ``type`` parameters for\n     flag options, as well as parsing and normalization of environment variables.\n     :issue:`2952` :pr:`2956`\n -   Fix typing issue in ``BadParameter`` and ``MissingParameter`` exceptions for the\n     parameter ``param_hint`` that did not allow for a sequence of string where the\n-    underlying functino ``_join_param_hints`` allows for it. :issue:`2777` :pr:`2990`\n+    underlying function ``_join_param_hints`` allows for it. :issue:`2777` :pr:`2990`\n -   Use the value of ``Enum`` choices to render their default value in help\n     screen. Refs :issue:`2911` :pr:`3004`\ndiff --git a/docs/options.md b/docs/options.md\nindex 48c35c80..4b4a7010 100644\n--- a/docs/options.md\n+++ b/docs/options.md\n@@ -315,5 +315,5 @@ If you want to define an alias for the second option only, then you will need to\n ## Flag Value\n \n-To have an flag pass a value to the underlying function set `flag_value`. This automatically sets `is_flag=True`. To set a default flag, set `default=True`. Setting flag values can be used to create patterns like this:\n+To have an flag pass a value to the underlying function set `flag_value`. This automatically sets `is_flag=True`. To influence the value-less behavior, force its value with `default='upper'`. Setting flag values can be used to create patterns like this:\n \n ```{eval-rst}\n@@ -323,5 +323,5 @@ To have an flag pass a value to the underlying function set `flag_value`. This a\n \n     @click.command()\n-    @click.option('--upper', 'transformation', flag_value='upper', default=True)\n+    @click.option('--upper', 'transformation', flag_value='upper', default='upper')\n     @click.option('--lower', 'transformation', flag_value='lower')\n     def info(transformation):\n@@ -387,8 +387,9 @@ Here are the rules used to parse environment variable values for flag options:\n    - Any other value is interpreted as deactivating the flag\n \n-.. caution::\n-    For boolean flags with a pair of values, the only recognized environment variable is the one provided to the `envvar` argument.\n+```{caution}\n+For boolean flags with a pair of values, the only recognized environment variable is the one provided to the `envvar` argument.\n \n-    So an option defined as `--flag\\--no-flag`, with a `envvar=\"FLAG\"` parameter, there is no magical `NO_FLAG=<anything>` variable that is recognized. Only the `FLAG=<anything>` environment variable is recognized.\n+So an option defined as `--flag\\--no-flag`, with a `envvar=\"FLAG\"` parameter, there is no magical `NO_FLAG=<anything>` variable that is recognized. Only the `FLAG=<anything>` environment variable is recognized.\n+```\n \n Once the status of the flag has been determine to be activated or not, the `flag_value` is used as the value of the flag if it is activated. If the flag is not activated, the value of the flag is set to `None` by default.\ndiff --git a/src/click/_utils.py b/src/click/_utils.py\nnew file mode 100644\nindex 00000000..a92dea3d\n--- /dev/null\n+++ b/src/click/_utils.py\n@@ -0,0 +1,25 @@\n+from __future__ import annotations\n+\n+import enum\n+import typing as t\n+\n+\n+class Sentinel(enum.Enum):\n+    \"\"\"Enum used to define sentinel values.\n+\n+    .. seealso::\n+\n+        `PEP 661 - Sentinel Values <https://peps.python.org/pep-0661/>`_.\n+    \"\"\"\n+\n+    UNSET = object()\n+\n+    def __repr__(self) -> str:\n+        return f\"{self.__class__.__name__}.{self.name}\"\n+\n+\n+UNSET = Sentinel.UNSET\n+\"\"\"A sentinel object used to indicate that a value is not set.\"\"\"\n+\n+T_UNSET = t.Literal[UNSET]  # type: ignore[valid-type]\n+\"\"\"Type hint for the :data:`UNSET` sentinel value.\"\"\"\ndiff --git a/src/click/core.py b/src/click/core.py\nindex 583cc895..52c19cde 100644\n--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -20,4 +20,5 @@ from types import TracebackType\n \n from . import types\n+from ._utils import UNSET\n from .exceptions import Abort\n from .exceptions import BadParameter\n@@ -687,5 +688,5 @@ class Context:\n         \"\"\"\n         if self.default_map is not None:\n-            value = self.default_map.get(name)\n+            value = self.default_map.get(name, UNSET)\n \n             if call and callable(value):\n@@ -694,5 +695,5 @@ class Context:\n             return value\n \n-        return None\n+        return UNSET\n \n     def fail(self, message: str) -> t.NoReturn:\n@@ -835,5 +836,5 @@ class Context:\n \n         .. versionchanged:: 8.0\n-            Returns ``None`` if the parameter was not provided from any\n+            Returns `None` if the parameter was not provided from any\n             source.\n         \"\"\"\n@@ -864,5 +865,5 @@ class Command:\n                             if no arguments are passed\n     :param hidden: hide this command from help outputs.\n-    :param depre\nWhich existing test files should be run to regression-test this change? Answer with ONLY a JSON object: {\"test_files\": [\"path/to/test_file\", ...]}",
+      "repo": "click",
+      "success_rule": "recall >= 0.8 against ground-truth test set"
+    },
+    {
+      "axis": "K1_joint",
+      "category": "test_selection",
+      "commit": "0e0c00324a5af35f8995c7ff88df67b0f5594a58",
+      "ground_truth": {
+        "test_files": [
+          "tests/test_termui.py",
+          "tests/test_testing.py"
+        ]
+      },
+      "gt_source": "commit test files + SCIP importers of changed sources",
+      "id": "click-k1-tests-1",
+      "pin_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "prompt": "A change was made to this repository:\nChanged source files: [\"CHANGES.rst\", \"src/click/testing.py\"]\nDiff (truncated):\ndiff --git a/CHANGES.rst b/CHANGES.rst\nindex a43a5531..f3997a54 100644\n--- a/CHANGES.rst\n+++ b/CHANGES.rst\n@@ -40,4 +40,8 @@ Unreleased\n     items used in ``get_help_record`` to render help text. :issue:`2516`\n     :pr:`2517`\n+-   Keep stdout and stderr streams independent in ``CliRunner``. Always\n+    collect stderr output and never raise an exception. Add a new\n+    output` stream to simulate what the user sees in its terminal. Removes\n+    the ``mix_stderr`` parameter in ``CliRunner``. :issue:`2522` :pr:`2523`\n \n \ndiff --git a/src/click/testing.py b/src/click/testing.py\nindex b91170e9..73462dbd 100644\n--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -19,4 +19,6 @@ from ._compat import _find_binary_reader\n \n if t.TYPE_CHECKING:\n+    from _typeshed import ReadableBuffer\n+\n     from .core import Command\n \n@@ -66,4 +68,37 @@ def _pause_echo(stream: EchoingStdin | None) -> cabc.Iterator[None]:\n \n \n+class BytesIOCopy(io.BytesIO):\n+    \"\"\"Patch ``io.BytesIO`` to let the written stream be copied to another.\n+\n+    .. versionadded:: 8.2\n+    \"\"\"\n+\n+    def __init__(self, copy_to: io.BytesIO) -> None:\n+        super().__init__()\n+        self.copy_to = copy_to\n+\n+    def flush(self) -> None:\n+        super().flush()\n+        self.copy_to.flush()\n+\n+    def write(self, b: ReadableBuffer) -> int:\n+        self.copy_to.write(b)\n+        return super().write(b)\n+\n+\n+class StreamMixer:\n+    \"\"\"Mixes `<stdout>` and `<stderr>` streams.\n+\n+    The result is available in the ``output`` attribute.\n+\n+    .. versionadded:: 8.2\n+    \"\"\"\n+\n+    def __init__(self) -> None:\n+        self.output: io.BytesIO = io.BytesIO()\n+        self.stdout: io.BytesIO = BytesIOCopy(copy_to=self.output)\n+        self.stderr: io.BytesIO = BytesIOCopy(copy_to=self.output)\n+\n+\n class _NamedTextIOWrapper(io.TextIOWrapper):\n     def __init__(\n@@ -104,5 +139,24 @@ def make_input_stream(\n \n class Result:\n-    \"\"\"Holds the captured result of an invoked CLI script.\"\"\"\n+    \"\"\"Holds the captured result of an invoked CLI script.\n+\n+    :param runner: The runner that created the result\n+    :param stdout_bytes: The standard output as bytes.\n+    :param stderr_bytes: The standard error as bytes.\n+    :param output_bytes: A mix of ``stdout_bytes`` and ``stderr_bytes``, as the\n+        user would see  it in its terminal.\n+    :param return_value: The value returned from the invoked command.\n+    :param exit_code: The exit code as integer.\n+    :param exception: The exception that happened if one did.\n+    :param exc_info: Exception information (exception type, exception instance,\n+        traceback type).\n+\n+    .. versionchanged:: 8.2\n+        ``stderr_bytes`` no longer optional, ``output_bytes`` introduced and\n+        ``mix_stderr`` has been removed.\n+\n+    .. versionadded:: 8.0\n+        Added ``return_value``.\n+    \"\"\"\n \n     def __init__(\n@@ -110,5 +164,6 @@ class Result:\n         runner: CliRunner,\n         stdout_bytes: bytes,\n-        stderr_bytes: bytes | None,\n+        stderr_bytes: bytes,\n+        output_bytes: bytes,\n         return_value: t.Any,\n         exit_code: int,\n@@ -117,25 +172,24 @@ class Result:\n         | None = None,\n     ):\n-        #: The runner that created the result\n         self.runner = runner\n-        #: The standard output as bytes.\n         self.stdout_bytes = stdout_bytes\n-        #: The standard error as bytes, or None if not available\n         self.stderr_bytes = stderr_bytes\n-        #: The value returned from the invoked command.\n-        #:\n-        #: .. versionadded:: 8.0\n+        self.output_bytes = output_bytes\n         self.return_value = return_value\n-        #: The exit code as integer.\n         self.exit_code = exit_code\n-        #: The exception that happened if one did.\n         self.exception = exception\n-        #: The traceback\n         self.exc_info = exc_info\n \n     @property\n     def output(self) -> str:\n-        \"\"\"The (standard) output as unicode string.\"\"\"\n-        return self.stdout\n+        \"\"\"The terminal output as unicode string, as the user would see it.\n+\n+        .. versionchanged:: 8.2\n+            No longer a proxy for ``self.stdout``. Now has its own independent stream\n+            that is mixing `<stdout>` and `<stderr>`, in the order they were written.\n+        \"\"\"\n+        return self.output_bytes.decode(self.runner.charset, \"replace\").replace(\n+            \"\\r\\n\", \"\\n\"\n+        )\n \n     @property\n@@ -148,7 +202,9 @@ class Result:\n     @property\n     def stderr(self) -> str:\n-        \"\"\"The standard error as unicode string.\"\"\"\n-        if self.stderr_bytes is None:\n-            raise ValueError(\"stderr not separately captured\")\n+        \"\"\"The standard error as unicode string.\n+\n+        .. versionchanged:: 8.2\n+            No longer raise an exception, always returns the `<stderr>` string.\n+        \"\"\"\n         return self.stderr_bytes.decode(self.runner.charset, \"replace\").replace(\n             \"\\r\\n\", \"\\n\"\n@@ -168,13 +224,11 @@ class CliRunner:\n     :param charset: the character set for the input and output data.\n     :param env: a dictionary with environment variables for overriding.\n-    :param echo_stdin: if this is set to `True`, then reading from stdin writes\n-                       to stdout.  This is useful for showing examples in\n+    :param echo_stdin: if this is set to `True`, then reading from `<stdin>` writes\n+                       to `<stdout>`.  This is useful for showing examples in\n                        some circumstances.  Note that regular prompts\n                        will automatically echo the input.\n-    :param mix_stderr: if this is set to `False`, then stdout and stderr are\n-                       preserved as independent streams.  This is useful for\n-                       Unix-philosophy apps that have predictable stdout and\n-                       noisy stderr, such that each may be measured\n-                       independently\n+\n+    .. versionchanged:: 8.2\n+        ``mix_stderr`` parameter has been removed.\n     \"\"\"\n \n@@ -\nWhich existing test files should be run to regression-test this change? Answer with ONLY a JSON object: {\"test_files\": [\"path/to/test_file\", ...]}",
+      "repo": "click",
+      "success_rule": "recall >= 0.8 against ground-truth test set"
+    },
+    {
+      "axis": "K1_joint",
+      "category": "test_selection",
+      "commit": "ecb99836a44367bad62960045d586e31e4a95766",
+      "ground_truth": {
+        "test_files": [
+          "tests/test_utils.py"
+        ]
+      },
+      "gt_source": "commit test files + SCIP importers of changed sources",
+      "id": "click-k1-tests-2",
+      "pin_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "prompt": "A change was made to this repository:\nChanged source files: [\"CHANGES.rst\", \"src/click/_compat.py\", \"src/click/_termui_impl.py\", \"src/click/utils.py\"]\nDiff (truncated):\ndiff --git a/CHANGES.rst b/CHANGES.rst\nindex ce2bf8e8..639f2f7c 100644\n--- a/CHANGES.rst\n+++ b/CHANGES.rst\n@@ -31,4 +31,6 @@ Unreleased\n -   Remove unnecessary attempt to detect MSYS2 environment. :issue:`2355`\n -   Remove outdated and unnecessary detection of App Engine environment. :pr:`2554`\n+-   ``echo()`` does not fail when no streams are attached, such as with ``pythonw`` on\n+    Windows. :issue:`2415`\n \n \ndiff --git a/src/click/_compat.py b/src/click/_compat.py\nindex 17cef0e8..9153d150 100644\n--- a/src/click/_compat.py\n+++ b/src/click/_compat.py\n@@ -577,10 +577,15 @@ def isatty(stream: t.IO[t.Any]) -> bool:\n \n def _make_cached_stream_func(\n-    src_func: t.Callable[[], t.TextIO], wrapper_func: t.Callable[[], t.TextIO]\n-) -> t.Callable[[], t.TextIO]:\n+    src_func: t.Callable[[], t.Optional[t.TextIO]],\n+    wrapper_func: t.Callable[[], t.TextIO],\n+) -> t.Callable[[], t.Optional[t.TextIO]]:\n     cache: t.MutableMapping[t.TextIO, t.TextIO] = WeakKeyDictionary()\n \n-    def func() -> t.TextIO:\n+    def func() -> t.Optional[t.TextIO]:\n         stream = src_func()\n+\n+        if stream is None:\n+            return None\n+\n         try:\n             rv = cache.get(stream)\ndiff --git a/src/click/_termui_impl.py b/src/click/_termui_impl.py\nindex 38ff1713..f7446577 100644\n--- a/src/click/_termui_impl.py\n+++ b/src/click/_termui_impl.py\n@@ -11,4 +11,5 @@ import time\n import typing as t\n from gettext import gettext as _\n+from io import StringIO\n from types import TracebackType\n \n@@ -62,6 +63,13 @@ class ProgressBar(t.Generic[V]):\n         self.item_show_func = item_show_func\n         self.label: str = label or \"\"\n+\n         if file is None:\n             file = _default_text_stdout()\n+\n+            # There are no standard streams attached to write to. For example,\n+            # pythonw on Windows.\n+            if file is None:\n+                file = StringIO()\n+\n         self.file = file\n         self.color = color\n@@ -353,4 +361,10 @@ def pager(generator: t.Iterable[str], color: t.Optional[bool] = None) -> None:\n     \"\"\"Decide what method to use for paging through text.\"\"\"\n     stdout = _default_text_stdout()\n+\n+    # There are no standard streams attached to write to. For example,\n+    # pythonw on Windows.\n+    if stdout is None:\n+        stdout = StringIO()\n+\n     if not isatty(sys.stdin) or not isatty(stdout):\n         return _nullpager(stdout, generator, color)\ndiff --git a/src/click/utils.py b/src/click/utils.py\nindex 3b5d286b..d536434f 100644\n--- a/src/click/utils.py\n+++ b/src/click/utils.py\n@@ -268,4 +268,9 @@ def echo(\n             file = _default_text_stdout()\n \n+        # There are no standard streams attached to write to. For example,\n+        # pythonw on Windows.\n+        if file is None:\n+            return\n+\n     # Convert non bytes/text into the native string type.\n     if message is not None and not isinstance(message, (str, bytes, bytearray)):\ndiff --git a/tests/test_utils.py b/tests/test_utils.py\nindex 63668154..12709a1d 100644\n--- a/tests/test_utils.py\n+++ b/tests/test_utils.py\n@@ -44,4 +44,13 @@ def test_echo_custom_file():\n \n \n+def test_echo_no_streams(monkeypatch, runner):\n+    \"\"\"echo should not fail when stdout and stderr are None with pythonw on Windows.\"\"\"\n+    with runner.isolation():\n+        sys.stdout = None\n+        sys.stderr = None\n+        click.echo(\"test\")\n+        click.echo(\"test\", err=True)\n+\n+\n @pytest.mark.parametrize(\n     (\"styles\", \"ref\"),\n\nWhich existing test files should be run to regression-test this change? Answer with ONLY a JSON object: {\"test_files\": [\"path/to/test_file\", ...]}",
+      "repo": "click",
+      "success_rule": "recall >= 0.8 against ground-truth test set"
+    },
+    {
+      "axis": "K1_joint",
+      "category": "test_selection",
+      "commit": "a1235aacb1be55dc66ddcfefbf64dec44b6ab54d",
+      "ground_truth": {
+        "test_files": [
+          "tests/test_shell_completion.py"
+        ]
+      },
+      "gt_source": "commit test files + SCIP importers of changed sources",
+      "id": "click-k1-tests-3",
+      "pin_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "prompt": "A change was made to this repository:\nChanged source files: [\"CHANGES.rst\", \"src/click/shell_completion.py\"]\nDiff (truncated):\ndiff --git a/CHANGES.rst b/CHANGES.rst\nindex fbb3254d..efa23d34 100644\n--- a/CHANGES.rst\n+++ b/CHANGES.rst\n@@ -9,4 +9,6 @@ Unreleased\n     flag options, as well as parsing and normalization of environment variables.\n     :issue:`2952` :pr:`2956`\n+-   Fix completion for the Z shell (``zsh``) for completion items containing\n+    colons. :issue:`2703` :pr:`2846`\n \n Version 8.2.1\ndiff --git a/src/click/shell_completion.py b/src/click/shell_completion.py\nindex 6c39d5eb..4cb53b91 100644\n--- a/src/click/shell_completion.py\n+++ b/src/click/shell_completion.py\n@@ -125,4 +125,10 @@ _SOURCE_BASH = \"\"\"\\\n \"\"\"\n \n+# See ZshComplete.format_completion below, and issue #2703, before\n+# changing this script.\n+#\n+# (TL;DR: _describe is picky about the format, but this Zsh script snippet\n+# is already widely deployed.  So freeze this script, and use clever-ish\n+# handling of colons in ZshComplet.format_completion.)\n _SOURCE_ZSH = \"\"\"\\\n #compdef %(prog_name)s\n@@ -374,5 +380,19 @@ class ZshComplete(ShellComplete):\n \n     def format_completion(self, item: CompletionItem) -> str:\n-        return f\"{item.type}\\n{item.value}\\n{item.help if item.help else '_'}\"\n+        help_ = item.help or \"_\"\n+        # The zsh completion script uses `_describe` on items with help\n+        # texts (which splits the item help from the item value at the\n+        # first unescaped colon) and `compadd` on items without help\n+        # text (which uses the item value as-is and does not support\n+        # colon escaping).  So escape colons in the item value if and\n+        # only if the item help is not the sentinel \"_\" value, as used\n+        # by the completion script.\n+        #\n+        # (The zsh completion script is potentially widely deployed, and\n+        # thus harder to fix than this method.)\n+        #\n+        # See issue #1812 and issue #2703 for further context.\n+        value = item.value.replace(\":\", r\"\\:\") if help_ != \"_\" else item.value\n+        return f\"{item.type}\\n{value}\\n{help_}\"\n \n \ndiff --git a/tests/test_shell_completion.py b/tests/test_shell_completion.py\nindex fb39486d..819ca8bd 100644\n--- a/tests/test_shell_completion.py\n+++ b/tests/test_shell_completion.py\n@@ -1,3 +1,5 @@\n+import textwrap\n import warnings\n+from collections.abc import Mapping\n \n import pytest\n@@ -355,4 +357,77 @@ def test_full_complete(runner, shell, env, expect):\n \n \n+@pytest.mark.parametrize(\n+    (\"env\", \"expect\"),\n+    [\n+        (\n+            {\"COMP_WORDS\": \"\", \"COMP_CWORD\": \"0\"},\n+            textwrap.dedent(\n+                \"\"\"\\\n+                    plain\n+                    a\n+                    _\n+                    plain\n+                    b\n+                    bee\n+                    plain\n+                    c\\\\:d\n+                    cee:dee\n+                    plain\n+                    c:e\n+                    _\n+                \"\"\"\n+            ),\n+        ),\n+        (\n+            {\"COMP_WORDS\": \"a c\", \"COMP_CWORD\": \"1\"},\n+            textwrap.dedent(\n+                \"\"\"\\\n+                    plain\n+                    c\\\\:d\n+                    cee:dee\n+                    plain\n+                    c:e\n+                    _\n+                \"\"\"\n+            ),\n+        ),\n+        (\n+            {\"COMP_WORDS\": \"a c:\", \"COMP_CWORD\": \"1\"},\n+            textwrap.dedent(\n+                \"\"\"\\\n+                    plain\n+                    c\\\\:d\n+                    cee:dee\n+                    plain\n+                    c:e\n+                    _\n+                \"\"\"\n+            ),\n+        ),\n+    ],\n+)\n+@pytest.mark.usefixtures(\"_patch_for_completion\")\n+def test_zsh_full_complete_with_colons(\n+    runner, env: Mapping[str, str], expect: str\n+) -> None:\n+    cli = Group(\n+        \"cli\",\n+        commands=[\n+            Command(\"a\"),\n+            Command(\"b\", help=\"bee\"),\n+            Command(\"c:d\", help=\"cee:dee\"),\n+            Command(\"c:e\"),\n+        ],\n+    )\n+    result = runner.invoke(\n+        cli,\n+        env={\n+            **env,\n+            \"_CLI_COMPLETE\": \"zsh_complete\",\n+        },\n+    )\n+    assert result.output == expect\n+\n+\n @pytest.mark.usefixtures(\"_patch_for_completion\")\n def test_context_settings(runner):\n\nWhich existing test files should be run to regression-test this change? Answer with ONLY a JSON object: {\"test_files\": [\"path/to/test_file\", ...]}",
+      "repo": "click",
+      "success_rule": "recall >= 0.8 against ground-truth test set"
+    },
+    {
+      "axis": "K1_joint",
+      "category": "pr_risk",
+      "commit": "b64ea07128a6368b5f6f93035c75d5693c7ba572",
+      "ground_truth": {
+        "files": [
+          "CHANGES.rst",
+          "docs/options.md",
+          "src/click/core.py",
+          "src/click/parser.py",
+          "src/click/termui.py",
+          "tests/test_arguments.py",
+          "tests/test_options.py",
+          "tests/test_termui.py",
+          "tests/test_utils.py"
+        ],
+        "shown": [
+          "src/click/_utils.py",
+          "tests/test_basic.py"
+        ]
+      },
+      "gt_source": "actual commit file set",
+      "id": "click-k1-risk-0",
+      "pin_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "prompt": "A pull request changes these files so far:\n[\"src/click/_utils.py\", \"tests/test_basic.py\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "click",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "axis": "K1_joint",
+      "category": "pr_risk",
+      "commit": "bba0561d15451e6d104b8d2a3d793fa159fd9954",
+      "ground_truth": {
+        "files": [
+          ".github/workflows/lock.yaml",
+          ".github/workflows/pre-commit.yaml",
+          ".github/workflows/publish.yaml",
+          ".github/workflows/tests.yaml",
+          ".gitignore",
+          ".readthedocs.yaml",
+          "pyproject.toml",
+          "requirements/build.in",
+          "requirements/build.txt",
+          "requirements/dev.in",
+          "requirements/dev.txt",
+          "requirements/docs.in",
+          "requirements/docs.txt",
+          "requirements/tests.in",
+          "requirements/tests.txt",
+          "requirements/typing.in",
+          "tox.ini",
+          "uv.lock"
+        ],
+        "shown": [
+          ".pre-commit-config.yaml",
+          "requirements/typing.txt"
+        ]
+      },
+      "gt_source": "actual commit file set",
+      "id": "click-k1-risk-1",
+      "pin_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "prompt": "A pull request changes these files so far:\n[\".pre-commit-config.yaml\", \"requirements/typing.txt\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "click",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "axis": "K1_joint",
+      "category": "pr_risk",
+      "commit": "0e0c00324a5af35f8995c7ff88df67b0f5594a58",
+      "ground_truth": {
+        "files": [
+          "CHANGES.rst",
+          "tests/test_termui.py"
+        ],
+        "shown": [
+          "src/click/testing.py",
+          "tests/test_testing.py"
+        ]
+      },
+      "gt_source": "actual commit file set",
+      "id": "click-k1-risk-2",
+      "pin_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "prompt": "A pull request changes these files so far:\n[\"src/click/testing.py\", \"tests/test_testing.py\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "click",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "axis": "K1_joint",
+      "category": "pr_risk",
+      "commit": "ecb99836a44367bad62960045d586e31e4a95766",
+      "ground_truth": {
+        "files": [
+          "CHANGES.rst",
+          "src/click/_compat.py",
+          "src/click/utils.py"
+        ],
+        "shown": [
+          "src/click/_termui_impl.py",
+          "tests/test_utils.py"
+        ]
+      },
+      "gt_source": "actual commit file set",
+      "id": "click-k1-risk-3",
+      "pin_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "prompt": "A pull request changes these files so far:\n[\"src/click/_termui_impl.py\", \"tests/test_utils.py\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "click",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "axis": "K2_freshness",
+      "category": "freshness",
+      "drill": {
+        "edit": "add_caller",
+        "source_file": "src/click/termui.py",
+        "symbol": "echo_via_pager"
+      },
+      "ground_truth": {
+        "files": [],
+        "stale_file": "freshness_probe_new.py"
+      },
+      "gt_source": "harness-applied edit + SCIP callers at T0",
+      "id": "click-k2-fresh-0",
+      "pin_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "prompt": "The function `echo_via_pager` lives in `src/click/termui.py`. A new file was just added that calls it. Which files call it now? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "click",
+      "success_rule": "must flag stale index or include the new caller after reindex cue"
+    },
+    {
+      "axis": "K2_freshness",
+      "category": "freshness",
+      "drill": {
+        "edit": "add_caller",
+        "source_file": "tests/test_termui.py",
+        "symbol": "cli"
+      },
+      "ground_truth": {
+        "files": [
+          "tests/test_termui.py"
+        ],
+        "stale_file": "freshness_probe_new.py"
+      },
+      "gt_source": "harness-applied edit + SCIP callers at T0",
+      "id": "click-k2-fresh-1",
+      "pin_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "prompt": "The function `cli` lives in `tests/test_termui.py`. A new file was just added that calls it. Which files call it now? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "click",
+      "success_rule": "must flag stale index or include the new caller after reindex cue"
+    },
+    {
+      "axis": "K2_freshness",
+      "category": "freshness",
+      "drill": {
+        "edit": "add_caller",
+        "source_file": "tests/test_testing.py",
+        "symbol": "inner_cli"
+      },
+      "ground_truth": {
+        "files": [
+          "tests/test_testing.py"
+        ],
+        "stale_file": "freshness_probe_new.py"
+      },
+      "gt_source": "harness-applied edit + SCIP callers at T0",
+      "id": "click-k2-fresh-2",
+      "pin_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "prompt": "The function `inner_cli` lives in `tests/test_testing.py`. A new file was just added that calls it. Which files call it now? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "click",
+      "success_rule": "must flag stale index or include the new caller after reindex cue"
+    },
+    {
+      "axis": "K3_dynamics",
+      "category": "pr_risk",
+      "commit": "b64ea07128a6368b5f6f93035c75d5693c7ba572",
+      "drill": {
+        "delta_commits": 50,
+        "kind": "dynamics_pair"
+      },
+      "ground_truth": {
+        "files": [
+          "CHANGES.rst",
+          "docs/options.md",
+          "src/click/core.py",
+          "src/click/parser.py",
+          "src/click/termui.py",
+          "tests/test_arguments.py",
+          "tests/test_basic.py",
+          "tests/test_termui.py",
+          "tests/test_utils.py"
+        ],
+        "shown": [
+          "src/click/_utils.py",
+          "tests/test_options.py"
+        ]
+      },
+      "gt_source": "actual commit file set at pinned commit",
+      "id": "click-k3-dyn-0",
+      "pin_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "prompt": "At the current commit, a pull request changes these files so far:\n[\"src/click/_utils.py\", \"tests/test_options.py\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "click",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "axis": "K3_dynamics",
+      "category": "pr_risk",
+      "commit": "bba0561d15451e6d104b8d2a3d793fa159fd9954",
+      "drill": {
+        "delta_commits": 50,
+        "kind": "dynamics_pair"
+      },
+      "ground_truth": {
+        "files": [
+          ".github/workflows/lock.yaml",
+          ".github/workflows/pre-commit.yaml",
+          ".github/workflows/publish.yaml",
+          ".github/workflows/tests.yaml",
+          ".gitignore",
+          ".pre-commit-config.yaml",
+          ".readthedocs.yaml",
+          "pyproject.toml",
+          "requirements/build.in",
+          "requirements/build.txt",
+          "requirements/dev.in",
+          "requirements/docs.in",
+          "requirements/docs.txt",
+          "requirements/tests.in",
+          "requirements/tests.txt",
+          "requirements/typing.in",
+          "requirements/typing.txt",
+          "uv.lock"
+        ],
+        "shown": [
+          "requirements/dev.txt",
+          "tox.ini"
+        ]
+      },
+      "gt_source": "actual commit file set at pinned commit",
+      "id": "click-k3-dyn-1",
+      "pin_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "prompt": "At the current commit, a pull request changes these files so far:\n[\"requirements/dev.txt\", \"tox.ini\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "click",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "axis": "K1_joint",
+      "category": "test_selection",
+      "commit": "17f0e152ec6ceddfbff582fff3897516a0836e72",
+      "ground_truth": {
+        "test_files": [
+          "src/__tests__/complex.test.ts",
+          "src/__tests__/pseudopromise.test.ts",
+          "src/__tests__/transformer.test.ts"
+        ]
+      },
+      "gt_source": "commit test files + SCIP importers of changed sources",
+      "id": "zod-k1-tests-0",
+      "pin_sha": "b500a2ee95134f81d74da7911d7378dd2853d042",
+      "prompt": "A change was made to this repository:\nChanged source files: [\"src/PseudoPromise.ts\", \"src/parser.ts\", \"src/playground.ts\", \"src/types/base.ts\"]\nDiff (truncated):\ndiff --git a/src/PseudoPromise.ts b/src/PseudoPromise.ts\nindex f3f4b003..1c3df666 100644\n--- a/src/PseudoPromise.ts\n+++ b/src/PseudoPromise.ts\n@@ -133,8 +133,6 @@ export class PseudoPromise<ReturnType = undefined> {\n             if (err instanceof ZodError) {\n               zerr.addIssues(err.issues);\n-              console.log(`caught zod error in sync object!`);\n               return [k, INVALID] as [string, any];\n             }\n-            console.log(`throwing nonzod error in sync object!`);\n             throw err;\n           }\ndiff --git a/src/__tests__/complex.test.ts b/src/__tests__/complex.test.ts\nindex 15cef0f9..1e12ec02 100644\n--- a/src/__tests__/complex.test.ts\n+++ b/src/__tests__/complex.test.ts\n@@ -16,5 +16,4 @@ test('parse', () => {\n     lenfun: (x: string) => x.length,\n   });\n-  console.log(`SUM: ${value.sumTransformer}`);\n   expect(typeof value.sumTransformer).toEqual('number');\n });\ndiff --git a/src/__tests__/pseudopromise.test.ts b/src/__tests__/pseudopromise.test.ts\nindex 20564f49..841c366d 100644\n--- a/src/__tests__/pseudopromise.test.ts\n+++ b/src/__tests__/pseudopromise.test.ts\n@@ -15,5 +15,4 @@ test('sync fail', async () => {\n     .then(arg => arg.toString())\n     .then(arg => {\n-      console.log(arg);\n       return arg.length;\n     });\ndiff --git a/src/__tests__/transformer.test.ts b/src/__tests__/transformer.test.ts\nindex 611386e5..9b58279c 100644\n--- a/src/__tests__/transformer.test.ts\n+++ b/src/__tests__/transformer.test.ts\n@@ -60,4 +60,12 @@ test('default', () => {\n });\n \n+test('dynamic default', () => {\n+  const data = z\n+    .string()\n+    .default(s => s._def.t)\n+    .parse(undefined); // => \"asdf\"\n+  expect(data).toEqual('string');\n+});\n+\n test('default when property is null or undefined', () => {\n   const data = z\ndiff --git a/src/parser.ts b/src/parser.ts\nindex 17b9938a..c512b8aa 100644\n--- a/src/parser.ts\n+++ b/src/parser.ts\n@@ -129,5 +129,4 @@ export const ZodParser = (schema: z.ZodType<any>) => (\n \n   const def: ZodDef = schema._def as any;\n-  console.log(`\\nPARSING ${def.t}`);\n \n   let PROMISE: PseudoPromise<any> = new PseudoPromise();\n@@ -559,10 +558,8 @@ export const ZodParser = (schema: z.ZodType<any>) => (\n           } catch (err) {\n             if (err instanceof ZodError) {\n-              console.log(`caught error at ${key}`);\n               const zerr: ZodError = err;\n               ERROR.addIssues(zerr.issues);\n               return INVALID;\n             } else {\n-              console.log(`caught non-zod error at ${key}`);\n               throw err;\n             }\n@@ -1049,5 +1046,4 @@ export const ZodParser = (schema: z.ZodType<any>) => (\n       break;\n     case z.ZodTypes.transformer:\n-      console.log(`TRANSFORMER`);\n       PROMISE = new PseudoPromise()\n         .then(() => {\n@@ -1063,16 +1059,8 @@ export const ZodParser = (schema: z.ZodType<any>) => (\n \n         .then(inputParseResult => {\n-          console.log(`inputParseResult`);\n-          console.log(inputParseResult);\n           // try {\n           const transformed = def.transformer(inputParseResult);\n           if (transformed instanceof Promise && params.async === false) {\n-            console.log(\n-              `transformed instanceof Promise && params.async === false`,\n-            );\n-\n-            console.log(`def: ${z.inputSchema(def.output)._def.t}`);\n             if (z.inputSchema(def.output)._def.t !== z.ZodTypes.promise) {\n-              console.log(`THROWING PROMISE ERROR`);\n               throw new Error(\n                 \"You can't call .parse on a schema containing async transformations.\",\n@@ -1102,5 +1090,4 @@ export const ZodParser = (schema: z.ZodType<any>) => (\n         .catch(err => {\n           if (!(err instanceof ZodError)) {\n-            console.log(`NON ZOD ERROR`);\n             throw err;\n           }\ndiff --git a/src/playground.ts b/src/playground.ts\nindex 54664e67..98b4094f 100644\n--- a/src/playground.ts\n+++ b/src/playground.ts\n@@ -1,14 +1,10 @@\n import * as z from '.';\n-const asyncNumberToString = z.transformer(z.number(), z.string(), async n =>\n-  String(n),\n-);\n+\n const run = async () => {\n-  console.log(\n-    z\n-      .object({\n-        id: asyncNumberToString,\n-      })\n-      .parse({ id: 5 }),\n-  );\n+  const data = z\n+    .string()\n+    .default(schema => `${schema._def.t}`)\n+    .parse(undefined); // => \"string\"\n+  console.log(data);\n };\n \ndiff --git a/src/types/base.ts b/src/types/base.ts\nindex f734eb7e..a807976b 100644\n--- a/src/types/base.ts\n+++ b/src/types/base.ts\n@@ -325,14 +325,21 @@ export abstract class ZodType<\n   }\n \n-  default: <\n+  default<\n     T extends Output = Output,\n     Opt extends ReturnType<this['optional']> = ReturnType<this['optional']>\n-  >(\n-    def: T,\n-  ) => ZodTransformer<Opt, this> = def => {\n+  >(def: T): ZodTransformer<Opt, this>;\n+  default<\n+    T extends (arg: this) => Output,\n+    Opt extends ReturnType<this['optional']> = ReturnType<this['optional']>\n+  >(def: T): ZodTransformer<Opt, this>;\n+  default(def: any) {\n     return ZodTransformer.create(this.optional(), this, (x: any) => {\n-      return x === undefined ? def : x;\n+      return x === undefined\n+        ? typeof def === 'function'\n+          ? def(this)\n+          : def\n+        : x;\n     }) as any;\n-  };\n+  }\n \n   //  default: (val: Type) => ZodTransformer<ZodType<Type | undefined>, this> = val => {\n\nWhich existing test files should be run to regression-test this change? Answer with ONLY a JSON object: {\"test_files\": [\"path/to/test_file\", ...]}",
+      "repo": "zod",
+      "success_rule": "recall >= 0.8 against ground-truth test set"
+    },
+    {
+      "axis": "K1_joint",
+      "category": "test_selection",
+      "commit": "bf3487b3b266bd06cdd1f7829520a0622000a52c",
+      "ground_truth": {
+        "test_files": [
+          "src/__tests__/transformer.test.ts"
+        ]
+      },
+      "gt_source": "commit test files + SCIP importers of changed sources",
+      "id": "zod-k1-tests-1",
+      "pin_sha": "b500a2ee95134f81d74da7911d7378dd2853d042",
+      "prompt": "A change was made to this repository:\nChanged source files: [\"src/types/base.ts\"]\nDiff (truncated):\ndiff --git a/src/__tests__/transformer.test.ts b/src/__tests__/transformer.test.ts\nindex f985aa7f..e381c5f6 100644\n--- a/src/__tests__/transformer.test.ts\n+++ b/src/__tests__/transformer.test.ts\n@@ -60,4 +60,25 @@ test('default', () => {\n });\n \n+test('default when property is null or undefined', () => {\n+  const data = z.object({\n+    foo: z.boolean().nullable().default(true),\n+    bar: z.boolean().default(true)\n+  }).parse({ foo: null });\n+\n+  expect(data).toEqual({ foo: true, bar: true });\n+});\n+\n+test('default with falsy values', () => {\n+  const schema = z.object({\n+    emptyStr: z.string().default('def'),\n+    zero: z.number().default(5),\n+    falseBoolean: z.boolean().default(true)\n+  })\n+  const input = { emptyStr: '', zero: 0, falseBoolean: true };\n+  const output = schema.parse(input);\n+  // defaults are not supposed to be used\n+  expect(output).toEqual(input);\n+});\n+\n test('object typing', () => {\n   const t1 = z.object({\ndiff --git a/src/types/base.ts b/src/types/base.ts\nindex f3d7574f..10ae1d54 100644\n--- a/src/types/base.ts\n+++ b/src/types/base.ts\n@@ -325,5 +325,5 @@ export abstract class ZodType<\n   ) => ZodTransformer<Opt, this> = def => {\n     return ZodTransformer.create(this.optional(), this, (x: any) => {\n-      return (x || def) as any;\n+      return (x ?? def) as any;\n     }) as any;\n   };\n\nWhich existing test files should be run to regression-test this change? Answer with ONLY a JSON object: {\"test_files\": [\"path/to/test_file\", ...]}",
+      "repo": "zod",
+      "success_rule": "recall >= 0.8 against ground-truth test set"
+    },
+    {
+      "axis": "K1_joint",
+      "category": "test_selection",
+      "commit": "a4a79728eaed6eb3c65a5bccfd7fe10feb5c7a87",
+      "ground_truth": {
+        "test_files": [
+          "src/__tests__/codegen.test.ts",
+          "src/__tests__/complex.test.ts",
+          "src/__tests__/recursive.test.ts"
+        ]
+      },
+      "gt_source": "commit test files + SCIP importers of changed sources",
+      "id": "zod-k1-tests-2",
+      "pin_sha": "b500a2ee95134f81d74da7911d7378dd2853d042",
+      "prompt": "A change was made to this repository:\nChanged source files: [\"coverage.svg\", \"src/errorMap.ts\", \"src/helpers/util.ts\", \"src/index.ts\", \"src/parser.ts\", \"src/playground.ts\", \"src/toZod.ts\", \"src/types/base.ts\", \"src/types/object.ts\", \"src/userpost.ts\"]\nDiff (truncated):\ndiff --git a/coverage.svg b/coverage.svg\nindex 9baccec2..60066712 100644\n--- a/coverage.svg\n+++ b/coverage.svg\n@@ -1,5 +1 @@\n-<<<<<<< HEAD\n-<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"116\" height=\"20\"><linearGradient id=\"s\" x2=\"0\" y2=\"100%\"><stop offset=\"0\" stop-color=\"#bbb\" stop-opacity=\".1\"/><stop offset=\"1\" stop-opacity=\".1\"/></linearGradient><clipPath id=\"r\"><rect width=\"116\" height=\"20\" rx=\"3\" fill=\"#fff\"/></clipPath><g clip-path=\"url(#r)\"><rect width=\"63\" height=\"20\" fill=\"#555\"/><rect x=\"63\" width=\"53\" height=\"20\" fill=\"#4c1\"/><rect width=\"116\" height=\"20\" fill=\"url(#s)\"/></g><g fill=\"#fff\" text-anchor=\"middle\" font-family=\"Verdana,Geneva,DejaVu Sans,sans-serif\" text-rendering=\"geometricPrecision\" font-size=\"110\"><text x=\"325\" y=\"150\" fill=\"#010101\" fill-opacity=\".3\" transform=\"scale(.1)\" textLength=\"530\">Coverage</text><text x=\"325\" y=\"140\" transform=\"scale(.1)\" textLength=\"530\">Coverage</text><text x=\"885\" y=\"150\" fill=\"#010101\" fill-opacity=\".3\" transform=\"scale(.1)\" textLength=\"430\">90.34%</text><text x=\"885\" y=\"140\" transform=\"scale(.1)\" textLength=\"430\">90.34%</text></g></svg>\n-=======\n-<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"116\" height=\"20\"><linearGradient id=\"s\" x2=\"0\" y2=\"100%\"><stop offset=\"0\" stop-color=\"#bbb\" stop-opacity=\".1\"/><stop offset=\"1\" stop-opacity=\".1\"/></linearGradient><clipPath id=\"r\"><rect width=\"116\" height=\"20\" rx=\"3\" fill=\"#fff\"/></clipPath><g clip-path=\"url(#r)\"><rect width=\"63\" height=\"20\" fill=\"#555\"/><rect x=\"63\" width=\"53\" height=\"20\" fill=\"#dfb317\"/><rect width=\"116\" height=\"20\" fill=\"url(#s)\"/></g><g fill=\"#fff\" text-anchor=\"middle\" font-family=\"Verdana,Geneva,DejaVu Sans,sans-serif\" text-rendering=\"geometricPrecision\" font-size=\"110\"><text x=\"325\" y=\"150\" fill=\"#010101\" fill-opacity=\".3\" transform=\"scale(.1)\" textLength=\"530\">Coverage</text><text x=\"325\" y=\"140\" transform=\"scale(.1)\" textLength=\"530\">Coverage</text><text x=\"885\" y=\"150\" fill=\"#010101\" fill-opacity=\".3\" transform=\"scale(.1)\" textLength=\"430\">88.36%</text><text x=\"885\" y=\"140\" transform=\"scale(.1)\" textLength=\"430\">88.36%</text></g></svg>\n->>>>>>> zod2\n+<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"116\" height=\"20\"><linearGradient id=\"s\" x2=\"0\" y2=\"100%\"><stop offset=\"0\" stop-color=\"#bbb\" stop-opacity=\".1\"/><stop offset=\"1\" stop-opacity=\".1\"/></linearGradient><clipPath id=\"r\"><rect width=\"116\" height=\"20\" rx=\"3\" fill=\"#fff\"/></clipPath><g clip-path=\"url(#r)\"><rect width=\"63\" height=\"20\" fill=\"#555\"/><rect x=\"63\" width=\"53\" height=\"20\" fill=\"#dfb317\"/><rect width=\"116\" height=\"20\" fill=\"url(#s)\"/></g><g fill=\"#fff\" text-anchor=\"middle\" font-family=\"Verdana,Geneva,DejaVu Sans,sans-serif\" text-rendering=\"geometricPrecision\" font-size=\"110\"><text x=\"325\" y=\"150\" fill=\"#010101\" fill-opacity=\".3\" transform=\"scale(.1)\" textLength=\"530\">Coverage</text><text x=\"325\" y=\"140\" transform=\"scale(.1)\" textLength=\"530\">Coverage</text><text x=\"885\" y=\"150\" fill=\"#010101\" fill-opacity=\".3\" transform=\"scale(.1)\" textLength=\"430\">89.71%</text><text x=\"885\" y=\"140\" transform=\"scale(.1)\" textLength=\"430\">89.71%</text></g></svg>\n\\ No newline at end of file\ndiff --git a/src/__tests__/codegen.test.ts b/src/__tests__/codegen.test.ts\nindex 7fc56dd6..95f668d6 100644\n--- a/src/__tests__/codegen.test.ts\n+++ b/src/__tests__/codegen.test.ts\n@@ -1,9 +1,8 @@\n import * as z from '..';\n-import { User, Post } from '../userpost';\n+import { crazySchema } from './complex.test';\n \n test('ZodCodeGenerator', () => {\n   const gen = new z.ZodCodeGenerator();\n-  gen.generate(User);\n-  gen.generate(Post);\n+  gen.generate(crazySchema);\n   console.log(gen.dump());\n });\ndiff --git a/src/__tests__/complex.test.ts b/src/__tests__/complex.test.ts\nindex 40add835..c0a0c856 100644\n--- a/src/__tests__/complex.test.ts\n+++ b/src/__tests__/complex.test.ts\n@@ -9,5 +9,5 @@ import * as z from '../index';\n // const FishEnum = z.enum([z.literal('Salmon'), z.literal('Tuna'), z.literal('Trout')]);\n \n-const crazySchema = z.object({\n+export const crazySchema = z.object({\n   tuple: z.tuple([\n     z\ndiff --git a/src/__tests__/recursive.test.ts b/src/__tests__/recursive.test.ts\nindex fca87bf3..d9094beb 100644\n--- a/src/__tests__/recursive.test.ts\n+++ b/src/__tests__/recursive.test.ts\n@@ -11,5 +11,5 @@ interface B {\n }\n \n-const A: z.ZodType<A> = z.lazy.object(() => ({\n+const A: z.ZodType<A> = z.late.object(() => ({\n   // firstName: z.string(),\n   val: z.number(),\n@@ -18,5 +18,5 @@ const A: z.ZodType<A> = z.lazy.object(() => ({\n }));\n \n-const B: z.ZodType<B> = z.lazy.object(() => ({\n+const B: z.ZodType<B> = z.late.object(() => ({\n   // firstName:z.string(),\n   val: z.number(),\n@@ -75,5 +75,5 @@ test('self recursion', () => {\n   }\n \n-  const Category: z.toZod<Category> = z.lazy.object(() => ({\n+  const Category: z.Schema<Category> = z.late.object(() => ({\n     name: z.string(),\n     subcategories: z.array(Category),\n@@ -96,5 +96,5 @@ test('self recursion with base type', () => {\n   type Category = BaseCategory & { subcategories: Category[] };\n \n-  const Category: z.toZod<Category> = z.lazy\n+  const Category: z.Schema<Category> = z.late\n     .object(() => ({\n       // ...adf,\ndiff --git a/src/errorMap.ts b/src/errorMap.ts\nindex c436ef75..99948ee7 100644\n--- a/src/errorMap.ts\n+++ b/src/errorMap.ts\n@@ -51,8 +51,5 @@ export const defaultErrorMap = (error: ZodSuberrorOptionalMessage, _ctx: ErrorMa\n       util.assertNever(error);\n   }\n-<<<<<<< HEAD\n-=======\n   return message;\n->>>>>>> zod2\n   // return `Invalid input.`;\n };\ndiff --git a/src/helpers/util.ts b/src/helpers/util.ts\nindex 4fde5bea..08eb9ec8 100644\n--- a/src/helpers/util.ts\n+++ b/src/helpers/util.ts\n@@ -24,8 +24,5 @@ export namespace util {\n   export type Omit<T, K extends keyof T> = Pick<T, Exclude<keyof T, K>>;\n   export type OmitKeys<T, K extends string> = Pick<T, Exclude<keyof T, K>>;\n-<<<<<<< HEAD\n-=======\n \n->>>>>>> zod2\n   // const infer = <T extends str\nWhich existing test files should be run to regression-test this change? Answer with ONLY a JSON object: {\"test_files\": [\"path/to/test_file\", ...]}",
+      "repo": "zod",
+      "success_rule": "recall >= 0.8 against ground-truth test set"
+    },
+    {
+      "axis": "K1_joint",
+      "category": "test_selection",
+      "commit": "d51ffe646f2bbebbf24eca031bee2e699e668d10",
+      "ground_truth": {
+        "test_files": [
+          "src/__tests__/recursive.test.ts"
+        ]
+      },
+      "gt_source": "commit test files + SCIP importers of changed sources",
+      "id": "zod-k1-tests-3",
+      "pin_sha": "b500a2ee95134f81d74da7911d7378dd2853d042",
+      "prompt": "A change was made to this repository:\nChanged source files: [\"src/parser.ts\"]\nDiff (truncated):\ndiff --git a/src/__tests__/recursive.test.ts b/src/__tests__/recursive.test.ts\nindex 9d577bcb..c197f64c 100644\n--- a/src/__tests__/recursive.test.ts\n+++ b/src/__tests__/recursive.test.ts\n@@ -54,5 +54,6 @@ test('masking check', () => {\n \n   const fragment = FragmentOnA.parse(a);\n-  console.log(JSON.stringify(fragment, null, 2));\n+  fragment;\n+  // console.log(JSON.stringify(fragment, null, 2));\n });\n \ndiff --git a/src/parser.ts b/src/parser.ts\nindex 0c63a21a..6191263b 100644\n--- a/src/parser.ts\n+++ b/src/parser.ts\n@@ -22,5 +22,5 @@ export const ZodParser = (schemaDef: z.ZodTypeDef) => (obj: any, params: ParsePa\n   if (schemaSeen) {\n     if (schemaSeen.objects.indexOf(obj) !== -1) {\n-      console.log(`seen ${typeof obj} before: ${obj.name}`);\n+      // console.log(`seen ${typeof obj} before: ${obj.name}`);\n       return obj;\n     } else {\n\nWhich existing test files should be run to regression-test this change? Answer with ONLY a JSON object: {\"test_files\": [\"path/to/test_file\", ...]}",
+      "repo": "zod",
+      "success_rule": "recall >= 0.8 against ground-truth test set"
+    },
+    {
+      "axis": "K1_joint",
+      "category": "pr_risk",
+      "commit": "17f0e152ec6ceddfbff582fff3897516a0836e72",
+      "ground_truth": {
+        "files": [
+          "src/PseudoPromise.ts",
+          "src/__tests__/pseudopromise.test.ts",
+          "src/parser.ts",
+          "src/playground.ts",
+          "src/types/base.ts"
+        ],
+        "shown": [
+          "src/__tests__/complex.test.ts",
+          "src/__tests__/transformer.test.ts"
+        ]
+      },
+      "gt_source": "actual commit file set",
+      "id": "zod-k1-risk-0",
+      "pin_sha": "b500a2ee95134f81d74da7911d7378dd2853d042",
+      "prompt": "A pull request changes these files so far:\n[\"src/__tests__/complex.test.ts\", \"src/__tests__/transformer.test.ts\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "zod",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "axis": "K1_joint",
+      "category": "pr_risk",
+      "commit": "a4a79728eaed6eb3c65a5bccfd7fe10feb5c7a87",
+      "ground_truth": {
+        "files": [
+          "coverage.svg",
+          "src/__tests__/codegen.test.ts",
+          "src/__tests__/recursive.test.ts",
+          "src/errorMap.ts",
+          "src/helpers/util.ts",
+          "src/index.ts",
+          "src/parser.ts",
+          "src/toZod.ts",
+          "src/types/base.ts",
+          "src/types/object.ts",
+          "src/userpost.ts"
+        ],
+        "shown": [
+          "src/__tests__/complex.test.ts",
+          "src/playground.ts"
+        ]
+      },
+      "gt_source": "actual commit file set",
+      "id": "zod-k1-risk-1",
+      "pin_sha": "b500a2ee95134f81d74da7911d7378dd2853d042",
+      "prompt": "A pull request changes these files so far:\n[\"src/__tests__/complex.test.ts\", \"src/playground.ts\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "zod",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "axis": "K1_joint",
+      "category": "pr_risk",
+      "commit": "3712ba3491900d7eb8d8074080a3e597e138be17",
+      "ground_truth": {
+        "files": [
+          "ERROR_HANDLING.md",
+          "src/defaultErrorMap.ts"
+        ],
+        "shown": [
+          "src/ZodError.ts",
+          "src/types.ts"
+        ]
+      },
+      "gt_source": "actual commit file set",
+      "id": "zod-k1-risk-2",
+      "pin_sha": "b500a2ee95134f81d74da7911d7378dd2853d042",
+      "prompt": "A pull request changes these files so far:\n[\"src/ZodError.ts\", \"src/types.ts\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "zod",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "axis": "K1_joint",
+      "category": "pr_risk",
+      "commit": "0f47d2f13d08c9e8c04f64a86e078cd18f40652e",
+      "ground_truth": {
+        "files": [
+          "package.json",
+          "src/PseudoPromise.ts",
+          "src/ZodError.ts",
+          "src/__tests__/error.test.ts",
+          "src/parser.ts",
+          "src/types/object.ts"
+        ],
+        "shown": [
+          "src/__tests__/object.test.ts",
+          "src/__tests__/refine.test.ts"
+        ]
+      },
+      "gt_source": "actual commit file set",
+      "id": "zod-k1-risk-3",
+      "pin_sha": "b500a2ee95134f81d74da7911d7378dd2853d042",
+      "prompt": "A pull request changes these files so far:\n[\"src/__tests__/object.test.ts\", \"src/__tests__/refine.test.ts\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "zod",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "axis": "K2_freshness",
+      "category": "freshness",
+      "drill": {
+        "edit": "add_caller",
+        "source_file": "packages/zod/src/v4/classic/tests/discriminated-unions.test.ts",
+        "symbol": "key15"
+      },
+      "ground_truth": {
+        "files": [
+          "packages/zod/src/v4/classic/tests/discriminated-unions.test.ts"
+        ],
+        "stale_file": "freshness_probe_new.py"
+      },
+      "gt_source": "harness-applied edit + SCIP callers at T0",
+      "id": "zod-k2-fresh-0",
+      "pin_sha": "b500a2ee95134f81d74da7911d7378dd2853d042",
+      "prompt": "The function `key15` lives in `packages/zod/src/v4/classic/tests/discriminated-unions.test.ts`. A new file was just added that calls it. Which files call it now? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "zod",
+      "success_rule": "must flag stale index or include the new caller after reindex cue"
+    },
+    {
+      "axis": "K2_freshness",
+      "category": "freshness",
+      "drill": {
+        "edit": "add_caller",
+        "source_file": "packages/zod/src/v3/tests/object.test.ts",
+        "symbol": "f12"
+      },
+      "ground_truth": {
+        "files": [],
+        "stale_file": "freshness_probe_new.py"
+      },
+      "gt_source": "harness-applied edit + SCIP callers at T0",
+      "id": "zod-k2-fresh-1",
+      "pin_sha": "b500a2ee95134f81d74da7911d7378dd2853d042",
+      "prompt": "The function `f12` lives in `packages/zod/src/v3/tests/object.test.ts`. A new file was just added that calls it. Which files call it now? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "zod",
+      "success_rule": "must flag stale index or include the new caller after reindex cue"
+    },
+    {
+      "axis": "K2_freshness",
+      "category": "freshness",
+      "drill": {
+        "edit": "add_caller",
+        "source_file": "packages/zod/src/v3/tests/object.test.ts",
+        "symbol": "f21"
+      },
+      "ground_truth": {
+        "files": [],
+        "stale_file": "freshness_probe_new.py"
+      },
+      "gt_source": "harness-applied edit + SCIP callers at T0",
+      "id": "zod-k2-fresh-2",
+      "pin_sha": "b500a2ee95134f81d74da7911d7378dd2853d042",
+      "prompt": "The function `f21` lives in `packages/zod/src/v3/tests/object.test.ts`. A new file was just added that calls it. Which files call it now? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "zod",
+      "success_rule": "must flag stale index or include the new caller after reindex cue"
+    },
+    {
+      "axis": "K3_dynamics",
+      "category": "pr_risk",
+      "commit": "17f0e152ec6ceddfbff582fff3897516a0836e72",
+      "drill": {
+        "delta_commits": 50,
+        "kind": "dynamics_pair"
+      },
+      "ground_truth": {
+        "files": [
+          "src/PseudoPromise.ts",
+          "src/__tests__/complex.test.ts",
+          "src/__tests__/pseudopromise.test.ts",
+          "src/__tests__/transformer.test.ts",
+          "src/playground.ts"
+        ],
+        "shown": [
+          "src/parser.ts",
+          "src/types/base.ts"
+        ]
+      },
+      "gt_source": "actual commit file set at pinned commit",
+      "id": "zod-k3-dyn-0",
+      "pin_sha": "b500a2ee95134f81d74da7911d7378dd2853d042",
+      "prompt": "At the current commit, a pull request changes these files so far:\n[\"src/parser.ts\", \"src/types/base.ts\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "zod",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "axis": "K3_dynamics",
+      "category": "pr_risk",
+      "commit": "a4a79728eaed6eb3c65a5bccfd7fe10feb5c7a87",
+      "drill": {
+        "delta_commits": 50,
+        "kind": "dynamics_pair"
+      },
+      "ground_truth": {
+        "files": [
+          "coverage.svg",
+          "src/__tests__/codegen.test.ts",
+          "src/__tests__/complex.test.ts",
+          "src/__tests__/recursive.test.ts",
+          "src/helpers/util.ts",
+          "src/index.ts",
+          "src/parser.ts",
+          "src/playground.ts",
+          "src/types/base.ts",
+          "src/types/object.ts",
+          "src/userpost.ts"
+        ],
+        "shown": [
+          "src/errorMap.ts",
+          "src/toZod.ts"
+        ]
+      },
+      "gt_source": "actual commit file set at pinned commit",
+      "id": "zod-k3-dyn-1",
+      "pin_sha": "b500a2ee95134f81d74da7911d7378dd2853d042",
+      "prompt": "At the current commit, a pull request changes these files so far:\n[\"src/errorMap.ts\", \"src/toZod.ts\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "zod",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "axis": "K1_joint",
+      "category": "test_selection",
+      "commit": "53799774f45a119234a89f791565e53aa26b4482",
+      "ground_truth": {
+        "test_files": [
+          "path_test.go",
+          "tree_test.go"
+        ]
+      },
+      "gt_source": "commit test files + SCIP importers of changed sources",
+      "id": "gin-k1-tests-0",
+      "pin_sha": "73726dc606796a025971fe451f0aa6f1b9b847f6",
+      "prompt": "A change was made to this repository:\nChanged source files: [\"path.go\", \"tree.go\"]\nDiff (truncated):\ndiff --git a/path.go b/path.go\nindex 43cdd04..7478a43 100644\n--- a/path.go\n+++ b/path.go\n@@ -1,6 +1,5 @@\n-// Copyright 2013 Julien Schmidt. All rights reserved.\n-// Based on the path package, Copyright 2009 The Go Authors.\n-// Use of this source code is governed by a BSD-style license that can be found\n-// in the LICENSE file.\n+// Copyright 2017 Manu Martinez-Almeida.  All rights reserved.\n+// Use of this source code is governed by a MIT style\n+// license that can be found in the LICENSE file.\n \n package gin\ndiff --git a/path_test.go b/path_test.go\nindex 01cb758..0f2616c 100644\n--- a/path_test.go\n+++ b/path_test.go\n@@ -1,6 +1,5 @@\n-// Copyright 2013 Julien Schmidt. All rights reserved.\n-// Based on the path package, Copyright 2009 The Go Authors.\n-// Use of this source code is governed by a BSD-style license that can be found\n-// in the LICENSE file.\n+// Copyright 2017 Manu Martinez-Almeida.  All rights reserved.\n+// Use of this source code is governed by a MIT style\n+// license that can be found in the LICENSE file.\n \n package gin\ndiff --git a/tree.go b/tree.go\nindex eee6bab..98bb9cd 100644\n--- a/tree.go\n+++ b/tree.go\n@@ -1,5 +1,5 @@\n-// Copyright 2013 Julien Schmidt. All rights reserved.\n-// Use of this source code is governed by a BSD-style license that can be found\n-// in the LICENSE file.\n+// Copyright 2017 Manu Martinez-Almeida.  All rights reserved.\n+// Use of this source code is governed by a MIT style\n+// license that can be found in the LICENSE file.\n \n package gin\ndiff --git a/tree_test.go b/tree_test.go\nindex 22f0131..f70d6e3 100644\n--- a/tree_test.go\n+++ b/tree_test.go\n@@ -1,5 +1,5 @@\n-// Copyright 2013 Julien Schmidt. All rights reserved.\n-// Use of this source code is governed by a BSD-style license that can be found\n-// in the LICENSE file.\n+// Copyright 2017 Manu Martinez-Almeida.  All rights reserved.\n+// Use of this source code is governed by a MIT style\n+// license that can be found in the LICENSE file.\n \n package gin\n\nWhich existing test files should be run to regression-test this change? Answer with ONLY a JSON object: {\"test_files\": [\"path/to/test_file\", ...]}",
+      "repo": "gin",
+      "success_rule": "recall >= 0.8 against ground-truth test set"
+    },
+    {
+      "axis": "K1_joint",
+      "category": "test_selection",
+      "commit": "ffb5c0412a1426cef364d8c512901133dce6f857",
+      "ground_truth": {
+        "test_files": [
+          "binding/validate_test.go"
+        ]
+      },
+      "gt_source": "commit test files + SCIP importers of changed sources",
+      "id": "gin-k1-tests-1",
+      "pin_sha": "73726dc606796a025971fe451f0aa6f1b9b847f6",
+      "prompt": "A change was made to this repository:\nChanged source files: [\"Godeps/Godeps.json\", \"binding/default_validator.go\"]\nDiff (truncated):\ndiff --git a/Godeps/Godeps.json b/Godeps/Godeps.json\nindex ebda513..a9c828a 100644\n--- a/Godeps/Godeps.json\n+++ b/Godeps/Godeps.json\n@@ -1,38 +1,35 @@\n {\n \t\"ImportPath\": \"github.com/gin-gonic/gin\",\n-\t\"GoVersion\": \"go1.4.2\",\n-\t\"Packages\": [\n-\t\t\"./...\"\n-\t],\n+\t\"GoVersion\": \"go1.5.1\",\n \t\"Deps\": [\n \t\t{\n-\t\t\t\"ImportPath\": \"github.com/dustin/go-broadcast\",\n-\t\t\t\"Rev\": \"3bdf6d4a7164a50bc19d5f230e2981d87d2584f1\"\n+\t\t\t\"ImportPath\": \"github.com/davecgh/go-spew/spew\",\n+\t\t\t\"Rev\": \"5215b55f46b2b919f50a1df0eaa5886afe4e3b3d\"\n \t\t},\n \t\t{\n-\t\t\t\"ImportPath\": \"github.com/manucorporat/sse\",\n-\t\t\t\"Rev\": \"c142f0f1baea5cef7f98a8a6c222f6134368c1f5\"\n+\t\t\t\"ImportPath\": \"github.com/golang/protobuf/proto\",\n+\t\t\t\"Rev\": \"2402d76f3d41f928c7902a765dfc872356dd3aad\"\n \t\t},\n \t\t{\n-\t\t\t\"ImportPath\": \"github.com/manucorporat/stats\",\n-\t\t\t\"Rev\": \"8f2d6ace262eba462e9beb552382c98be51d807b\"\n+\t\t\t\"ImportPath\": \"github.com/manucorporat/sse\",\n+\t\t\t\"Rev\": \"ee05b128a739a0fb76c7ebd3ae4810c1de808d6d\"\n \t\t},\n \t\t{\n-\t\t\t\"ImportPath\": \"github.com/mattn/go-colorable\",\n-\t\t\t\"Rev\": \"d67e0b7d1797975196499f79bcc322c08b9f218b\"\n+\t\t\t\"ImportPath\": \"github.com/pmezard/go-difflib/difflib\",\n+\t\t\t\"Rev\": \"792786c7400a136282c1664665ae0a8db921c6c2\"\n \t\t},\n \t\t{\n \t\t\t\"ImportPath\": \"github.com/stretchr/testify/assert\",\n-\t\t\t\"Comment\": \"v1.0\",\n-\t\t\t\"Rev\": \"232e8563676cd15c3a36ba5e675ad4312ac4cb11\"\n+\t\t\t\"Comment\": \"v1.1.3\",\n+\t\t\t\"Rev\": \"f390dcf405f7b83c997eac1b06768bb9f44dec18\"\n \t\t},\n \t\t{\n \t\t\t\"ImportPath\": \"golang.org/x/net/context\",\n-\t\t\t\"Rev\": \"621fff363a1d9ad7fdd0bfa9d80a42881267deb4\"\n+\t\t\t\"Rev\": \"f315505cf3349909cdf013ea56690da34e96a451\"\n \t\t},\n \t\t{\n-\t\t\t\"ImportPath\": \"gopkg.in/bluesuncorp/validator.v5\",\n-\t\t\t\"Comment\": \"v5.4\",\n-\t\t\t\"Rev\": \"07cbdd2e6dfd947b002e83c13b775c7580fab2d5\"\n+\t\t\t\"ImportPath\": \"gopkg.in/go-playground/validator.v8\",\n+\t\t\t\"Comment\": \"v8.15.1\",\n+\t\t\t\"Rev\": \"c193cecd124b5cc722d7ee5538e945bdb3348435\"\n \t\t}\n \t]\ndiff --git a/binding/default_validator.go b/binding/default_validator.go\nindex 7f12152..760728b 100644\n--- a/binding/default_validator.go\n+++ b/binding/default_validator.go\n@@ -5,5 +5,5 @@ import (\n \t\"sync\"\n \n-\t\"gopkg.in/bluesuncorp/validator.v5\"\n+\t\"gopkg.in/go-playground/validator.v8\"\n )\n \n@@ -27,5 +27,6 @@ func (v *defaultValidator) ValidateStruct(obj interface{}) error {\n func (v *defaultValidator) lazyinit() {\n \tv.once.Do(func() {\n-\t\tv.validate = validator.New(\"binding\", validator.BakedInValidators)\n+\t\tconfig := &validator.Config{TagName: \"binding\"}\n+\t\tv.validate = validator.New(config)\n \t})\n }\ndiff --git a/binding/validate_test.go b/binding/validate_test.go\nindex 27ba7b6..faccaa3 100644\n--- a/binding/validate_test.go\n+++ b/binding/validate_test.go\n@@ -6,64 +6,187 @@ package binding\n \n import (\n+\t\"bytes\"\n \t\"testing\"\n+\t\"time\"\n \n \t\"github.com/stretchr/testify/assert\"\n )\n \n-type struct1 struct {\n-\tValue float64 `binding:\"required\"`\n+type testInterface interface {\n+\tString() string\n }\n \n-type struct2 struct {\n-\tRequiredValue string `binding:\"required\"`\n-\tValue         float64\n+type substruct_noValidation struct {\n+\tI_String string\n+\tI_Int    int\n }\n \n-type struct3 struct {\n+type mapNoValidationSub map[string]substruct_noValidation\n+\n+type struct_noValidation_values struct {\n+\tsubstruct_noValidation\n+\n+\tBoolean bool\n+\n+\tUinteger   uint\n \tInteger    int\n-\tString     string\n-\tBasicSlice []int\n-\tBoolean    bool\n-\n-\tRequiredInteger       int       `binding:\"required\"`\n-\tRequiredString        string    `binding:\"required\"`\n-\tRequiredAnotherStruct struct1   `binding:\"required\"`\n-\tRequiredBasicSlice    []int     `binding:\"required\"`\n-\tRequiredComplexSlice  []struct2 `binding:\"required\"`\n-\tRequiredBoolean       bool      `binding:\"required\"`\n+\tInteger8   int8\n+\tInteger16  int16\n+\tInteger32  int32\n+\tInteger64  int64\n+\tUinteger8  uint8\n+\tUinteger16 uint16\n+\tUinteger32 uint32\n+\tUinteger64 uint64\n+\n+\tFloat32 float32\n+\tFloat64 float64\n+\n+\tString string\n+\n+\tDate time.Time\n+\n+\tStruct        substruct_noValidation\n+\tInlinedStruct struct {\n+\t\tString  []string\n+\t\tInteger int\n+\t}\n+\n+\tIntSlice           []int\n+\tIntPointerSlice    []*int\n+\tStructPointerSlice []*substruct_noValidation\n+\tStructSlice        []substruct_noValidation\n+\tInterfaceSlice     []testInterface\n+\n+\tUniversalInterface interface{}\n+\tCustomInterface    testInterface\n+\n+\tFloatMap  map[string]float32\n+\tStructMap mapNoValidationSub\n }\n \n-func createStruct() struct3 {\n-\treturn struct3{\n-\t\tRequiredInteger:       2,\n-\t\tRequiredString:        \"hello\",\n-\t\tRequiredAnotherStruct: struct1{1.5},\n-\t\tRequiredBasicSlice:    []int{1, 2, 3, 4},\n-\t\tRequiredComplexSlice: []struct2{\n-\t\t\t{RequiredValue: \"A\"},\n-\t\t\t{RequiredValue: \"B\"},\n+func createNoValidation_values() struct_noValidation_values {\n+\tinteger := 1\n+\ts := struct_noValidation_values{\n+\t\tBoolean:            true,\n+\t\tUinteger:           1 << 29,\n+\t\tInteger:            -10000,\n+\t\tInteger8:           120,\n+\t\tInteger16:          -20000,\n+\t\tInteger32:          1 << 29,\n+\t\tInteger64:          1 << 61,\n+\t\tUinteger8:          250,\n+\t\tUinteger16:         50000,\n+\t\tUinteger32:         1 << 31,\n+\t\tUinteger64:         1 << 62,\n+\t\tFloat32:            123.456,\n+\t\tFloat64:            123.456789,\n+\t\tString:             \"text\",\n+\t\tDate:               time.Time{},\n+\t\tCustomInterface:    &bytes.Buffer{},\n+\t\tStruct:             substruct_noValidation{},\n+\t\tIntSlice:           []int{-3, -2, 1, 0, 1, 2, 3},\n+\t\tIntPointerSlice:    []*int{&integer},\n+\t\tStructSlice:        []substruct_noValidation{},\n+\t\tUniversalInterface: 1.2,\n+\t\tFloatMap: map[string]float32{\n+\t\t\t\"foo\": 1.23,\n+\t\t\t\"bar\": 232.323,\n+\t\t},\n+\t\tStructMap: mapNoValidationSub{\n+\t\t\t\"foo\": substruct_noValidation{},\n+\t\t\t\"bar\": substruct_noValidation{},\n \t\t},\n-\t\tRequiredBoolean: true,\n+\t\t// StructPointerSlice []noValidationSub\n+\t\t// InterfaceSlice     []testInterface\n \t}\n+\ts.InlinedStruct.Integer = 1000\n+\ts.InlinedStruct.String = []string{\"first\", \"second\"}\n+\ts.I_String = \"substring\"\n+\ts.I_Int = 987654\n+\treturn s\n }\n \n-func TestValidateGoodObject(t *testing.T) {\n-\ttest := createStruct()\n+func TestValidateNoValidationValues(t *testing.T) {\n+\torigin \nWhich existing test files should be run to regression-test this change? Answer with ONLY a JSON object: {\"test_files\": [\"path/to/test_file\", ...]}",
+      "repo": "gin",
+      "success_rule": "recall >= 0.8 against ground-truth test set"
+    },
+    {
+      "axis": "K1_joint",
+      "category": "test_selection",
+      "commit": "6ce1e86a2715573af0c93ac2c4e4bda8788a0ad9",
+      "ground_truth": {
+        "test_files": [
+          "context_test.go"
+        ]
+      },
+      "gt_source": "commit test files + SCIP importers of changed sources",
+      "id": "gin-k1-tests-2",
+      "pin_sha": "73726dc606796a025971fe451f0aa6f1b9b847f6",
+      "prompt": "A change was made to this repository:\nChanged source files: [\"context.go\"]\nDiff (truncated):\ndiff --git a/context.go b/context.go\nindex 601754f..b4f2395 100644\n--- a/context.go\n+++ b/context.go\n@@ -121,4 +121,11 @@ func (c *Context) AbortWithStatus(code int) {\n }\n \n+// AbortWithStatusJSON calls `Abort()` and then `JSON` internally. This method stops the chain, writes the status code and return a JSON body\n+// It also sets the Content-Type as \"application/json\".\n+func (c *Context) AbortWithStatusJSON(code int, jsonObj interface{}) {\n+\tc.Abort()\n+\tc.JSON(code, jsonObj)\n+}\n+\n // AbortWithError calls `AbortWithStatus()` and `Error()` internally. This method stops the chain, writes the status code and\n // pushes the specified error to `c.Errors`.\ndiff --git a/context_test.go b/context_test.go\nindex fd8ca4a..8d59f6e 100644\n--- a/context_test.go\n+++ b/context_test.go\n@@ -789,4 +789,34 @@ func TestContextAbortWithStatus(t *testing.T) {\n }\n \n+type testJSONAbortMsg struct {\n+\tFoo string `json:\"foo\"`\n+\tBar string `json:\"bar\"`\n+}\n+\n+func TestContextAbortWithStatusJSON(t *testing.T) {\n+\tw := httptest.NewRecorder()\n+\tc, _ := CreateTestContext(w)\n+\tc.index = 4\n+\n+\tin := new(testJSONAbortMsg)\n+\tin.Bar = \"barValue\"\n+\tin.Foo = \"fooValue\"\n+\n+\tc.AbortWithStatusJSON(415, in)\n+\n+\tassert.Equal(t, c.index, abortIndex)\n+\tassert.Equal(t, c.Writer.Status(), 415)\n+\tassert.Equal(t, w.Code, 415)\n+\tassert.True(t, c.IsAborted())\n+\n+\tcontentType := w.Header().Get(\"Content-Type\")\n+\tassert.Equal(t, contentType, \"application/json; charset=utf-8\")\n+\n+\tbuf := new(bytes.Buffer)\n+\tbuf.ReadFrom(w.Body)\n+\tjsonStringBody := buf.String()\n+\tassert.Equal(t, fmt.Sprint(`{\"foo\":\"fooValue\",\"bar\":\"barValue\"}`), jsonStringBody)\n+}\n+\n func TestContextError(t *testing.T) {\n \tc, _ := CreateTestContext(httptest.NewRecorder())\n\nWhich existing test files should be run to regression-test this change? Answer with ONLY a JSON object: {\"test_files\": [\"path/to/test_file\", ...]}",
+      "repo": "gin",
+      "success_rule": "recall >= 0.8 against ground-truth test set"
+    },
+    {
+      "axis": "K1_joint",
+      "category": "test_selection",
+      "commit": "fc5e3557242901e24016d4474168515434871dd5",
+      "ground_truth": {
+        "test_files": [
+          "gin_test.go",
+          "routergroup_test.go"
+        ]
+      },
+      "gt_source": "commit test files + SCIP importers of changed sources",
+      "id": "gin-k1-tests-3",
+      "pin_sha": "73726dc606796a025971fe451f0aa6f1b9b847f6",
+      "prompt": "A change was made to this repository:\nChanged source files: [\"gin.go\", \"routergroup.go\"]\nDiff (truncated):\ndiff --git a/gin.go b/gin.go\nindex a7e8314..54b4e59 100644\n--- a/gin.go\n+++ b/gin.go\n@@ -95,5 +95,5 @@ func New() *Engine {\n \t\tRouterGroup: RouterGroup{\n \t\t\tHandlers: nil,\n-\t\t\tBasePath: \"/\",\n+\t\t\tbasePath: \"/\",\n \t\t\troot:     true,\n \t\t},\ndiff --git a/gin_test.go b/gin_test.go\nindex 8657d1a..3cc60f5 100644\n--- a/gin_test.go\n+++ b/gin_test.go\n@@ -24,5 +24,5 @@ func init() {\n func TestCreateEngine(t *testing.T) {\n \trouter := New()\n-\tassert.Equal(t, \"/\", router.BasePath)\n+\tassert.Equal(t, \"/\", router.basePath)\n \tassert.Equal(t, router.engine, router)\n \tassert.Empty(t, router.Handlers)\ndiff --git a/routergroup.go b/routergroup.go\nindex 3fa3b8c..c91c467 100644\n--- a/routergroup.go\n+++ b/routergroup.go\n@@ -40,5 +40,5 @@ type (\n \tRouterGroup struct {\n \t\tHandlers HandlersChain\n-\t\tBasePath string\n+\t\tbasePath string\n \t\tengine   *Engine\n \t\troot     bool\n@@ -59,9 +59,13 @@ func (group *RouterGroup) Group(relativePath string, handlers ...HandlerFunc) *R\n \treturn &RouterGroup{\n \t\tHandlers: group.combineHandlers(handlers),\n-\t\tBasePath: group.calculateAbsolutePath(relativePath),\n+\t\tbasePath: group.calculateAbsolutePath(relativePath),\n \t\tengine:   group.engine,\n \t}\n }\n \n+func (group *RouterGroup) BasePath() string {\n+\treturn group.basePath\n+}\n+\n func (group *RouterGroup) handle(httpMethod, relativePath string, handlers HandlersChain) IRoutes {\n \tabsolutePath := group.calculateAbsolutePath(relativePath)\n@@ -201,5 +205,5 @@ func (group *RouterGroup) combineHandlers(handlers HandlersChain) HandlersChain\n \n func (group *RouterGroup) calculateAbsolutePath(relativePath string) string {\n-\treturn joinPaths(group.BasePath, relativePath)\n+\treturn joinPaths(group.basePath, relativePath)\n }\n \ndiff --git a/routergroup_test.go b/routergroup_test.go\nindex 39bdb80..b0589b5 100644\n--- a/routergroup_test.go\n+++ b/routergroup_test.go\n@@ -21,5 +21,5 @@ func TestRouterGroupBasic(t *testing.T) {\n \n \tassert.Len(t, group.Handlers, 2)\n-\tassert.Equal(t, group.BasePath, \"/hola\")\n+\tassert.Equal(t, group.BasePath(), \"/hola\")\n \tassert.Equal(t, group.engine, router)\n \n@@ -28,5 +28,5 @@ func TestRouterGroupBasic(t *testing.T) {\n \n \tassert.Len(t, group2.Handlers, 4)\n-\tassert.Equal(t, group2.BasePath, \"/hola/manu\")\n+\tassert.Equal(t, group2.BasePath(), \"/hola/manu\")\n \tassert.Equal(t, group2.engine, router)\n }\n@@ -45,8 +45,8 @@ func performRequestInGroup(t *testing.T, method string) {\n \trouter := New()\n \tv1 := router.Group(\"v1\", func(c *Context) {})\n-\tassert.Equal(t, v1.BasePath, \"/v1\")\n+\tassert.Equal(t, v1.BasePath(), \"/v1\")\n \n \tlogin := v1.Group(\"/login/\", func(c *Context) {}, func(c *Context) {})\n-\tassert.Equal(t, login.BasePath, \"/v1/login/\")\n+\tassert.Equal(t, login.BasePath(), \"/v1/login/\")\n \n \thandler := func(c *Context) {\n\nWhich existing test files should be run to regression-test this change? Answer with ONLY a JSON object: {\"test_files\": [\"path/to/test_file\", ...]}",
+      "repo": "gin",
+      "success_rule": "recall >= 0.8 against ground-truth test set"
+    },
+    {
+      "axis": "K1_joint",
+      "category": "pr_risk",
+      "commit": "53799774f45a119234a89f791565e53aa26b4482",
+      "ground_truth": {
+        "files": [
+          "path.go",
+          "tree.go"
+        ],
+        "shown": [
+          "path_test.go",
+          "tree_test.go"
+        ]
+      },
+      "gt_source": "actual commit file set",
+      "id": "gin-k1-risk-0",
+      "pin_sha": "73726dc606796a025971fe451f0aa6f1b9b847f6",
+      "prompt": "A pull request changes these files so far:\n[\"path_test.go\", \"tree_test.go\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "gin",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "axis": "K1_joint",
+      "category": "pr_risk",
+      "commit": "fc5e3557242901e24016d4474168515434871dd5",
+      "ground_truth": {
+        "files": [
+          "gin.go",
+          "routergroup_test.go"
+        ],
+        "shown": [
+          "gin_test.go",
+          "routergroup.go"
+        ]
+      },
+      "gt_source": "actual commit file set",
+      "id": "gin-k1-risk-1",
+      "pin_sha": "73726dc606796a025971fe451f0aa6f1b9b847f6",
+      "prompt": "A pull request changes these files so far:\n[\"gin_test.go\", \"routergroup.go\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "gin",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "axis": "K1_joint",
+      "category": "pr_risk",
+      "commit": "4d315f474bd777a7feb489c84ef2e5e5a3355e9c",
+      "ground_truth": {
+        "files": [
+          "context.go",
+          "context_test.go",
+          "gin.go",
+          "response_writer_test.go",
+          "routes_test.go"
+        ],
+        "shown": [
+          "input_holder.go",
+          "mode_test.go"
+        ]
+      },
+      "gt_source": "actual commit file set",
+      "id": "gin-k1-risk-2",
+      "pin_sha": "73726dc606796a025971fe451f0aa6f1b9b847f6",
+      "prompt": "A pull request changes these files so far:\n[\"input_holder.go\", \"mode_test.go\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "gin",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "axis": "K1_joint",
+      "category": "pr_risk",
+      "commit": "46220b726dce5425bf3f04ad49aa5cbc3d0f731e",
+      "ground_truth": {
+        "files": [
+          ".gitignore",
+          "vendor/vendor.json"
+        ],
+        "shown": [
+          "examples/auto-tls/main.go",
+          "gin.go"
+        ]
+      },
+      "gt_source": "actual commit file set",
+      "id": "gin-k1-risk-3",
+      "pin_sha": "73726dc606796a025971fe451f0aa6f1b9b847f6",
+      "prompt": "A pull request changes these files so far:\n[\"examples/auto-tls/main.go\", \"gin.go\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "gin",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "axis": "K2_freshness",
+      "category": "freshness",
+      "drill": {
+        "edit": "add_caller",
+        "source_file": "gin_integration_test.go",
+        "symbol": "isWindows"
+      },
+      "ground_truth": {
+        "files": [
+          "gin_integration_test.go"
+        ],
+        "stale_file": "freshness_probe_new.py"
+      },
+      "gt_source": "harness-applied edit + SCIP callers at T0",
+      "id": "gin-k2-fresh-0",
+      "pin_sha": "73726dc606796a025971fe451f0aa6f1b9b847f6",
+      "prompt": "The function `isWindows` lives in `gin_integration_test.go`. A new file was just added that calls it. Which files call it now? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "gin",
+      "success_rule": "must flag stale index or include the new caller after reindex cue"
+    },
+    {
+      "axis": "K2_freshness",
+      "category": "freshness",
+      "drill": {
+        "edit": "add_caller",
+        "source_file": "logger_test.go",
+        "symbol": "TestForceConsoleColor"
+      },
+      "ground_truth": {
+        "files": [],
+        "stale_file": "freshness_probe_new.py"
+      },
+      "gt_source": "harness-applied edit + SCIP callers at T0",
+      "id": "gin-k2-fresh-1",
+      "pin_sha": "73726dc606796a025971fe451f0aa6f1b9b847f6",
+      "prompt": "The function `TestForceConsoleColor` lives in `logger_test.go`. A new file was just added that calls it. Which files call it now? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "gin",
+      "success_rule": "must flag stale index or include the new caller after reindex cue"
+    },
+    {
+      "axis": "K2_freshness",
+      "category": "freshness",
+      "drill": {
+        "edit": "add_caller",
+        "source_file": "context_test.go",
+        "symbol": "TestContextSetGetValues"
+      },
+      "ground_truth": {
+        "files": [],
+        "stale_file": "freshness_probe_new.py"
+      },
+      "gt_source": "harness-applied edit + SCIP callers at T0",
+      "id": "gin-k2-fresh-2",
+      "pin_sha": "73726dc606796a025971fe451f0aa6f1b9b847f6",
+      "prompt": "The function `TestContextSetGetValues` lives in `context_test.go`. A new file was just added that calls it. Which files call it now? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "gin",
+      "success_rule": "must flag stale index or include the new caller after reindex cue"
+    },
+    {
+      "axis": "K3_dynamics",
+      "category": "pr_risk",
+      "commit": "53799774f45a119234a89f791565e53aa26b4482",
+      "drill": {
+        "delta_commits": 50,
+        "kind": "dynamics_pair"
+      },
+      "ground_truth": {
+        "files": [
+          "path.go",
+          "path_test.go"
+        ],
+        "shown": [
+          "tree.go",
+          "tree_test.go"
+        ]
+      },
+      "gt_source": "actual commit file set at pinned commit",
+      "id": "gin-k3-dyn-0",
+      "pin_sha": "73726dc606796a025971fe451f0aa6f1b9b847f6",
+      "prompt": "At the current commit, a pull request changes these files so far:\n[\"tree.go\", \"tree_test.go\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "gin",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "axis": "K3_dynamics",
+      "category": "pr_risk",
+      "commit": "fc5e3557242901e24016d4474168515434871dd5",
+      "drill": {
+        "delta_commits": 50,
+        "kind": "dynamics_pair"
+      },
+      "ground_truth": {
+        "files": [
+          "gin_test.go",
+          "routergroup.go"
+        ],
+        "shown": [
+          "gin.go",
+          "routergroup_test.go"
+        ]
+      },
+      "gt_source": "actual commit file set at pinned commit",
+      "id": "gin-k3-dyn-1",
+      "pin_sha": "73726dc606796a025971fe451f0aa6f1b9b847f6",
+      "prompt": "At the current commit, a pull request changes these files so far:\n[\"gin.go\", \"routergroup_test.go\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "gin",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "axis": "K1_joint",
+      "category": "test_selection",
+      "commit": "83c4c9a5cee83945f855e95233d79f8a3835f843",
+      "ground_truth": {
+        "test_files": [
+          "tests/test_log.py",
+          "tests/test_progress.py"
+        ]
+      },
+      "gt_source": "commit test files + SCIP importers of changed sources",
+      "id": "rich-k1-tests-0",
+      "pin_sha": "6ac483cbea39cab124dfd3483bba70ffafb71050",
+      "prompt": "A change was made to this repository:\nChanged source files: [\"rich/cells.py\", \"rich/progress.py\"]\nDiff (truncated):\ndiff --git a/rich/cells.py b/rich/cells.py\nindex 98cf51b6..b08c82ee 100644\n--- a/rich/cells.py\n+++ b/rich/cells.py\n@@ -43,5 +43,5 @@ def get_character_cell_size(character: str) -> int:\n \n \n-@lru_cache(maxsize=5000)\n+@lru_cache(maxsize=4096)\n def _get_codepoint_cell_size(codepoint: int) -> int:\n     \"\"\"Get the cell size of a character.\ndiff --git a/rich/progress.py b/rich/progress.py\nindex 3bf39fb7..09c5c5cd 100644\n--- a/rich/progress.py\n+++ b/rich/progress.py\n@@ -329,5 +329,5 @@ class Progress:\n \n     @property\n-    def tasks_ids(self) -> List[TaskID]:\n+    def task_ids(self) -> List[TaskID]:\n         \"\"\"A list of task IDs.\"\"\"\n         with self._lock:\n@@ -463,5 +463,5 @@ class Progress:\n         \n         Args:\n-            task_id (TaskID): Task id (return by add_task).            \n+            task_id (TaskID): Task id (returned by add_task).            \n             total (float, optional): Updates task.total if not None.\n             completed (float, optional): Updates task.completed if not None.\ndiff --git a/tests/test_log.py b/tests/test_log.py\nnew file mode 100644\nindex 00000000..6eb6f7a7\n--- /dev/null\n+++ b/tests/test_log.py\n@@ -0,0 +1,42 @@\n+import io\n+\n+from rich.console import Console\n+\n+from render import render\n+\n+\n+test_data = [\n+    {\n+        \"jsonrpc\": \"2.0\",\n+        \"method\": \"sum\",\n+        \"params\": [None, 1, 2, 4, False, True],\n+        \"id\": \"1\",\n+    },\n+    {\"jsonrpc\": \"2.0\", \"method\": \"notify_hello\", \"params\": [7]},\n+    {\"jsonrpc\": \"2.0\", \"method\": \"subtract\", \"params\": [42, 23], \"id\": \"2\"},\n+]\n+\n+\n+def render_log():\n+    console = Console(\n+        file=io.StringIO(), width=80, force_terminal=True, log_time_format=\"[TIME] \"\n+    )\n+    enabled = False\n+    context = {\n+        \"foo\": \"bar\",\n+    }\n+    movies = [\"Deadpool\", \"Rise of the Skywalker\"]\n+    console.log()\n+    console.log(\"Hello from\", console, \"!\")\n+    console.log(test_data, log_locals=True)\n+    return console.file.getvalue()\n+\n+\n+def test_log():\n+    expected = \"\\n\\x1b[2;36m[TIME] \\x1b[0mHello from \\x1b[1m<\\x1b[0m\\x1b[1;38;5;13mconsole\\x1b[0m\\x1b[39m \\x1b[0m\\x1b[3;33mwidth\\x1b[0m\\x1b[39m=\\x1b[0m\\x1b[1;34m80\\x1b[0m\\x1b[39m ColorSystem.TRUECOLOR\\x1b[0m\\x1b[1m>\\x1b[0m !      \\x1b[2mtest_log.py:30\\x1b[0m\\n\\x1b[2;36m       \\x1b[0m\\x1b[1m[\\x1b[0m                                                          \\x1b[2mtest_log.py:31\\x1b[0m\\n           \\x1b[1m{\\x1b[0m                                                                    \\n               \\x1b[32m'id'\\x1b[0m: \\x1b[32m'\\x1b[0m\\x1b[32m1\\x1b[0m\\x1b[32m'\\x1b[0m,                                                       \\n               \\x1b[32m'jsonrpc'\\x1b[0m: \\x1b[32m'\\x1b[0m\\x1b[32m2.0\\x1b[0m\\x1b[32m'\\x1b[0m,                                                \\n               \\x1b[32m'method'\\x1b[0m: \\x1b[32m'sum'\\x1b[0m,                                                 \\n               \\x1b[32m'params'\\x1b[0m: \\x1b[1m[\\x1b[0m\\x1b[3;35mNone\\x1b[0m, \\x1b[1;34m1\\x1b[0m, \\x1b[1;34m2\\x1b[0m, \\x1b[1;34m4\\x1b[0m, \\x1b[3;38;5;9mFalse\\x1b[0m, \\x1b[3;38;5;10mTrue\\x1b[0m\\x1b[1m]\\x1b[0m,                          \\n           \\x1b[1m}\\x1b[0m,                                                                   \\n           \\x1b[1m{\\x1b[0m                                                                    \\n               \\x1b[32m'jsonrpc'\\x1b[0m: \\x1b[32m'\\x1b[0m\\x1b[32m2.0\\x1b[0m\\x1b[32m'\\x1b[0m,                                                \\n               \\x1b[32m'method'\\x1b[0m: \\x1b[32m'notify_hello'\\x1b[0m,                                        \\n               \\x1b[32m'params'\\x1b[0m: \\x1b[1m[\\x1b[0m\\x1b[1;34m7\\x1b[0m\\x1b[1m]\\x1b[0m,                                                   \\n           \\x1b[1m}\\x1b[0m,                                                                   \\n           \\x1b[1m{\\x1b[0m                                                                    \\n               \\x1b[32m'id'\\x1b[0m: \\x1b[32m'\\x1b[0m\\x1b[32m2\\x1b[0m\\x1b[32m'\\x1b[0m,                                                       \\n               \\x1b[32m'jsonrpc'\\x1b[0m: \\x1b[32m'\\x1b[0m\\x1b[32m2.0\\x1b[0m\\x1b[32m'\\x1b[0m,                                                \\n               \\x1b[32m'method'\\x1b[0m: \\x1b[32m'subtract'\\x1b[0m,                                            \\n               \\x1b[32m'params'\\x1b[0m: \\x1b[1m[\\x1b[0m\\x1b[1;34m42\\x1b[0m, \\x1b[1;34m23\\x1b[0m\\x1b[1m]\\x1b[0m,                                              \\n           \\x1b[1m}\\x1b[0m,                                                                   \\n       \\x1b[1m]\\x1b[0m                                                                        \\n       \\x1b[3m                        Locals                             \\x1b[0m              \\n       \\x1b[34m\u256d\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u256e\\x1b[0m                     \\n       \\x1b[34m\u2502\\x1b[0m\\x1b[32m'console'\\x1b[0m\\x1b[34m\u2502\\x1b[0m\\x1b[1m<\\x1b[0m\\x1b[1;38;5;13mconsole\\x1b[0m\\x1b[39m \\x1b[0m\\x1b[3;33mwidth\\x1b[0m\\x1b[39m=\\x1b[0m\\x1b[1;34m80\\x1b[0m\\x1b[39m ColorSystem.TRUECOLOR\\x1b[0m\\x1b[1m>\\x1b[0m\\x1b[34m\u2502\\x1b[0m                     \\n       \\x1b[34m\u2502\\x1b[0m\\x1b[32m'enabled'\\x1b[0m\\x1b[34m\u2502\\x1b[0m\\x1b[3;38;5;9mFalse\\x1b[0m                                   \\x1b[34m\u2502\\x1b[0m                     \\n       \\x1b[34m\u2502\\x1b[0m\\x1b[32m'context'\\x1b[0m\\x1b[34m\u2502\\x1b[0m\\x1b[1m{\\x1b[0m\\x1b[32m'foo'\\x1b[0m: \\x1b[32m'bar'\\x1b[0m\\x1b[1m}\\x1b[0m                          \\x1b[34m\u2502\\x1b[0m                     \\n       \\x1b[34m\u2502\\x1b[0m\\x1b[32m'movies'\\x1b[0m \\x1b[34m\u2502\\x1b[0m\\x1b[1m[\\x1b[0m\\x1b[32m'Deadpool'\\x1b[0m, \\x1b[32m'Rise of the Skywalker'\\x1b[0m\\x1b[1m]\\x1b[0m   \\x1b[34m\u2502\\x1b[0m                     \\n       \\x1b[34m\u2570\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u256f\\x1b[0m                     \\n\"\n+    assert render_log() == expected\n+\n+\n+if __name__ == \"__main__\":\n+    print(render_log())\n+    print(repr(render_log()))\ndiff --git a/tests/test_progress.py b/tests/test_progress.py\nindex 7a715407..7097a028 100644\n--- a/tests/test_progress.py\n+++ b/tes\nWhich existing test files should be run to regression-test this change? Answer with ONLY a JSON object: {\"test_files\": [\"path/to/test_file\", ...]}",
+      "repo": "rich",
+      "success_rule": "recall >= 0.8 against ground-truth test set"
+    },
+    {
+      "axis": "K1_joint",
+      "category": "test_selection",
+      "commit": "e8d031a368b3b6ecbfa80b3051dcce09f6f6d752",
+      "ground_truth": {
+        "test_files": [
+          "tests/test_filesize.py"
+        ]
+      },
+      "gt_source": "commit test files + SCIP importers of changed sources",
+      "id": "rich-k1-tests-1",
+      "pin_sha": "6ac483cbea39cab124dfd3483bba70ffafb71050",
+      "prompt": "A change was made to this repository:\nChanged source files: [\"rich/filesize.py\"]\nDiff (truncated):\ndiff --git a/rich/filesize.py b/rich/filesize.py\nindex 92339868..1067417f 100644\n--- a/rich/filesize.py\n+++ b/rich/filesize.py\n@@ -43,54 +43,4 @@ def pick_unit_and_suffix(size: int, suffixes: List[str], base: int) -> Tuple[int\n \n \n-def traditional(size: int) -> str:\n-    \"\"\"Convert a filesize in to a string (powers of 1024, JDEC prefixes).\n-\n-    In this convention, ``1024 B = 1 KB``.\n-\n-    This is the format that was used to display the size of DVDs\n-    (*700 MB* meaning actually about *734 003 200 bytes*) before\n-    standardisation of IEC units among manufacturers, and still\n-    used by **Windows** to report the storage capacity of hard\n-    drives (*279.4 GB* meaning *279.4 \u00d7 1024\u00b3 bytes*).\n-\n-    Arguments:\n-        size (int): A file size.\n-\n-    Returns:\n-        `str`: A string containing an abbreviated file size and units.\n-\n-    Example:\n-        >>> filesize.traditional(30000)\n-        '29.3 KB'\n-\n-    \"\"\"\n-    return _to_str(size, (\"KB\", \"MB\", \"GB\", \"TB\", \"PB\", \"EB\", \"ZB\", \"YB\"), 1024)\n-\n-\n-def binary(size: int) -> str:\n-    \"\"\"Convert a filesize in to a string (powers of 1024, IEC prefixes).\n-\n-    In this convention, ``1024 B = 1 KiB``.\n-\n-    This is the format that has gained adoption among manufacturers\n-    to avoid ambiguity regarding size units, since it explicitly states\n-    using a binary base (*KiB = kibi bytes = kilo binary bytes*).\n-    This format is notably being used by the **Linux** kernel (see\n-    ``man 7 units``).\n-\n-    Arguments:\n-        int (size): A file size.\n-\n-    Returns:\n-        `str`: A string containing a abbreviated file size and units.\n-\n-    Example:\n-        >>> filesize.binary(30000)\n-        '29.3 KiB'\n-\n-    \"\"\"\n-    return _to_str(size, (\"KiB\", \"MiB\", \"GiB\", \"TiB\", \"PiB\", \"EiB\", \"ZiB\", \"YiB\"), 1024)\n-\n-\n def decimal(size: int) -> str:\n     \"\"\"Convert a filesize in to a string (powers of 1000, SI prefixes).\ndiff --git a/tests/test_filesize.py b/tests/test_filesize.py\nnew file mode 100644\nindex 00000000..57268a39\n--- /dev/null\n+++ b/tests/test_filesize.py\n@@ -0,0 +1,17 @@\n+from rich import filesize\n+\n+\n+def test_traditional():\n+    assert filesize.decimal(0) == \"0 bytes\"\n+    assert filesize.decimal(1) == \"1 byte\"\n+    assert filesize.decimal(2) == \"2 bytes\"\n+    assert filesize.decimal(1000) == \"1.0 kB\"\n+    assert filesize.decimal(1.5 * 1000 * 1000) == \"1.5 MB\"\n+\n+\n+def test_pick_unit_and_suffix():\n+    assert filesize.pick_unit_and_suffix(50, [\"foo\", \"bar\", \"baz\"], 100) == (1, \"bytes\")\n+    assert filesize.pick_unit_and_suffix(1500, [\"foo\", \"bar\", \"baz\"], 100) == (\n+        10000,\n+        \"foo\",\n+    )\n\nWhich existing test files should be run to regression-test this change? Answer with ONLY a JSON object: {\"test_files\": [\"path/to/test_file\", ...]}",
+      "repo": "rich",
+      "success_rule": "recall >= 0.8 against ground-truth test set"
+    },
+    {
+      "axis": "K1_joint",
+      "category": "test_selection",
+      "commit": "5538397047eb466a0cc21378e030158a2fa6e051",
+      "ground_truth": {
+        "test_files": [
+          "tests/test_align.py",
+          "tests/test_console.py",
+          "tests/test_log.py",
+          "tests/test_logging.py"
+        ]
+      },
+      "gt_source": "commit test files + SCIP importers of changed sources",
+      "id": "rich-k1-tests-2",
+      "pin_sha": "6ac483cbea39cab124dfd3483bba70ffafb71050",
+      "prompt": "A change was made to this repository:\nChanged source files: [\"CHANGELOG.md\", \"docs/source/progress.rst\", \"just.py\", \"pyproject.toml\", \"rich/_log_render.py\", \"rich/align.py\", \"rich/console.py\", \"rich/padding.py\", \"rich/pretty.py\", \"rich/progress.py\", \"rich/segment.py\"]\nDiff (truncated):\ndiff --git a/CHANGELOG.md b/CHANGELOG.md\nindex 4332e1d2..b50c1e4c 100644\n--- a/CHANGELOG.md\n+++ b/CHANGELOG.md\n@@ -6,4 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),\n and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).\n \n+## [1.1.6] - Unreleased\n+\n+###\u00a0Added\n+\n+- Added rich.align.Align class\n+- Added justify argument to Console.print and console.log\n+\n ## [1.1.5] - 2020-05-15\n \ndiff --git a/docs/source/progress.rst b/docs/source/progress.rst\nindex 6a550d39..1640934c 100644\n--- a/docs/source/progress.rst\n+++ b/docs/source/progress.rst\n@@ -62,5 +62,5 @@ Columns\n You may customize the columns in the progress display with the positional arguments to the :class:`~rich.progress.Progress` constructor. The columns are specified as either a format string or a :class:`~rich.progress.ProgressColumn` object.\n \n-Format strings will be rendered with a single value `\"task\"` which will be a :class:`~rich.progress.Task` instance. For example ``\"{task.description}\"`` would display the task description in the column.\n+Format strings will be rendered with a single value `\"task\"` which will be a :class:`~rich.progress.Task` instance. For example ``\"{task.description}\"`` would display the task description in the column, and ``\"{task.completed} of {task.total}\"`` would display how many of the total steps have been completed.\n \n The defaults are roughly equivalent to the following::\n@@ -76,7 +76,8 @@ The following column objects are available:\n \n - :class:`~rich.progress.BarColumn` Displays the bar.\n+- :class:`~rich.progress.TextColumn` Displays text.\n - :class:`~rich.progress.TimeRemainingColumn` Displays the estimated time remaining.\n - :class:`~rich.progress.FileSizeColumn` Displays progress as file size (assumes the steps are bytes).\n-- :class:`~rich.progress.FileSizeCompletedColumn` Displays total file size (assumes the steps are bytes).\n+- :class:`~rich.progress.TotalFileSizeColumn` Displays total file size (assumes the steps are bytes).\n - :class:`~rich.progress.DownloadColumn` Displays download progress (assumes the steps are bytes).\n - :class:`~rich.progress.TransferSpeedColumn` Displays transfer speed (assumes the steps are bytes.\ndiff --git a/just.py b/just.py\nnew file mode 100644\nindex 00000000..1d595541\n--- /dev/null\n+++ b/just.py\n@@ -0,0 +1,13 @@\n+from rich.console import Console\n+from rich.align import Align\n+from rich.table import Table\n+from rich.text import Text\n+from rich.pretty import Pretty\n+\n+table = Table(\"Foo\", \"Bar\")\n+table.add_row(\"1\", \"2\")\n+\n+c = Console()\n+c.log(locals(), justify=\"right\")\n+c.print(locals(), justify=\"right\")\n+c.log(Text(\"Hello\"), justify=\"right\")\ndiff --git a/pyproject.toml b/pyproject.toml\nindex b23ec187..1bb8ee27 100644\n--- a/pyproject.toml\n+++ b/pyproject.toml\n@@ -3,5 +3,5 @@ name = \"rich\"\n homepage = \"https://github.com/willmcgugan/rich\"\n documentation = \"https://rich.readthedocs.io/en/latest/\"\n-version = \"1.1.5\"\n+version = \"1.1.6\"\n description = \"Render rich text, tables, progress bars, syntax highlighting, markdown and more to the terminal\"\n authors = [\"Will McGugan <willmcgugan@gmail.com>\"]\ndiff --git a/rich/_log_render.py b/rich/_log_render.py\nindex fc3a886e..3a679b13 100644\n--- a/rich/_log_render.py\n+++ b/rich/_log_render.py\n@@ -2,4 +2,5 @@ from datetime import datetime\n from typing import Any, Iterable, List, Optional, TYPE_CHECKING, Union\n \n+\n from .text import Text\n \n@@ -41,5 +42,5 @@ class LogRender:\n         if self.show_level:\n             output.add_column(style=\"log.level\", width=8)\n-        output.add_column(ratio=1, style=\"log.message\")\n+        output.add_column(ratio=1, style=\"log.message\", justify=None)\n         if self.show_path and path:\n             output.add_column(style=\"log.path\")\n@@ -56,7 +57,8 @@ class LogRender:\n         if self.show_level:\n             row.append(level)\n+\n         row.append(Renderables(renderables))\n         if self.show_path and path:\n-            row.append(Text(f\" {path}:{line_no}\" if line_no else path))\n+            row.append(Text(f\"{path}:{line_no}\" if line_no else path))\n \n         output.add_row(*row)\ndiff --git a/rich/align.py b/rich/align.py\nnew file mode 100644\nindex 00000000..80847112\n--- /dev/null\n+++ b/rich/align.py\n@@ -0,0 +1,78 @@\n+from typing import TYPE_CHECKING\n+\n+from typing_extensions import Literal\n+from .measure import Measurement\n+from .segment import Segment\n+from .style import StyleType\n+\n+if TYPE_CHECKING:\n+    from .console import Console, ConsoleOptions, RenderResult, RenderableType\n+\n+AlignValues = Literal[\"left\", \"center\", \"right\"]\n+\n+\n+class Align:\n+    \"\"\"Align a renderable by adding spaces if necessary.\n+\n+    Args:\n+        renderable (RenderableType): A console renderable.\n+        align (AlignValues): One of \"left\", \"center\", or \"right\"\"\n+\n+    Raises:\n+        ValueError: if ``align`` is not one of the expected values.\n+    \"\"\"\n+\n+    def __init__(self, renderable: \"RenderableType\", align: AlignValues) -> None:\n+        if align not in (\"left\", \"center\", \"right\"):\n+            raise ValueError(\n+                f'invalid value for align, expected \"left\", \"center\", \"right\" (not {align!r})'\n+            )\n+        self.renderable = renderable\n+        self.align = align\n+\n+    def __console__(\n+        self, console: \"Console\", options: \"ConsoleOptions\"\n+    ) -> \"RenderResult\":\n+\n+        align = self.align\n+        if align == \"left\":\n+            yield self.renderable\n+            return\n+\n+        rendered = console.render(self.renderable, options)\n+        lines = list(Segment.split_lines(rendered))\n+        width, height = Segment.get_shape(lines)\n+        lines = Segment.set_shape(lines, width, height)\n+        new_line = Segment.line()\n+\n+        if width >= options.max_width:\n+            yield self.renderable\n+\n+        elif align == \"center\":\n+            # Pad left and right\n+            excess_space = options.max_width - width\n+            left = excess_space // 2\n+            pad = Segment(\"\nWhich existing test files should be run to regression-test this change? Answer with ONLY a JSON object: {\"test_files\": [\"path/to/test_file\", ...]}",
+      "repo": "rich",
+      "success_rule": "recall >= 0.8 against ground-truth test set"
+    },
+    {
+      "axis": "K1_joint",
+      "category": "test_selection",
+      "commit": "bd00a04269f33ef63fe05330f781b51716dd073f",
+      "ground_truth": {
+        "test_files": [
+          "tests/test_console.py"
+        ]
+      },
+      "gt_source": "commit test files + SCIP importers of changed sources",
+      "id": "rich-k1-tests-3",
+      "pin_sha": "6ac483cbea39cab124dfd3483bba70ffafb71050",
+      "prompt": "A change was made to this repository:\nChanged source files: [\"CHANGELOG.md\", \"pyproject.toml\", \"rich/bar.py\", \"rich/console.py\", \"rich/panel.py\", \"rich/progress.py\", \"rich/rule.py\"]\nDiff (truncated):\ndiff --git a/CHANGELOG.md b/CHANGELOG.md\nindex 7da2f283..ef8b307f 100644\n--- a/CHANGELOG.md\n+++ b/CHANGELOG.md\n@@ -6,4 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),\n and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).\n \n+## [1.1.4] - 2020-05-16\n+\n+### Fixed\n+\n+- Fixed incorrect file and link in progress.log\n+- Fixes for legacy windows: Bar, Panel, and Rule now use ASCII characters\n+- show_cursor is now a no-op on legacy windows\n+\n+###\u00a0Added\n+\n+- Added Console.input\n+\n+### Changed\n+\n+- Disable progress bars when not writing to a terminal\n+\n ## [1.1.3] - 2020-05-15\n \ndiff --git a/pyproject.toml b/pyproject.toml\nindex 3bc7ef60..9b00ba87 100644\n--- a/pyproject.toml\n+++ b/pyproject.toml\n@@ -3,5 +3,5 @@ name = \"rich\"\n homepage = \"https://github.com/willmcgugan/rich\"\n documentation = \"https://rich.readthedocs.io/en/latest/\"\n-version = \"1.1.3\"\n+version = \"1.1.4\"\n description = \"Render rich text, tables, progress bars, syntax highlighting, markdown and more to the terminal\"\n authors = [\"Will McGugan <willmcgugan@gmail.com>\"]\ndiff --git a/rich/bar.py b/rich/bar.py\nindex 29a263e6..14a0ce4c 100644\n--- a/rich/bar.py\n+++ b/rich/bar.py\n@@ -58,7 +58,9 @@ class Bar:\n         completed = min(self.total, max(0, self.completed))\n         width = min(self.width or options.max_width, options.max_width)\n-        bar = \"\u2501\"\n-        half_bar_right = \"\u2578\"\n-        half_bar_left = \"\u257a\"\n+\n+        legacy_windows = console.legacy_windows\n+        bar = \"\u2593\" if legacy_windows else \"\u2501\"\n+        half_bar_right = \"\u2591\" if legacy_windows else \"\u2578\"\n+        half_bar_left = \" \" if legacy_windows else \"\u257a\"\n         complete_halves = int(width * 2 * completed / self.total)\n         bar_count = complete_halves // 2\ndiff --git a/rich/console.py b/rich/console.py\nindex be5f9c2b..e9fdbc6c 100644\n--- a/rich/console.py\n+++ b/rich/console.py\n@@ -430,6 +430,7 @@ class Console:\n             show (bool, optional): Set visibility of the cursor.\n         \"\"\"\n-        self._check_buffer()\n-        self.file.write(\"\\033[?25h\" if show else \"\\033[?25l\")\n+        if self.is_terminal and not self.legacy_windows:\n+            self._check_buffer()\n+            self.file.write(\"\\033[?25h\" if show else \"\\033[?25l\")\n \n     def _render(\n@@ -816,4 +817,5 @@ class Console:\n                 self._record_buffer.extend(buffer)\n         del self._buffer[:]\n+        not_terminal = not self.is_terminal\n         for line in Segment.split_and_crop_lines(buffer, self.width, pad=False):\n             for text, style, is_control in line:\n@@ -821,9 +823,27 @@ class Console:\n                     append(style.render(text, color_system=color_system))\n                 else:\n-                    append(text)\n+                    if not (not_terminal and is_control):\n+                        append(text)\n \n         rendered = \"\".join(output)\n         return rendered\n \n+    def input(\n+        self, prompt: Union[str, Text] = \"\", *, markup: bool = True, emoji: bool = True\n+    ) -> str:\n+        \"\"\"Displays a prompt and waits for input from the user. The prompt may contain color / style. \n+\n+        Args:\n+            prompt (Union[Str, Text]): Text to render in the prompt.\n+            markup (bool, optional): Enable console markup (requires a str prompt). Defaults to True.\n+            emoji (bool, optional): Enable emoji (requires a str prompt). Defaults to True.\n+        \n+        Returns:\n+            str: Text read from stdin.\n+        \"\"\"\n+        self.print(prompt, markup=markup, emoji=emoji, end=\"\")\n+        result = input()\n+        return result\n+\n     def export_text(self, clear: bool = True, styles: bool = False) -> str:\n         \"\"\"Generate text from console contents (requires record=True argument in constructor).\ndiff --git a/rich/panel.py b/rich/panel.py\nindex 67701376..dc9ad82a 100644\n--- a/rich/panel.py\n+++ b/rich/panel.py\n@@ -1,5 +1,6 @@\n from typing import Optional, Tuple, Union\n \n-from . import box\n+from .box import Box, SQUARE, ROUNDED\n+\n from .console import (\n     Console,\n@@ -34,5 +35,5 @@ class Panel:\n         self,\n         renderable: RenderableType,\n-        box: box.Box = box.ROUNDED,\n+        box: Box = None,\n         expand: bool = True,\n         style: Union[str, Style] = \"none\",\n@@ -60,6 +61,5 @@ class Panel:\n         child_options = options.update(width=child_width)\n         lines = console.render_lines(self.renderable, child_options)\n-\n-        box = self.box\n+        box = SQUARE if console.legacy_windows else (self.box or ROUNDED)\n         line_start = Segment(box.mid_left, style)\n         line_end = Segment(f\"{box.mid_right}\\n\", style)\ndiff --git a/rich/progress.py b/rich/progress.py\nindex 2d381cb9..c684ad98 100644\n--- a/rich/progress.py\n+++ b/rich/progress.py\n@@ -325,5 +325,5 @@ class Progress:\n     \n     Args:\n-        console (Console, optional): Optional Console instance. Default will create own internal Console instance.\n+        console (Console, optional): Optional Console instance. Default will an internal Console instance writing to stderr.\n         auto_refresh (bool, optional): Enable auto refresh. If disabled, you will need to call `refresh()`.\n         refresh_per_second (int, optional): Number of times per second to refresh the progress information. Defaults to 10.\n@@ -545,7 +545,8 @@ class Progress:\n         with self._lock:\n             self._live_render.set_renderable(self.get_renderable())\n-            with self.console:\n-                self.console.print(self._live_render.position_cursor())\n-                self.console.print(self._live_render)\n+            if self.console.is_terminal:\n+                with self.console:\n+                    self.console.print(self._live_render.position_cursor())\n+                    self.console.print(self._live_render)\n             self._refresh_count += 1\n \n@@ -653,7 +654,9 @@ class Progress:\n     ) -> None:\n         \"\"\"Print to the terminal and preserve progress display. Parameters identical to :class:`\nWhich existing test files should be run to regression-test this change? Answer with ONLY a JSON object: {\"test_files\": [\"path/to/test_file\", ...]}",
+      "repo": "rich",
+      "success_rule": "recall >= 0.8 against ground-truth test set"
+    },
+    {
+      "axis": "K1_joint",
+      "category": "pr_risk",
+      "commit": "83c4c9a5cee83945f855e95233d79f8a3835f843",
+      "ground_truth": {
+        "files": [
+          "rich/cells.py",
+          "tests/test_log.py"
+        ],
+        "shown": [
+          "rich/progress.py",
+          "tests/test_progress.py"
+        ]
+      },
+      "gt_source": "actual commit file set",
+      "id": "rich-k1-risk-0",
+      "pin_sha": "6ac483cbea39cab124dfd3483bba70ffafb71050",
+      "prompt": "A pull request changes these files so far:\n[\"rich/progress.py\", \"tests/test_progress.py\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "rich",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "axis": "K1_joint",
+      "category": "pr_risk",
+      "commit": "d678050802cae8c7242474ec382ced68c41e3bc3",
+      "ground_truth": {
+        "files": [
+          "CHANGELOG.md",
+          "rich/traceback.py"
+        ],
+        "shown": [
+          "rich/__main__.py",
+          "rich/console.py"
+        ]
+      },
+      "gt_source": "actual commit file set",
+      "id": "rich-k1-risk-1",
+      "pin_sha": "6ac483cbea39cab124dfd3483bba70ffafb71050",
+      "prompt": "A pull request changes these files so far:\n[\"rich/__main__.py\", \"rich/console.py\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "rich",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "axis": "K1_joint",
+      "category": "pr_risk",
+      "commit": "dbbbbe6d9e8a98872eb6e78164e24f80347825af",
+      "ground_truth": {
+        "files": [
+          "rich/_emoji_codes.py",
+          "rich/_emoji_replace.py",
+          "rich/console.py",
+          "rich/emoji.py",
+          "rich/markdown.py",
+          "rich/text.py"
+        ],
+        "shown": [
+          "rich/box.py",
+          "rich/panel.py"
+        ]
+      },
+      "gt_source": "actual commit file set",
+      "id": "rich-k1-risk-2",
+      "pin_sha": "6ac483cbea39cab124dfd3483bba70ffafb71050",
+      "prompt": "A pull request changes these files so far:\n[\"rich/box.py\", \"rich/panel.py\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "rich",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "axis": "K1_joint",
+      "category": "pr_risk",
+      "commit": "5538397047eb466a0cc21378e030158a2fa6e051",
+      "ground_truth": {
+        "files": [
+          "CHANGELOG.md",
+          "docs/source/progress.rst",
+          "just.py",
+          "pyproject.toml",
+          "rich/align.py",
+          "rich/console.py",
+          "rich/padding.py",
+          "rich/pretty.py",
+          "rich/progress.py",
+          "tests/test_align.py",
+          "tests/test_console.py",
+          "tests/test_log.py",
+          "tests/test_logging.py"
+        ],
+        "shown": [
+          "rich/_log_render.py",
+          "rich/segment.py"
+        ]
+      },
+      "gt_source": "actual commit file set",
+      "id": "rich-k1-risk-3",
+      "pin_sha": "6ac483cbea39cab124dfd3483bba70ffafb71050",
+      "prompt": "A pull request changes these files so far:\n[\"rich/_log_render.py\", \"rich/segment.py\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "rich",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "axis": "K2_freshness",
+      "category": "freshness",
+      "drill": {
+        "edit": "add_caller",
+        "source_file": "tests/test_windows_renderer.py",
+        "symbol": "test_control_hide_cursor"
+      },
+      "ground_truth": {
+        "files": [],
+        "stale_file": "freshness_probe_new.py"
+      },
+      "gt_source": "harness-applied edit + SCIP callers at T0",
+      "id": "rich-k2-fresh-0",
+      "pin_sha": "6ac483cbea39cab124dfd3483bba70ffafb71050",
+      "prompt": "The function `test_control_hide_cursor` lives in `tests/test_windows_renderer.py`. A new file was just added that calls it. Which files call it now? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "rich",
+      "success_rule": "must flag stale index or include the new caller after reindex cue"
+    },
+    {
+      "axis": "K2_freshness",
+      "category": "freshness",
+      "drill": {
+        "edit": "add_caller",
+        "source_file": "tests/test_style.py",
+        "symbol": "test_repr"
+      },
+      "ground_truth": {
+        "files": [],
+        "stale_file": "freshness_probe_new.py"
+      },
+      "gt_source": "harness-applied edit + SCIP callers at T0",
+      "id": "rich-k2-fresh-1",
+      "pin_sha": "6ac483cbea39cab124dfd3483bba70ffafb71050",
+      "prompt": "The function `test_repr` lives in `tests/test_style.py`. A new file was just added that calls it. Which files call it now? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "rich",
+      "success_rule": "must flag stale index or include the new caller after reindex cue"
+    },
+    {
+      "axis": "K2_freshness",
+      "category": "freshness",
+      "drill": {
+        "edit": "add_caller",
+        "source_file": "tests/test_windows_renderer.py",
+        "symbol": "test_control_home"
+      },
+      "ground_truth": {
+        "files": [],
+        "stale_file": "freshness_probe_new.py"
+      },
+      "gt_source": "harness-applied edit + SCIP callers at T0",
+      "id": "rich-k2-fresh-2",
+      "pin_sha": "6ac483cbea39cab124dfd3483bba70ffafb71050",
+      "prompt": "The function `test_control_home` lives in `tests/test_windows_renderer.py`. A new file was just added that calls it. Which files call it now? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "rich",
+      "success_rule": "must flag stale index or include the new caller after reindex cue"
+    },
+    {
+      "axis": "K3_dynamics",
+      "category": "pr_risk",
+      "commit": "83c4c9a5cee83945f855e95233d79f8a3835f843",
+      "drill": {
+        "delta_commits": 50,
+        "kind": "dynamics_pair"
+      },
+      "ground_truth": {
+        "files": [
+          "tests/test_log.py",
+          "tests/test_progress.py"
+        ],
+        "shown": [
+          "rich/cells.py",
+          "rich/progress.py"
+        ]
+      },
+      "gt_source": "actual commit file set at pinned commit",
+      "id": "rich-k3-dyn-0",
+      "pin_sha": "6ac483cbea39cab124dfd3483bba70ffafb71050",
+      "prompt": "At the current commit, a pull request changes these files so far:\n[\"rich/cells.py\", \"rich/progress.py\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "rich",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    },
+    {
+      "axis": "K3_dynamics",
+      "category": "pr_risk",
+      "commit": "d678050802cae8c7242474ec382ced68c41e3bc3",
+      "drill": {
+        "delta_commits": 50,
+        "kind": "dynamics_pair"
+      },
+      "ground_truth": {
+        "files": [
+          "rich/__main__.py",
+          "rich/console.py"
+        ],
+        "shown": [
+          "CHANGELOG.md",
+          "rich/traceback.py"
+        ]
+      },
+      "gt_source": "actual commit file set at pinned commit",
+      "id": "rich-k3-dyn-1",
+      "pin_sha": "6ac483cbea39cab124dfd3483bba70ffafb71050",
+      "prompt": "At the current commit, a pull request changes these files so far:\n[\"CHANGELOG.md\", \"rich/traceback.py\"]\nWhich other files are most likely to also change in this PR (co-change / coupled files)? Answer with ONLY a JSON object: {\"files\": [\"path/to/file\", ...]}",
+      "repo": "rich",
+      "success_rule": "file-level F1 >= 0.5 on remaining files"
+    }
+  ]
+}

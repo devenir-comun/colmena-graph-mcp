@@ -48,7 +48,7 @@ def _read_git_commits(
 ) -> list[dict] | None:
     """Return recent commits with changed supported source files, or None outside git."""
     command = [
-        "git", "-C", repo_dir, "log", f"-n{max_commits}",
+        "git", "-C", repo_dir, "-c", "core.fsmonitor=false", "log", f"-n{max_commits}",
         "--name-only", "--pretty=format:COMMIT:%h",
     ]
     if until_commit:

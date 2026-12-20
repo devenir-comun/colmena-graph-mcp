@@ -31,7 +31,7 @@
 - **Docs/tests:** counts, tool inventory, security notes, smoke handshakes
   (14 curated / 19 full), semantic/snapshot tests and validation updated.
 
-## 0.3.0 ? 2026-12-17## 0.3.0 — 2026-12-17
+## 0.3.0 — 2026-12-17
 
 - **Dependency-light MCP runtime:** replaced the runtime `mcp` SDK dependency
   with a small stdio JSON-RPC 2.0 runtime (`app/mcp_runtime.py`) that uses
@@ -55,19 +55,19 @@
   base install no longer needs `mcp`; base-only import checks block `mcp`.
 - **Dependabot:** added Docker ecosystem tracking.
 
-## 0.2.3 ? 2026-12-17
+## 0.2.3 — 2026-12-17
 
 - **Tool-definition quality (Glama TDQS):** all 18 MCP tools (13 curated) now
   have clearer purpose/behavior/returns/usage-limit descriptions, per-parameter
   `Field` descriptions, human titles and read-only annotations, improving
   tool discovery/selection in MCP clients and directory scoring.
 - **Context cost tradeoff:** the richer schemas increase `tools/list` from
-  1,692?1,708 to **3,378 `cl100k` tokens** curated (15.4 KB; full 4,476 / 20.4 KB)
+  1,692–1,708 to **3,378 `cl100k` tokens** curated (15.4 KB; full 4,476 / 20.4 KB)
   measured on Python 3.14.
 - **Docs/listing:** README adds the compact Glama quality badge; token-cost
   tables and PUBLISHING checklist updated for 0.2.3.
 
-## 0.2.2 ? 2026-12-17
+## 0.2.2 — 2026-12-17
 
 - **Manifest-driven modules:** Rust files use the nearest `Cargo.toml`
   `package.name`, Go files use the `go.mod` module path, and TS/JS files use
@@ -138,7 +138,7 @@
   `colmena-mcp` projects (crates.io, Glama/Node). Internal packages
   (`app`/`core`/`infra`/`scripts`), the `colmena` CLI name and brand assets
   are unchanged. The GitHub repository was also renamed
-  `devenir-comun/colmena-mcp` ? `devenir-comun/colmena-graph-mcp` (GitHub
+  `devenir-comun/colmena-mcp` → `devenir-comun/colmena-graph-mcp` (GitHub
   redirects old URLs). The 0.2.0 release below remains published as legacy
   `colmena-mcp` on PyPI.
 - **Bounded bulk-index memory:** `scripts/initialize_and_index.py` opens the

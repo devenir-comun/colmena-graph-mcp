@@ -82,6 +82,8 @@ omit = ["*/__pycache__/*", "tests/*"]
 [tool.ruff]
 target-version = "py312"
 line-length = 100
+# E7 adversarial corpus contains intentional undefined names/lambdas.
+exclude = ["docs/validation/v2/e7_corpus"]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F"]
