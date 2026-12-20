@@ -66,11 +66,13 @@ Claim labels: `[measured, N=…, CI]` powered · `[pilot, N=…]` small-N · `[d
 | Impact ranking walk-forward (8 repos, ~95 commits each) | Colmena ≥ PageRank MRR in 8/8 repos (significant in 5/8); **BM25 beats Colmena MRR on gin/fastapi/axum** `[measured, N=8 repos, docs/validation/v2/e4_ranking_ablation.json]` |
 | `pack_context` vs Aider RepoMap (6 repos × ~24 commits) | Colmena recall + touched-token precision higher at nearly all budgets 1k–8k; a trivial seed+imports baseline beats Colmena on precision `[measured, N=6 repos, docs/validation/v2/e5_pack_context.json]` |
 | `verify_claim` vs external truth (SCIP labels) | **77%** correct (100 claims, leaf-name targets, the documented form) `[measured, N=100 claims, docs/validation/v2/e10_verify_claim_external.json]` |
+| Agentic epistemic pilot (freshness drills) | Colmena freshness handling 67% vs native 29% on stale-edit drills `[pilot parcial N=177 registros de 1.152 planeados, cancelado por reinicio del server, docs/validation/v2/e3c_partial_177_summary.json]` |
 | Parser extraction (adversarial corpus) | Leaf P/R 0.95–1.00 across 8 languages `[measured, N=408 files, docs/validation/v2/e7_results.json]` |
+| Field audit on a foreign codebase (lob-core, 574 files) | 22/22 tool surfaces OK after 1 fix; live freshness drill + snapshot tamper detection verified `[measured, docs/validation/v2/LOBCORE_AUDIT.md]` |
 | Regression test selection (revert-the-fix) | gin: 10/10 confirmed bugs caught at depth ≥1 with ~74% suite reduction `[pilot, N=10, docs/validation/v2/e2_rts_pilot.json]` |
 | Footprint | 6 base packages; `tools/list` schemas 4,710 tokens curated (14 tools) `[measured, N=1 measurement, docs/validation/mcp_tools_tokens_2026-12-17.json]` |
 
-Pending at time of writing: E3 agentic multi-hop (tokens/turns vs native and @sdsrs/code-graph) and E8 scale — numbers land here only when measured.
+Pending at time of writing: E8 scale (1k/10k/50k, capped-Docker harness ready) — numbers land here only when measured. E3c agentic run stopped at a partial pilot (see table); its token-saving gate was retired by owner correction in favour of epistemic axes (knowledge × history, freshness, dynamics).
 
 ## Known limits & negative results
 
@@ -99,6 +101,8 @@ Local-first and read-only by default; no required network calls or LLM keys. Rep
 - [`docs/validation/v2/`](docs/validation/v2/) — v2 raw JSON, pre-registration, deviations
 - [`BENCHMARKS.md`](BENCHMARKS.md) — benchmark history and ablations
 - [`REVIEW.md`](REVIEW.md) — Phase-1 security/correctness review
+- [`SYNTHESIS.md`](SYNTHESIS.md) — campaign synthesis: what survived, what broke, validity envelope
+- [`docs/validation/v2/LOBCORE_AUDIT.md`](docs/validation/v2/LOBCORE_AUDIT.md) — live functional audit on lob-core
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`CHANGELOG.md`](CHANGELOG.md) · [`docs/adr/`](docs/adr/)
 
 ## License
