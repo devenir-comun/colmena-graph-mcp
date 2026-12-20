@@ -307,6 +307,8 @@ def test_impact_and_explain_carry_resolution_metadata(tmp_path: Path):
     assert impact.resolution["resolution"] == "qualname"
     payload = impact.to_dict()
     assert payload["resolution"]["resolution"] == "qualname"
+    compact = impact.to_compact_dict()
+    assert compact["resolution"]["resolution"] == "qualname"
     explained = explain_symbol(graph, "Context.GetInt16")
     assert explained["resolution"]["resolution"] == "qualname"
     assert explained["impact"]["resolution"]["resolution"] == "qualname"

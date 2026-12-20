@@ -62,6 +62,7 @@ class ImpactResult:
         """Tiered L1/L2/L3 summary designed for LLM context without flooding."""
         return {
             "symbol": self.symbol,
+            "resolution": self.resolution,
             "risk_level": self.risk_level,
             "summary": self.summary,
             "affected_modules": self.affected_modules,
